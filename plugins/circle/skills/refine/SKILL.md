@@ -100,6 +100,11 @@ Read from `~/.circle/projects/{project}/output/`:
    |---|---|---|---|---|
    | {Feature} | Must/Should/Could | ☕/🥪/🍲 | High/Med/Low | {deps} |
 
+   ## Release Plan
+   - **v1 (MVP)**: {Must Have features}
+   - **v1.1**: {Should Have features}
+   - **v2**: {Could Have features}
+
    ## Pitches
 
    ### Pitch: {FR-ID} — {Feature Name}
