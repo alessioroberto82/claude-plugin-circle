@@ -112,6 +112,7 @@ Detect the project domain by analyzing files in the current directory:
 
 7. **MCP Integration** (if available):
    - **Linear**: Create or link requirements to Linear issues for traceability
+     **Approval gate (every Linear write):** before each create, update, link or comment, show the exact payload (title, team, project, description, or the link being made) and wait for an explicit "yes" from the user. On anything else, do not write; keep the draft in the output file.
    - **available session memory**: Search for relevant past requirements work.
 
 8. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. This block is captured by available session memory for assessment tracking. If the template file is not found, skip this step silently.

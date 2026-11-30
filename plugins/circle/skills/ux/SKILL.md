@@ -70,6 +70,7 @@ Read from `~/.circle/projects/{project}/output/`:
 8. **MCP Integration** (if available):
    - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up platform design guidelines and UI component patterns.
    - **Linear**: Reference and link design decisions to issues
+     **Approval gate (every Linear write):** before each create, update, link or comment, show the exact payload (title, team, project, description, or the link being made) and wait for an explicit "yes" from the user. On anything else, do not write; keep the draft in the output file.
    - **available session memory**: Search for past UX decisions.
 
 9. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. This block is captured by available session memory for assessment tracking. If the template file is not found, skip this step silently.

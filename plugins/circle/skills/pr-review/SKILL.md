@@ -383,6 +383,7 @@ Include findings where `confidence >= 75` but below the applicable threshold (90
 
 **MCP Integration** (if available):
 - **Linear**: Comment review summary on linked issues
+  **Approval gate (every Linear write):** before each create, update, link or comment, show the exact payload (title, team, project, description, or the link being made) and wait for an explicit "yes" from the user. On anything else, do not write; keep the draft in the output file.
 - **available session memory**: Search for past review patterns.
 
 **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. This block is captured by available session memory for assessment tracking. If the template file is not found, skip this step silently.
