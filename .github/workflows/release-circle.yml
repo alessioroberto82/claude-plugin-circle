@@ -1,0 +1,99 @@
+name: Publish Circle release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.event.created
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: circle-release-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag and prepare release notes
+        shell: bash
+        run: |
+          tag_commit=$(git rev-parse --verify "refs/tags/${GITHUB_REF_NAME}^{commit}")
+          if [[ "$tag_commit" != "$(git rev-parse HEAD)" ]] ||
+             ! git merge-base --is-ancestor "$tag_commit" refs/remotes/origin/main; then
+            echo "The pushed tag must point to the checked-out commit on main." >&2
+            exit 1
+          fi
+
+          python3 - "$GITHUB_REF_NAME" "$RUNNER_TEMP/circle-release-notes.md" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          tag, notes_path = sys.argv[1:]
+          if not re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", tag):
+              sys.exit(f"Invalid Circle release tag {tag}. Use vMAJOR.MINOR.PATCH.")
+
+          def read_json(path):
+              return json.loads(Path(path).read_text(encoding="utf-8"))
+
+          def circle_entry(path):
+              entries = [entry for entry in read_json(path)["plugins"] if entry["name"] == "circle"]
+              if len(entries) != 1:
+                  sys.exit(f"Expected one Circle entry in {path}.")
+              return entries[0]
+
+          version = tag[1:]
+          for path in (
+              "plugins/circle/.claude-plugin/plugin.json",
+              "plugins/circle/.codex-plugin/plugin.json",
+          ):
+              if read_json(path).get("version") != version:
+                  sys.exit(f"{path} must declare version {version}.")
+
+          claude = circle_entry(".claude-plugin/marketplace.json")
+          if claude.get("version") != version or claude.get("source") != "./plugins/circle":
+              sys.exit(f"The Claude marketplace must point to ./plugins/circle at version {version}.")
+          codex_source = circle_entry(".agents/plugins/marketplace.json").get("source", {})
+          if codex_source.get("source") != "local" or codex_source.get("path") != "./plugins/circle":
+              sys.exit("The Codex marketplace must point to ./plugins/circle.")
+
+          changelog = Path("docs/CHANGELOG.md").read_text(encoding="utf-8")
+          sections = re.split(r"^##[ \t]+", changelog, flags=re.MULTILINE)[1:]
+          matching_notes = []
+          for section in sections:
+              heading, _, body = section.partition("\n")
+              if heading.split(maxsplit=1)[:1] == [tag]:
+                  matching_notes.append(body.strip())
+
+          if len(matching_notes) != 1 or not matching_notes[0]:
+              sys.exit(f"Expected one non-empty changelog section for {tag}.")
+          Path(notes_path).write_text(matching_notes[0] + "\n", encoding="utf-8")
+          PY
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if published=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' 2>/dev/null); then
+            if [[ "$published" != true ]]; then
+              echo "An existing draft or prerelease needs manual resolution." >&2
+              exit 1
+            fi
+            echo "Circle $GITHUB_REF_NAME is already published."
+            exit 0
+          fi
+
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Circle $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/circle-release-notes.md"

@@ -337,4 +337,9 @@ Implementer (implement) → Quality Guardian (test) → PR Review (multi-agent P
 
 ## Changelog
 
-See [docs/CHANGELOG.md](docs/CHANGELOG.md).
+Browse [GitHub Releases](https://github.com/alessioroberto82/claude-plugin-circle/releases) or read the [changelog](docs/CHANGELOG.md).
+
+To publish a new Circle release, merge the version bump and its changelog entry into
+`main`, then create and push a single `vMAJOR.MINOR.PATCH` tag for that commit.
+GitHub Actions checks the version across Claude Code and Codex and publishes the
+matching changelog section as the release notes.
