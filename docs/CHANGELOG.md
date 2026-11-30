@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.3.1 — Workflow fixes: PRD template, greenfield gates, Linear approval
+
+### Fixed
+
+- **`refine`**: the PRD template now has a `Release Plan` section. `validate-prd` requires it, so every PRD from `refine` failed the Completeness check.
+- **`greenfield`**: reads role outputs from `output/<role>/`, where the roles write them, instead of `output/sessions/{SESSION_ID}/<role>/`. E2E keeps its session path.
+- **`greenfield`**: `next` re-checks on every call and advances only when the output exists and is newer than the last checkpoint. A second `next` no longer skips a missing output.
+- **`council`**: reads `scope`, `refine` and `arch` outputs from `output/<role>/`. It globbed the session path and never found them.
+
+### Changed (behavior)
+
+- **`scope`, `refine`, `impl`, `security`, `qa`, `pr-review`, `docs`, `ux`, `arch`, `facilitate`**: every Linear write (create, update, link, comment) now shows the exact payload and waits for an explicit "yes". On anything else the skill does not write and keeps the draft in its output file.
+- **`greenfield`**: no longer advances past a missing role output.
+
 ## v3.3.0 — Advisor model for `council`
 
 ### Added
