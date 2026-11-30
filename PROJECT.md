@@ -59,6 +59,7 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 │       ├── ux/            — Experience Designer
 │       └── validate-prd/  — PRD Validator
 ├── plugin-ios/            — Companion plugin source (namespace: circle-ios)
+├── plugin-factory/        — Companion plugin source (namespace: circle-factory)
 │   ├── .claude-plugin/    — Companion manifest (plugin.json)
 │   ├── resources/         — Companion-specific resources
 │   │   └── deps-manifest.yaml — iOS/Swift dependency registry

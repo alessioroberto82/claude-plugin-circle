@@ -20,6 +20,7 @@ Circle works for everyone on the team: product people, designers, analysts, deve
 - [Setup](#setup) — install Circle
 - [Codex](#codex) — install and maintain the Codex plugin
 - [iOS Companion](#ios-companion) — how to use `circle-ios` for Swift/iOS PRs
+- [Factory Companion](#factory-companion) — run several work items through the line in parallel
 - [Dependencies](#dependencies) — optional MCPs and tools
 - [Project Knowledge Packs](#project-knowledge-packs) — make Circle understand your project
 - [Architecture](#architecture) — zero footprint, role isolation, quality gates, context sharding, MCP
@@ -154,6 +155,15 @@ All optional — the skill degrades when tools are missing. Core `/circle:init` 
 - **Swift Testing Expert** — Swift Testing framework (`#expect`, `#require`)
 
 Full install commands are in [`plugin-ios/README.md`](plugin-ios/README.md) and [`plugin-ios/resources/deps-manifest.yaml`](plugin-ios/resources/deps-manifest.yaml).
+
+## Factory Companion
+
+`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a plan stage (scope → … → security) and a build stage (impl → qa) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
+
+```bash
+claude plugin install circle-factory@circle
+/circle-factory:factory ENG-42 ENG-43
+```
 
 ### Building your own platform companion
 

@@ -20,6 +20,7 @@ plugins/circle/commands/circle.md              # Claude-only status alias
 plugins/circle/resources/                      # Shared resources and templates
 plugins/circle/skills/*/SKILL.md               # Shared Agent Skills
 plugin-ios/                            # Claude-only iOS companion
+plugin-factory/                        # Claude-only parallel factory companion
 ```
 
 ## Rules
