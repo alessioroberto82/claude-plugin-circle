@@ -85,12 +85,12 @@ Read available project context to ground the advisors. **Stop reading once cumul
 Read in this order, skipping anything missing:
 
 1. **`AGENTS.md` and `CLAUDE.md`** at the project root, when present. Extract hard constraints, conventions, and forbidden patterns.
-2. **Active session artifacts** — if a greenfield session is active, glob for:
-   - `$BASE/output/sessions/*/scope/requirements.md`
-   - `$BASE/output/sessions/*/refine/PRD-*.md` (most recent by name)
-   - `$BASE/output/sessions/*/arch/architecture.md`
+2. **Role artifacts** — read, where present (roles save under `$BASE/output/{role}/`):
+   - `$BASE/output/scope/requirements.md`
+   - `$BASE/output/refine/PRD-*.md` (most recent by name)
+   - `$BASE/output/arch/architecture.md`
 
-   **Path validation** (security): for each globbed path, run `realpath` and confirm the resolved path starts with `$BASE/output/sessions/`. Skip and note any path that resolves outside this prefix (symlink guard).
+   **Path validation** (security): for each globbed path, run `realpath` and confirm the resolved path starts with `$BASE/output/`. Skip and note any path that resolves outside this prefix (symlink guard).
 3. **User-referenced files** — any file the user explicitly names in their question (the user already has filesystem access; reading what they reference does not escalate privilege).
 
 Build a **Project Context** block. It is injected into the **advisor** prompts only (Step 3) — peer reviewers and the chairman work from advisor outputs, not raw context:

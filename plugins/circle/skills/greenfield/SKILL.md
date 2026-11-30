@@ -185,11 +185,10 @@ Step {N}/{total}: {Role Name} | Session: {SESSION_ID}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Purpose: {What this role will do}
 Input: {What artifacts from previous steps are available}
-Output: sessions/{SESSION_ID}/{role}/{filename}
+Output: ~/.circle/projects/{project}/output/{path from the Role Sequence table}
 
 Please invoke the role:
 → circle:{name}
-Tell the role to write output to: ~/.circle/projects/{project}/output/sessions/{SESSION_ID}/{role}/
 
 After completion, type one of:
   next  — proceed to next step
@@ -202,7 +201,7 @@ After completion, type one of:
 
 ### Role Sequence Detail
 
-All output paths below are relative to `sessions/{SESSION_ID}/`:
+Output paths below are relative to `$BASE/output/`, where each role saves (see the role's SKILL.md). E2E alone writes inside the session directory:
 
 | Step | Role | Purpose | Input | Output |
 |---|---|---|---|---|---|---|
@@ -212,10 +211,10 @@ All output paths below are relative to `sessions/{SESSION_ID}/`:
 | 4* | **Experience Designer** | sonnet | medium | Design UX | PRD | `ux/ux-design.md` |
 | 5 | **Architecture Owner** | opus | high | Design architecture | PRD + UX (if available) | `arch/architecture.md` |
 | 6 | **Security Guardian** | opus | high | Security audit | Architecture | `security/security-audit.md` |
-| 7* | **Facilitator** | haiku | low | Cycle planning | PRD + Architecture | `facilitate/cycle-plan.md` |
-| 8 | **Implementer** | opus | high | Implement | Architecture + PRD | Code in repo |
+| 7* | **Facilitator** | haiku | low | Cycle planning | PRD + Architecture | `facilitate/cycle-plan-{date}.md` |
+| 8 | **Implementer** | opus | high | Implement | Architecture + PRD | Code in repo + `impl/implementation-notes-{date}.md` |
 | 9 | **Quality Guardian** | sonnet | medium | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
-| 10* | **E2E Author** | sonnet | medium | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `e2e/e2e-report-{date}.md` + tests in the suite worktree |
+| 10* | **E2E Author** | sonnet | medium | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
 
 *Optional steps
 
@@ -224,9 +223,9 @@ All output paths below are relative to `sessions/{SESSION_ID}/`:
 ### User Command Handling
 
 **`next`**:
-1. Verify the expected output file exists in `$BASE/output/sessions/{SESSION_ID}/{role}/`
-2. If file missing: "Output not found. Did you run `circle:{name}`? Type 'next' again to skip verification, or run the role first."
-3. If file exists: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
+1. Verify the expected output file (Role Sequence table) exists under `$BASE/output/` and was modified after the session's last checkpoint timestamp (an older file belongs to an earlier run)
+2. If missing or older: "Output not found at {path}. Run `circle:{name}`, then type 'next' again." Do not advance. Every 'next' re-runs this check; there is no override (optional phases use 'skip').
+3. If found: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
 
 **`skip`**:
 - Only allowed for optional phases (ux, facilitate, validate-prd, e2e)
@@ -261,7 +260,7 @@ When the user asks to resume:
    Select session (number or ID):
    ```
 6. After selection: set `SESSION_ID`, display current step, and continue from there
-7. Show summary of completed steps and their artifacts (paths under `sessions/{SESSION_ID}/`)
+7. Show summary of completed steps and their artifacts (paths under `$BASE/output/`)
 
 ### Status Logic
 
@@ -297,8 +296,8 @@ Progress: [{completed}/{total}]
 
 Completed:
   ✓ init
-  ✓ scope → sessions/{SESSION_ID}/scope/requirements.md
-  ✓ refine → sessions/{SESSION_ID}/refine/PRD-{date}.md
+  ✓ scope → scope/requirements.md
+  ✓ refine → refine/PRD-{date}.md
   → arch (current)
   ○ impl
   ○ qa
@@ -313,13 +312,13 @@ Completed:
 
 After the validate-prd step:
 1. If `validate_prd` is `false` in `sessions[SESSION_ID].optional_phases` (step was skipped): skip this gate entirely and advance to the next step.
-2. Read `$BASE/output/sessions/{SESSION_ID}/qa/prd-validation-report.md`
+2. Read `$BASE/output/qa/prd-validation-report.md`
 3. If verdict is "NEEDS REVISION":
    ```
    PRD VALIDATION GATE FAILED
    The PRD Validator found blocking issues.
 
-   Review: ~/.circle/projects/{project}/output/sessions/{SESSION_ID}/qa/prd-validation-report.md
+   Review: ~/.circle/projects/{project}/output/qa/prd-validation-report.md
 
    Fix the issues with circle:refine, then re-run circle:validate-prd.
    ```
@@ -336,14 +335,14 @@ After the security review step:
    - any other / unknown → `security-audit.md` (fallback)
 
    This must match the filename written by the `security` skill (see `../security/SKILL.md` Domain-Specific Behavior).
-2. Read `$BASE/output/sessions/{SESSION_ID}/security/{filename}`
+2. Read `$BASE/output/security/{filename}`
 3. If the document contains "P0" severity issues:
    ```
    SECURITY GATE FAILED
    P0 critical issues found in security audit.
    These MUST be resolved before implementation.
 
-   Review: ~/.circle/projects/{project}/output/sessions/{SESSION_ID}/security/{filename}
+   Review: ~/.circle/projects/{project}/output/security/{filename}
 
    Resolve the issues, then type 'next' to re-run security review.
    ```
@@ -359,13 +358,13 @@ After the Quality Guardian's final verification:
    - any other / unknown → `test-report` (fallback)
 
    This must match the prefix written by the `qa` skill (see `../qa/SKILL.md` Domain-Specific Behavior). The skill writes `{prefix}-{date}.md`.
-2. Locate the most recent report under `$BASE/output/sessions/{SESSION_ID}/qa/{prefix}-*.md` (highest mtime, or fall back to lexicographic sort on `{date}` since the skill uses ISO-style date stamps).
+2. Locate the most recent report under `$BASE/output/qa/{prefix}-*.md` (highest mtime, or fall back to lexicographic sort on `{date}` since the skill uses ISO-style date stamps).
 3. If verdict is "REJECT":
    ```
    QA GATE FAILED
    The Quality Guardian has rejected the implementation.
 
-   Review: ~/.circle/projects/{project}/output/sessions/{SESSION_ID}/qa/{report-filename}
+   Review: ~/.circle/projects/{project}/output/qa/{report-filename}
 
    Fix the issues with circle:impl, then re-run QA.
    ```
@@ -375,7 +374,7 @@ After the Quality Guardian's final verification:
 
 Before advancing from any step:
 - Verify the expected output file exists on disk
-- If missing, warn but allow override on second "next"
+- If missing, do not advance (see `next` above)
 
 ---
 
