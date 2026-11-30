@@ -116,6 +116,7 @@ Report: "Document saved to: {path}"
 ## MCP Integration (if available)
 
 - **Linear**: Reference project documents and link generated docs to issues
+  **Approval gate (every Linear write):** before each create, update, link or comment, show the exact payload (title, team, project, description, or the link being made) and wait for an explicit "yes" from the user. On anything else, do not write; keep the draft in the output file.
 - **available session memory**: Search for past documentation patterns.
 
 ## Work Summary
