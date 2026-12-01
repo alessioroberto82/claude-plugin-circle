@@ -97,6 +97,9 @@ claude plugin install circle@circle
 
 # iOS PRs? Add the companion plugin from the same marketplace
 claude plugin install circle-ios@circle
+
+# Several work items in parallel? Add the factory companion
+claude plugin install circle-factory@circle
 ```
 
 Use Circle through its slash commands:
@@ -156,18 +159,18 @@ All optional — the skill degrades when tools are missing. Core `/circle:init` 
 
 Full install commands are in [`plugin-ios/README.md`](plugin-ios/README.md) and [`plugin-ios/resources/deps-manifest.yaml`](plugin-ios/resources/deps-manifest.yaml).
 
+### Building your own platform companion
+
+Any plugin can register as a platform-review target via the frontmatter contract in [`plugins/circle/resources/extensibility.md`](plugins/circle/resources/extensibility.md) — declare `metadata.platform_review: true` and a `platform_markers` glob list, and core's dispatcher picks it up on matching PRs.
+
 ## Factory Companion
 
-`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a plan stage (scope → … → security) and a build stage (impl → qa) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
+`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a plan stage (scope → … → security) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
 
 ```bash
 claude plugin install circle-factory@circle
 /circle-factory:factory ENG-42 ENG-43
 ```
-
-### Building your own platform companion
-
-Any plugin can register as a platform-review target via the frontmatter contract in [`plugins/circle/resources/extensibility.md`](plugins/circle/resources/extensibility.md) — declare `metadata.platform_review: true` and a `platform_markers` glob list, and core's dispatcher picks it up on matching PRs.
 
 ## Dependencies
 
