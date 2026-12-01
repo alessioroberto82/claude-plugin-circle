@@ -1,5 +1,22 @@
 # Changelog
 
+## circle-factory v0.1.0 — Parallel software factory companion
+
+### Added
+
+- **New companion `circle-factory`** (Claude Code only), installed with `claude plugin install circle-factory@circle`. `/circle-factory:factory` runs several work items through the Circle roles at once, one git worktree per item.
+- **Plan stage**, in parallel up to `factory.max_parallel`: scope → refine → validate-prd → ux (only when the item has a Figma link) → arch → security.
+- **Build stage**: impl with local `test(red):` / `feat(green):` commits (never pushed) → qa (at most 2 returns to impl) → e2e when the item opts in.
+- **Three human checkpoints**: batch intake, plan approval per item (`approve` / `reject`), output review per worktree (`done`).
+- **Queue**: Linear IDs (read through the Linear MCP when connected) or `~/.circle/projects/<project>/factory/queue.yaml`, with `after:` (one parent), `figma:`, `skip:` and `e2e:`.
+- **Unattended contract**: a role's question goes to `blocked.md` and is answered with `factory answer`. System blocks (denied tool, token budget, `worktree_setup`, reject cap) restart with `factory resume <id>`. The dispatcher never waives a gate.
+- **Token control**: one subagent per role using `agents.<role>.model`, mandatory handoff digests, a TOKENS column on the board, optional `factory.token_budget_per_item`.
+- **Platform-neutral config**: `exclusive_build`, `exclusive_reset`, `worktree_setup`, `worktree_root`. See `plugin-factory/README.md` for iOS, Android and web examples.
+
+### Fixed
+
+- **Marketplace**: the `circle` entry said 20 skills (9 roles). It now says 21 skills (10 roles + 11 utilities), stale since v3.1.0.
+
 ## v3.3.1 — Workflow fixes: PRD template, greenfield gates, Linear approval
 
 ### Fixed
