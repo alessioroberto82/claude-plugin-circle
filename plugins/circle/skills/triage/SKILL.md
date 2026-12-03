@@ -281,7 +281,7 @@ Extract actionable learnings from the review:
 
 4. **Save learnings** to `~/.circle/projects/<project>/output/triage/learnings-<date>.md`. Create the directory if it doesn't exist.
 
-5. If a project-level AGENTS.md or CLAUDE.md or learnings file exists, check for duplicates before adding. Never blindly append.
+5. Before saving, skip learnings already recorded in an earlier `output/triage/learnings-*.md` of this project. Triage writes only that report: it never edits `$BASE/learnings.md` (only greenfield's retro writes it, after the user approves), AGENTS.md or CLAUDE.md.
 
 ### Step 7: Summary
 
