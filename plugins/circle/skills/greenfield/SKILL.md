@@ -19,17 +19,18 @@ You are the conductor — you don't play the instruments, you ensure the orchest
 init → scope → refine → arch → security → impl → qa
 ```
 
-**Optional Phases** (4 optional steps):
+**Optional Phases** (5 optional steps):
 ```
 + validate-prd (after refine, before arch)
 + ux (after refine, before arch)
 + facilitate (before impl)
 + e2e (after qa, only for work with a user-visible flow)
++ retro (last, after qa and e2e; Facilitator retrospective)
 ```
 
-**Full Workflow** (11 steps with all options):
+**Full Workflow** (12 steps with all options):
 ```
-init → scope → refine → validate-prd → ux → arch → security → facilitate → impl → qa → e2e
+init → scope → refine → validate-prd → ux → arch → security → facilitate → impl → qa → e2e → retro
 ```
 
 ## Commands
@@ -130,9 +131,10 @@ Optional phases:
 2. Facilitator (Cycle Planning) — Include? [y/n]
 3. PRD Validation — Include? [Y/n]
 4. E2E Tests (user-visible flows only) — Include? [y/n]
+5. Retrospective (after QA/E2E) — Include? [y/n]
 ```
 
-**Generate step sequence** based on selections.
+**Generate step sequence** based on selections. When selected, `retro` is always the last entry (after `qa`, and after `e2e` when present).
 
 **Create session entry** — add to `sessions` map in `$BASE/output/session-state.json`:
 ```json
@@ -152,7 +154,8 @@ Optional phases:
         "ux": true/false,
         "facilitate": true/false,
         "validate_prd": true/false,
-        "e2e": true/false
+        "e2e": true/false,
+        "retro": true/false
       },
       "step_sequence": ["init", "scope", "refine", ...],
       "artifacts": [],
@@ -170,6 +173,11 @@ Optional phases:
 ```
 
 Also update the root `updated` field in `session-state.json`.
+
+**Session fields** (created when first needed, never pre-created; sessions started before they existed have none and need no migration — a missing `gate_events` is an empty list):
+- `gate_events`: append-only list written by Gate 1 and Gate 2 (Quality Gates), one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
+- `run_key`: `{SESSION_ID}-{created as YYYYMMDDTHHMMSS}-{6 random hex}`, allocated once by the Retro step. It is valid only if it matches `^[A-Za-z0-9-]+-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$` AND starts with `{SESSION_ID}-`; otherwise treat it as absent and allocate a new one. It is an identifier, not a secret, and never used for authorization.
+- `retro`: `{status: pending|written|write_failed|skipped, report_path: "retro-{run_key}.md", proposals: []}`. `report_path` is relative to `$BASE/output/`. `proposals` stays empty here; it is the hook for retro proposals.
 
 ---
 
@@ -215,20 +223,27 @@ Output paths below are relative to `$BASE/output/`, where each role saves (see t
 | 8 | **Implementer** | opus | high | Implement | Architecture + PRD | Code in repo + `impl/implementation-notes-{date}.md` |
 | 9 | **Quality Guardian** | sonnet | medium | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
 | 10* | **E2E Author** | sonnet | medium | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
+| 11* | **Facilitator (retrospective)** | sonnet | medium | Retrospective from session-owned evidence | Session entry + session-owned artifacts + gate_events | `retro-{run_key}.md` |
 
 *Optional steps
+
+Greenfield runs the retrospective itself (see Retro step below); the user does not invoke a role for it.
 
 **Post-workflow** (after PR is created): Run `circle:pr-review <PR>` for multi-agent review with AGENTS.md or CLAUDE.md compliance.
 
 ### User Command Handling
 
 **`next`**:
+
+At `retro`, follow the Retro step below instead of steps 1–3.
+
 1. Verify the expected output file (Role Sequence table) exists under `$BASE/output/` and was modified after the session's last checkpoint timestamp (an older file belongs to an earlier run)
 2. If missing or older: "Output not found at {path}. Run `circle:{name}`, then type 'next' again." Do not advance. Every 'next' re-runs this check; there is no override (optional phases use 'skip').
 3. If found: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
 
 **`skip`**:
-- Only allowed for optional phases (ux, facilitate, validate-prd, e2e)
+- Only allowed for optional phases (ux, facilitate, validate-prd, e2e, retro)
+- At `retro`: set `retro.status: skipped` (no `run_key` is allocated), then go to the Completion Phase
 - If mandatory phase: "This phase is mandatory. Please run the role or type 'exit' to leave the workflow."
 - If optional: record as skipped in session-state, advance
 
@@ -243,6 +258,30 @@ Output paths below are relative to `$BASE/output/`, where each role saves (see t
 **`exit`**:
 - Confirm: "Exit workflow? Progress is saved. You can resume later with `circle:greenfield resume`"
 - Save state and exit
+
+### Retro step
+
+At `retro`, the Step Display replaces "Please invoke the role" with:
+`next — run the retrospective now | skip — finish without one`.
+
+**`next` at `retro`**:
+1. If `retro.status` is `written` or `write_failed`: go to step 5 (it already ran).
+2. Re-validate `SESSION_ID` (same rules as Session ID validation). Reuse `run_key` if present and valid (Session fields); otherwise generate one: `created` without separators or zone as `YYYYMMDDTHHMMSS`, plus 6 hex characters from any random source the host offers (e.g. `od -An -N3 -tx1 /dev/urandom | tr -d ' \n'`; with no random source, pick a value whose `retro-{run_key}.md` does not yet exist). Set `retro = {status: pending, report_path: "retro-{run_key}.md", proposals: []}` if absent. **Persist session-state now, before running the retro.** If that write fails, do not run the retro; tell the user and keep the step open.
+3. Build the evidence list. One row per `step_sequence` entry except `init` and `retro`:
+   - completed, with a recorded artifact path that passes the path check below → `owned`;
+   - completed, artifact anywhere else → `unavailable to retro (shared path, ownership unverifiable)`, whatever its timestamps;
+   - skipped → `skipped`;
+   - not completed → `not run`.
+
+   **Path check**: reject absolute paths, a leading `~`, backslashes, and empty, `.` or `..` segments. Resolve the path under `$BASE/output/` and confirm the symlink-resolved path is still under `$BASE/output/sessions/{SESSION_ID}/`. Anything that fails is `unavailable to retro (shared path, ownership unverifiable)`.
+
+   Then run the Facilitator's Retrospective Mode (`../facilitate/SKILL.md`) with `BASE`, `SESSION_ID`, the session entry, the evidence list, `checkpoints`, `gate_events` and `retro`, in this session or through the host's delegation mechanism (see Host delegation). Either way, greenfield receives the returned status.
+4. Derive the report path as `retro-{run_key}.md` from the validated `run_key` for the write, the existence check and the Completion display; never trust the stored `report_path` (overwrite it if it differs). Record the returned status. `written` holds only if `$BASE/output/retro-{run_key}.md` exists (name check, no mtime: the run_key makes the name unique). File missing → record `write_failed` and print the retro inline if it was not already printed.
+5. When every entry in `retro.proposals` is settled (the list is empty here, so always): add `retro` to `completed_steps`, add checkpoint `{step: retro, status: completed}`, go to the Completion Phase.
+
+**Resume at `retro`**: `pending` → run from step 2 with the persisted `run_key` (same run, so rewriting its file is correct). `written` or `write_failed` → step 5.
+
+**Transitions**: written → Completion; `skip` → Completion; `write_failed` → Completion. The retro never loops back, holds, or blocks completion.
 
 ### Resume Logic
 
@@ -259,7 +298,7 @@ When the user asks to resume:
 
    Select session (number or ID):
    ```
-6. After selection: set `SESSION_ID`, display current step, and continue from there
+6. After selection: set `SESSION_ID`, display current step, and continue from there. At `retro`, follow the Retro step resume rules.
 7. Show summary of completed steps and their artifacts (paths under `$BASE/output/`)
 
 ### Status Logic
@@ -346,7 +385,9 @@ After the security review step:
 
    Resolve the issues, then type 'next' to re-run security review.
    ```
+   Before showing this message, append `{gate: "security", attempt, decision: "p0_block", at}` to `sessions[SESSION_ID].gate_events` (Session fields).
 4. Do NOT advance to the Implementer until P0 issues are resolved
+5. If there is no P0: append `{gate: "security", attempt, decision: "pass", at}` to `gate_events`, then advance
 
 ### Gate 2: QA Reject Block
 
@@ -368,13 +409,16 @@ After the Quality Guardian's final verification:
 
    Fix the issues with circle:impl, then re-run QA.
    ```
+   Before showing this message, append `{gate: "qa", attempt, decision: "reject", at}` to `sessions[SESSION_ID].gate_events` (Session fields).
 4. Loop back to Implementer step
+5. If the verdict is not REJECT: append `{gate: "qa", attempt, decision: "accept", at}` to `gate_events`, then advance
 
 ### Gate 3: Completeness Check
 
 Before advancing from any step:
 - Verify the expected output file exists on disk
 - If missing, do not advance (see `next` above)
+- At `retro`, the Retro step replaces this file check
 
 ---
 
@@ -405,6 +449,7 @@ When all steps are completed:
    | Implementation | Implementer | ✓ | (code in repo) |
    | QA | Quality Guardian | ✓ | test-report.md |
    | E2E | E2E Author | ✓/skipped | e2e-report.md (tests on the suite branch) |
+   | Retro | Facilitator | ✓/skipped/write_failed | retro-{run_key}.md |
 
    ## Next Steps
    - [ ] Commit changes
@@ -417,6 +462,8 @@ When all steps are completed:
    ```
 
    > **Note**: the push line is a conditional hint for the user, not a script Circle executes. Default-safe behavior is to render both branches so the instruction is valid regardless of install state; the orchestrator MAY run `command -v no-mistakes` and show only the matching branch.
+
+   Include the Retro row only when `retro` is in `step_sequence`.
 
 2. **Cleanup session artifacts**: After the summary is written successfully:
    - **Validate the delete path** (security P2-3 mitigation): confirm the target path is under `$BASE/output/sessions/` and does not contain `..`
@@ -434,6 +481,7 @@ When all steps are completed:
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    All phases completed successfully.
    Summary: ~/.circle/projects/{project}/output/workflow-summary-{SESSION_ID}.md
+   Retro: ~/.circle/projects/{project}/output/retro-{run_key}.md   (only when the report exists)
    Session artifacts cleaned up.
 
    Only code changes need to be committed to Git.

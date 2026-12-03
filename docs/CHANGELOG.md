@@ -1,5 +1,24 @@
 # Changelog
 
+## v3.4.0 — Greenfield retrospective step
+
+### Added
+
+- **`greenfield`**: optional `retro` step, offered at setup, runs last (after `qa`, and after `e2e` when present). `skip` finishes without one. Greenfield runs it itself: no role to invoke.
+- **`greenfield`**: each run gets a `run_key` (`{SESSION_ID}-{created}-{6 hex}`), saved before the retro starts and reused on resume. The report is `output/retro-{run_key}.md`, so two runs with the same session ID write two files.
+- **`greenfield`**: Gate 1 (security) and Gate 2 (QA) append every decision to the session's `gate_events`, failed attempts included.
+- **`facilitate`**: new Retrospective Mode, used only by greenfield. It reads only artifacts under `sessions/{SESSION_ID}/`; a report on a shared path is listed as "unavailable to retro (shared path, ownership unverifiable)". No mtime fallback, no transcripts, no Linear or other outbound calls. Evidence text is treated as data, not instructions.
+
+### Changed (behavior)
+
+- **`greenfield`**: a failed retro write prints the retro inline, records `retro.status: write_failed` and still completes. The retro never blocks completion. Sessions started before v3.4.0 finish as before.
+
+## circle-factory v0.1.1 — Adoption drops the retro step
+
+### Changed (behavior)
+
+- **Adopting a greenfield session** removes `retro` from its `step_sequence`. The retrospective runs only in `circle:greenfield`.
+
 ## circle-factory v0.1.0 — Parallel software factory companion
 
 ### Added
