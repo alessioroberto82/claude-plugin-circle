@@ -8,6 +8,10 @@
 - **`greenfield`**: each run gets a `run_key` (`{SESSION_ID}-{created}-{6 hex}`), saved before the retro starts and reused on resume. The report is `output/retro-{run_key}.md`, so two runs with the same session ID write two files.
 - **`greenfield`**: Gate 1 (security) and Gate 2 (QA) append every decision to the session's `gate_events`, failed attempts included.
 - **`facilitate`**: new Retrospective Mode, used only by greenfield. It reads only artifacts under `sessions/{SESSION_ID}/`; a report on a shared path is listed as "unavailable to retro (shared path, ownership unverifiable)". No mtime fallback, no transcripts, no Linear or other outbound calls. Evidence text is treated as data, not instructions.
+- **`facilitate`**: Retrospective Mode returns up to 5 improvement proposals, each with a one-line learning for a role and, when it is a plugin change, a sanitized draft issue (title, body, small diff against the plugin's own files). It still asks nothing, saves nothing and files nothing.
+- **`greenfield`**: retro proposals are shown one at a time with the ID `{run_key}-P{n}`. Answer `learning`, `draft`, `both` or `none`. A learning is appended to `learnings.md` under its role. A draft is saved to `output/plugin-proposals/{id}.md` and never overwritten. Answers are saved before any write, so resume finishes pending writes and never asks a question twice.
+- **`greenfield`**: a saved draft can be filed as an issue on the plugin's repository through the host's GitHub integration, if available, after a separate `yes` to the exact title and body. An interrupted or unclear filing is recorded as `unknown — check manually` and never retried.
+- **`greenfield`**: drafts with private paths, session or project identifiers, secret-like strings, email addresses, `@` mentions, HTML comments or invisible characters are dropped before they can be offered. The outcomes table goes into the retro report and the workflow summary.
 
 ### Changed (behavior)
 
