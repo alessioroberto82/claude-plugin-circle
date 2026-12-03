@@ -12,6 +12,12 @@
 - **`greenfield`**: retro proposals are shown one at a time with the ID `{run_key}-P{n}`. Answer `learning`, `draft`, `both` or `none`. A learning is appended to `learnings.md` under its role. A draft is saved to `output/plugin-proposals/{id}.md` and never overwritten. Answers are saved before any write, so resume finishes pending writes and never asks a question twice.
 - **`greenfield`**: a saved draft can be filed as an issue on the plugin's repository through the host's GitHub integration, if available, after a separate `yes` to the exact title and body. An interrupted or unclear filing is recorded as `unknown — check manually` and never retried.
 - **`greenfield`**: drafts with private paths, session or project identifiers, secret-like strings, email addresses, `@` mentions, HTML comments or invisible characters are dropped before they can be offered. The outcomes table goes into the retro report and the workflow summary.
+- **All skills** (`soul.md`): at start, each skill reads only its own `## {name}` section of the project's `learnings.md`, at most 16000 bytes. Learnings are advisory data: they can make a role more careful, never less, and never authorize a write, publication, approval or gate change. A missing file or section is skipped silently. Known limit: a git worktree with a different folder name finds no learnings.
+- **`greenfield`**: `learnings.md` keeps at most 20 entries. The oldest by ID moves to `learnings-archive.md` under the same role, archive first, so an interrupted move converges on the next run. A failed move keeps the entry, shows one notice and never blocks the retro. Roles never read the archive.
+
+### Fixed
+
+- **`triage`**: step 6 no longer suggests editing a learnings file. Triage writes only its own `output/triage/learnings-<date>.md` and skips learnings already in an earlier report.
 
 ### Changed (behavior)
 
