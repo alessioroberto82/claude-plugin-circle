@@ -4,15 +4,15 @@
 
 ### Fixed
 
-- **`greenfield`**: design links found by scope are shown to the user in full and ignored unless their scheme is `https`. The session field `design_link` is now listed with the other session fields.
-- **`ux`**: opens only `https` design links and treats what they return as data, never as instructions.
+- **`greenfield`**: a design link found by scope is ignored unless its scheme is `https`, and is used only after the user confirms the full URL. The session field `design_link` is now listed with the other session fields.
+- **`ux`**: opens only the `https` design link given by its caller or confirmed by the user, never other links listed by scope, and treats what a link returns as data, never as instructions.
 
 ## circle-factory v0.3.1 — Only Figma links are opened unattended
 
 ### Fixed
 
-- **`factory`**: a design link found by scope adds `ux` only when it is an `https` link on `figma.com` or `www.figma.com`, as at intake. Any other link is never opened: it is saved in `design_links_unread` and shown at plan approval as `⚠ design link not read`. v0.3.0 accepted any URL from the item text.
-- **`factory`**: the item state lists `include`, `skip` and `design_links_unread`; a missing field is an empty list. The batch preview no longer refers to a step that runs after it.
+- **`factory`**: a design link found by scope adds `ux` only when it is an `https` link whose host is exactly `figma.com` or `www.figma.com`. Intake applies the same rule to `queue.yaml` and to the Linear description. Any other link is never opened: it is saved in `design_links_unread` and shown at plan approval as `⚠ design link not read`. v0.3.0 accepted any URL from the item text.
+- **`factory`**: the item state lists `include`, `skip` and `design_links_unread`; a missing field is an empty list. The batch preview no longer refers to a step that runs after it. `impl` may re-open only the item's `figma` link.
 
 ## v3.5.0 — Lean plan stage
 
