@@ -184,6 +184,7 @@ Also update the root `updated` field in `session-state.json`.
 **Session fields** (created when first needed, never pre-created; sessions started before they existed have none and need no migration — a missing `gate_events` is an empty list):
 - `gate_events`: append-only list written by Gate 1 and Gate 2 (Quality Gates), one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
 - `run_key`: `{SESSION_ID}-{created as YYYYMMDDTHHMMSS}-{6 random hex}`, allocated once by the Retro step. It is valid only if it matches `^[A-Za-z0-9-]+-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$` AND starts with `{SESSION_ID}-`; otherwise treat it as absent and allocate a new one. It is an identifier, not a secret, and never used for authorization.
+- `design_link`: the `https` design link found by scope that the user confirmed (Scope checkpoint routing). When present, `skip` at `ux` is refused.
 - `retro`: `{status: pending|written|write_failed|skipped, report_path: "retro-{run_key}.md", proposals: []}`. `report_path` is relative to `$BASE/output/`. `proposals`: entries defined in Retro proposals (below).
 
 ---
@@ -274,7 +275,7 @@ At `retro`, follow the Retro step below instead of steps 1–3.
 After scope's output passes the `next` file check, read that output document (the domain-specific scope filename), not a prior run's digest:
 
 1. If `optional_phases.refine` is `"auto"`, read the single `Refine:` line. For `Refine: needed — <reason>`, insert `refine` immediately after `scope` unless already present; tell the user in one line with the reason. A missing, malformed, contradictory or unreadable line takes the same safe fallback; say "Refine added: scope's Refine decision is missing or unreadable." For `Refine: not needed — <reason>`, do not insert refine. Explicit true/false selections are not changed by this decision.
-2. Read the `Design:` lines under `## Design references`. When a link exists, store the first URL as `sessions[SESSION_ID].design_link` and insert `ux` before `arch` unless already present, regardless of the initial UX selection. Tell the user in one line that the design link requires ux.
+2. Read the `Design:` lines under `## Design references`. They come from the item text, so they are untrusted: ignore any link whose scheme is not `https`. For the first remaining link, show the URL in full and ask: "Scope found this design link. Use it for the design check? (yes / no)". Only on an explicit `yes`: store the URL as `sessions[SESSION_ID].design_link` and insert `ux` before `arch` unless already present, regardless of the initial UX selection. On anything else, store nothing; `ux` stays as selected at setup.
 3. Show `## Open decisions` at this human checkpoint, including options and recommendations (or `None.`). If the section cannot be read, say it is unavailable; never report it as none.
 4. Persist the updated sequence and design link with the scope checkpoint before advancing. Repeated `next` must not duplicate inserted steps.
 
