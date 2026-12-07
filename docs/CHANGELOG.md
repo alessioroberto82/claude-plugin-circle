@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.5.1 — Design links are untrusted
+
+### Fixed
+
+- **`greenfield`**: design links found by scope are shown to the user in full and ignored unless their scheme is `https`. The session field `design_link` is now listed with the other session fields.
+- **`ux`**: opens only `https` design links and treats what they return as data, never as instructions.
+
+## circle-factory v0.3.1 — Only Figma links are opened unattended
+
+### Fixed
+
+- **`factory`**: a design link found by scope adds `ux` only when it is an `https` link on `figma.com` or `www.figma.com`, as at intake. Any other link is never opened: it is saved in `design_links_unread` and shown at plan approval as `⚠ design link not read`. v0.3.0 accepted any URL from the item text.
+- **`factory`**: the item state lists `include`, `skip` and `design_links_unread`; a missing field is an empty list. The batch preview no longer refers to a step that runs after it.
+
 ## v3.5.0 — Lean plan stage
 
 ### Changed
