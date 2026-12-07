@@ -31,7 +31,7 @@ Detect the project domain by analyzing files in the current directory:
 ## Input Prerequisites
 
 Read from `~/.circle/projects/{project}/output/`:
-- Requirements: `scope/requirements.md` or `refine/PRD.md`
+- Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - If requirements missing: "Requirements needed for UX design. Run `circle:scope` first."
 
 ## Domain-Specific Behavior
@@ -55,7 +55,7 @@ Read from `~/.circle/projects/{project}/output/`:
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/ux
    ```
 
-2. **Analyze requirements**: Understand user needs and goals
+2. **Analyze requirements**: Understand user needs and goals. Read the scope document's `## Design references` and the session's `design_link` when present. For each design link (for example a Figma URL), inspect the linked design using available host tools and check requirements against it; record the source and resulting design decisions in the UX document. If a link cannot be read, report the limitation and stop for access or an accessible reference; do not infer the design or declare its check complete.
 
 3. **Map user flows**: Create flow diagrams showing the user journey
 

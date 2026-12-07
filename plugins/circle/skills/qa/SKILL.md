@@ -31,7 +31,7 @@ Detect the project domain by analyzing files in the current directory:
 ## Input Prerequisites
 
 Read from `~/.circle/projects/{project}/output/`:
-- Requirements: `scope/requirements.md` or `refine/PRD.md`
+- Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - Architecture: `arch/architecture.md`
 - Implementation notes: `impl/implementation-notes-*.md`
 - If requirements missing: "Requirements needed for test planning. Run `circle:scope` first."
@@ -308,17 +308,17 @@ Flag: an automatic or host-specific install instruction = P1
 
 6. **Coherence & Scope Drift Check**:
 
-   Read the PRD (`refine/PRD.md`) and architecture (`arch/architecture.md`), then verify against the implemented code:
+   Read the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`) and architecture (`arch/architecture.md`), then verify against the implemented code. Below, work items include scope requirements when no PRD exists:
 
    **A) Scope Drift Detection:**
-   - Map all Must Have work items from the PRD
+   - Map all Must Have work items from the requirements source (when using scope, cover its functional requirements and acceptance criteria)
    - Scan implemented code for routes, endpoints, services, modules, and configurations
-   - For each implemented component, trace it back to a PRD work item
+   - For each implemented component, trace it back to a requirements work item
    - Produce a traceability table in the test report:
      ```markdown
      ## Scope Drift Analysis
 
-     | Implemented Component | PRD Work Item | Status |
+     | Implemented Component | Requirements Work Item | Status |
      |---|---|---|
      | /api/users endpoint | WI-1: User registration | Traced |
      | /api/analytics endpoint | — | UNTRACED |
@@ -342,7 +342,7 @@ Flag: an automatic or host-specific install instruction = P1
      ```
 
    **C) Severity:**
-   - Scope drift (feature not in PRD) → P1
+   - Scope drift (feature not in requirements) → P1
    - Pattern inconsistency between components → P2
    - Missing declared integration point → P1
    - Circular dependency → P0

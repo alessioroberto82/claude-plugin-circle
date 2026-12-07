@@ -49,11 +49,11 @@ Detect the project domain by analyzing files in the current directory:
 ## Input Prerequisites
 
 Read from `~/.circle/projects/{project}/output/`:
-- PRD: `refine/PRD-*.md` (software), `refine/business-requirements.md` (business), `refine/action-plan.md` (personal)
+- Requirements: the PRD when one exists, otherwise the scope requirements document. PRD: `refine/PRD-*.md` (software), `refine/business-requirements.md` (business), `refine/action-plan.md` (personal); scope fallback: `scope/requirements.md`, `scope/business-brief.md`, or `scope/personal-brief.md` respectively.
 - Architecture: `arch/architecture.md` (software), `arch/operational-architecture.md` (business), `arch/systems-design.md` (personal)
 - Optional: `qa/test-plan-*.md`
 - Previous cycle: `facilitate/cycle-plan-*.md` (software), `facilitate/quarterly-plan-*.md` (business), `facilitate/weekly-plan-*.md` (personal)
-- If requirements missing: "Requirements or plan needed for cycle planning. Run `circle:refine` first."
+- If requirements missing: "Requirements or plan needed for cycle planning. Run `circle:scope` first."
 
 ## Retrospective Mode
 
@@ -108,7 +108,7 @@ Every observation cites an evidence row or gate event. Draw nothing from unavail
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/facilitate
    ```
 
-2. **Review available work**: Read PRD, architecture, and any existing artifacts
+2. **Review available work**: Read the PRD when one exists, otherwise the scope requirements document, architecture, and any existing artifacts
 
 3. **Generate cycle plan**:
    ```markdown

@@ -83,7 +83,7 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 - **Zero footprint**: All outputs written to `~/.circle/projects/<project>/`, never to the repo
 - **Domain-agnostic core**: Skills never name-drop domain-specific tools in SKILL.md body; domain deps live only in `deps-manifest.yaml`
 - **Version bump**: Both core manifests and the versioned Claude marketplace entry must match; the Codex marketplace must point to `./plugins/circle`
-- **Workflow order**: arch → security → impl → qa → e2e → commit → push → PR → pr-review
+- **Workflow order**: init → scope → arch → security → impl → qa is the greenfield base. Refine is conditional; validate-prd is opt-in. UX is mandatory for a design link; facilitate, e2e and retro are optional. Factory defaults to scope → arch → security, then impl → qa; queue `include: [refine, validate-prd]` forces those roles, while `skip: [refine]` forbids refine. Post-workflow: commit → push → PR → pr-review.
 - **Host execution**: Skills use the current host model, permissions, tools, and delegation mechanism
 - **Holacracy**: Roles have purposes, not personas. Reference roles, not names. External comms use team voice
 

@@ -53,12 +53,12 @@ That's it. Each role works the same way: type the command, have a conversation, 
 
 ### If you define the product
 
-Start with the Scope Clarifier to gather requirements, then invoke the Refiner to create a product requirements document (PRD) and prioritize features:
+Start with the Scope Clarifier to gather requirements. Scope decides whether refine is needed; invoke the Refiner to create a product requirements document (PRD) and prioritize features only when needed or explicitly selected:
 
 ```
 /circle:scope
 ```
-then
+then, when refine is needed or explicitly selected,
 ```
 /circle:refine
 ```
@@ -99,7 +99,7 @@ The greenfield command runs the entire process from start to finish, with you ma
 /circle:greenfield
 ```
 
-This walks through: Scope Clarifier (requirements) → Refiner (product plan) → PRD Validator (quality check) → Experience Designer (design) → Architecture Owner (architecture) → Security Guardian (security audit) → Facilitator (cycle planning) → Implementer (simplicity assessment + implementation with TDD) → Quality Guardian (testing + TDD compliance + coherence & scope drift check) → E2E Author (end-to-end tests, optional). You can skip optional steps.
+The base workflow is init → Scope Clarifier (requirements) → Architecture Owner (architecture) → Security Guardian (security audit) → Implementer (simplicity assessment + implementation with TDD) → Quality Guardian (testing + TDD compliance + coherence & scope drift check). Scope decides whether Refiner (product plan) is needed; PRD Validator (quality check) is opt-in. Experience Designer (design) runs before architecture and is mandatory when the item has a design link. Otherwise UX, Facilitator (cycle planning), E2E Author (end-to-end tests), and the retrospective are optional.
 
 ## Available commands
 

@@ -70,7 +70,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 
 ### Software Development
 **Activities**:
-- Implement features according to PRD and architecture
+- Implement features according to architecture and the PRD when one exists, otherwise the scope requirements document
 - Write code following existing codebase patterns and conventions
 - Add tests (unit, integration)
 - Self-review before handoff
@@ -110,7 +110,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 3. **Simplicity Assessment**: Before writing any code, evaluate the design for overcomplication:
 
-   Read the architecture (`arch/architecture.md`) and PRD (`refine/PRD.md`), then assess:
+   Read the architecture (`arch/architecture.md`) and the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`), then assess:
 
    **a) Scope check**: Does the design contain components, services, or modules not directly required by Must Have work items? If yes, list them and ask the user:
    > "These components are in the architecture but not traced to MVP work items: {list}. Proceed with full design, or simplify?"
