@@ -23,6 +23,18 @@
 
 - **`greenfield`**: a failed retro write prints the retro inline, records `retro.status: write_failed` and still completes. The retro never blocks completion. Sessions started before v3.4.0 finish as before.
 
+## circle-factory v0.2.0 — `done` cleans up after an item
+
+### Added
+
+- **`factory.worktree_teardown`**: optional command, run inside the item worktree at `done`, before the worktree is removed. Use it to delete what `worktree_setup` or the build created outside the worktree (simulators, build caches).
+- **Hook context**: `worktree_setup` and `worktree_teardown` run with the worktree as working directory and get `CIRCLE_ITEM_ID` and `CIRCLE_WORKTREE` exported. Existing setup commands that ignore them keep working.
+- **README**: hook contract (working directory, variables, shell, exit codes, safe to run twice) and an Xcode example with one simulator per item that deletes that simulator and the worktree's DerivedData folder.
+
+### Changed (behavior)
+
+- **`done <id>`** asks once, listing the teardown command, the worktree path, ignored files that will be deleted (such as a local `.env`) and that the branch is kept. On yes: teardown, then `git worktree remove` (never `--force`), then `done`. Uncommitted changes stop it before the prompt. A failed teardown shows its last 20 lines, keeps the worktree and leaves the item in `awaiting_review`; run `done` again to retry. A worktree that is missing or not registered skips teardown. The teardown outcome is recorded as a checkpoint.
+
 ## circle-factory v0.1.1 — Adoption drops the retro step
 
 ### Changed (behavior)
