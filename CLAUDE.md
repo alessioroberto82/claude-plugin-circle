@@ -6,7 +6,8 @@ Universal Agent Skills plugin for Claude Code and Codex. The shared runtime live
 
 ```bash
 claude --plugin-dir ./plugins/circle
-python3 "$HOME/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py" plugins/circle
+claude plugin validate plugins/circle
+claude plugin validate .
 ```
 
 ## Layout
