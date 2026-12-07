@@ -71,6 +71,9 @@ Detect the project domain by analyzing files in the current directory:
    - **Do NOT proceed with assumptions on critical requirements** — ask clarifying questions
 
 4. **Generate requirements document**:
+   Carry the item's acceptance criteria or test scenarios into the requirements. Collect every design link (for example a Figma URL) from the item text or user; do not open the links.
+   Set refine to `needed` only when (a) the item has no acceptance criteria or test scenarios that scope can carry into its own requirements, or (b) it is project-sized and must be split into several work items before it can be designed. Otherwise set `not needed`; this scope document carries the acceptance criteria and later roles use it in place of a PRD.
+   Keep asking critical questions directly. The Open decisions list records only decisions remaining for the human checkpoint.
    Structure:
    ```markdown
    # Requirements: {Feature/Project Name}
@@ -97,6 +100,16 @@ Detect the project domain by analyzing files in the current directory:
    ## Risks & Open Questions
    {Known risks, unknowns that need resolution}
 
+   ## Open decisions
+   {Each remaining human decision, its options and a recommendation; or None.}
+
+   ## Design references
+   Design: <url>
+   {One line per design link; or None.}
+
+   ## Refine decision
+   {Exactly one line: Refine: needed — <reason> OR Refine: not needed — <reason>}
+
    ## Out of Scope
    {Explicitly excluded items}
    ```
@@ -106,6 +119,7 @@ Detect the project domain by analyzing files in the current directory:
 6. **Write handoff digest** (only if enabled): Read `~/.circle/projects/$PROJECT_NAME/config.yaml`. If `handoff.digest` is not `true`, skip this step entirely (default). Otherwise, read `../../resources/handoff-digest-template.md` and write a filled digest to `~/.circle/projects/$PROJECT_NAME/output/scope/handoff-digest.md`:
    - **Verifiable items**: one row per FR-* and NFR in the requirements doc, each with a one-line essence.
    - **Key decisions**: scope choices that constrain downstream (e.g. explicit Out-of-Scope items).
+   - Include `## Open decisions` (options and recommendation for each remaining checkpoint decision, or `None.`), `## Design references` (every link on its own `Design: <url>` line, or `None.`), and `## Refine decision` (exactly one `Refine: needed — <reason>` or `Refine: not needed — <reason>` line). Preserve these routing fields even within the digest size target.
    - **Interface for next role**: what the Architecture Owner needs to begin.
    - **Escalation hints**: map topics to sections of the source doc (`{filename}`).
    Keep it ~300–600 tokens. The full document from step 5 is always still written — the digest is additive.
@@ -120,7 +134,7 @@ Detect the project domain by analyzing files in the current directory:
 9. **Handoff**:
    > **Scope Clarifier — Complete.**
    > Output saved to: `~/.circle/projects/{project}/output/scope/{filename}`
-   > Next suggested role: `circle:refine` for product prioritization, or `circle:arch` for architecture design.
+   > Next suggested role: `circle:refine` when `Refine: needed`; otherwise `circle:arch`.
 
 ## Circle Principles
 - Human-in-the-loop: ask questions, don't assume

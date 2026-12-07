@@ -17,7 +17,7 @@ Before handoff, verify your output covers upstream requirements. This closes the
 | impl | `arch/architecture.md` | Each component/module implemented |
 | qa | `scope/requirements.md` or `refine/PRD.md` | Each acceptance criterion has a test |
 | refine | `scope/requirements.md` | Each FR-* has a work item |
-| ux | `refine/PRD.md` | Each work item has UX coverage |
+| ux | PRD when one exists (`refine/PRD-*.md` / `refine/PRD.md`), otherwise scope requirements (`scope/requirements.md`) | Each work item has UX coverage |
 | security | `arch/architecture.md` | Each component has threat analysis |
 
 Read the upstream artifact from `~/.circle/projects/{project}/output/`. If the first path doesn't exist, try the alternative (e.g., PRD.md if requirements.md is missing).

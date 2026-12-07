@@ -21,7 +21,7 @@ When the Implementer works on TASK-001, it doesn't need to load the entire PRD. 
 
 ## Input
 
-Automatically detect documents to shard in `~/.circle/projects/{project}/output/`.
+Automatically detect documents to shard in `~/.circle/projects/{project}/output/`. For product requirements, use the PRD when one exists, otherwise the scope requirements document; a PRD is not required.
 
 **Session-aware discovery**: If invoked within an orchestrated session (session ID is known from conversation context), look for documents under `sessions/{SESSION_ID}/` first:
 
@@ -128,7 +128,7 @@ If no documents found in either location: "No documents to shard. Run `circle:re
    - `ADR-001-auth-strategy.md`
    - `TASK-001-implement-user-login.md`
 
-5. **Update session state**:
+5. **Update session state**: Record only actual source paths in `sources`; replace `refine/PRD.md` in these examples with `scope/requirements.md` when no PRD exists.
 
    **If within an orchestrated session** (SESSION_ID is known): write `sharding` to the session entry `sessions[SESSION_ID].sharding`:
    ```json

@@ -1,6 +1,6 @@
 ---
 name: greenfield
-description: Orchestrates full greenfield workflow (init → Scope Clarifier → Refiner → PRD Validator → Experience Designer → Architecture Owner → Security → Facilitator → Implementer → Quality Guardian). Interactive with human checkpoints at each phase. Optional phases (PRD Validator, Experience Designer, Facilitator). Resumable from any checkpoint.
+description: Orchestrates greenfield workflow (init → scope → arch → security → impl → qa) with human checkpoints. Conditional refine, opt-in validate-prd, optional ux, facilitate, e2e and retro; ux is mandatory for items with a design link. Resumable from any checkpoint.
 ---
 
 # Circle Greenfield Workflow Orchestrator
@@ -14,15 +14,16 @@ You are the conductor — you don't play the instruments, you ensure the orchest
 
 ## Workflow Structure
 
-**Base Workflow** (7 mandatory steps):
+**Base Workflow** (6 mandatory steps):
 ```
-init → scope → refine → arch → security → impl → qa
+init → scope → arch → security → impl → qa
 ```
 
-**Optional Phases** (5 optional steps):
+**Optional Phases** (6 optional steps):
 ```
-+ validate-prd (after refine, before arch)
-+ ux (after refine, before arch)
++ refine (after scope, when needed or explicitly selected)
++ validate-prd (opt-in, after refine, before arch)
++ ux (before arch; mandatory when scope finds a design link)
 + facilitate (before impl)
 + e2e (after qa, only for work with a user-visible flow)
 + retro (last, after qa and e2e; Facilitator retrospective)
@@ -127,14 +128,17 @@ Domain: {detected domain}
 Mandatory phases: Security Review (always included)
 
 Optional phases:
-1. Experience Designer (UX Design) — Include? [y/n]
-2. Facilitator (Cycle Planning) — Include? [y/n]
-3. PRD Validation — Include? [Y/n]
-4. E2E Tests (user-visible flows only) — Include? [y/n]
-5. Retrospective (after QA/E2E) — Include? [y/n]
+1. Refiner (PRD) — Include? [auto/y/n]
+2. PRD Validation — Include? [y/N]
+3. Experience Designer (UX Design) — Include? [y/n]
+4. Facilitator (Cycle Planning) — Include? [y/n]
+5. E2E Tests (user-visible flows only) — Include? [y/n]
+6. Retrospective (after QA/E2E) — Include? [y/n]
 ```
 
-**Generate step sequence** based on selections. When selected, `retro` is always the last entry (after `qa`, and after `e2e` when present).
+Refiner defaults to `auto`; PRD Validation defaults to no. Choosing PRD Validation yes forces Refiner to `y`.
+
+**Generate step sequence** based on selections. Start with `init → scope → arch → security → impl → qa`; initially include `refine` only for `y`, followed by `validate-prd` when selected. Insert selected optional phases in Full Workflow order. When selected, `retro` is always the last entry (after `qa`, and after `e2e` when present).
 
 **Create session entry** — add to `sessions` map in `$BASE/output/session-state.json`:
 ```json
@@ -151,13 +155,14 @@ Optional phases:
       "current_step": "scope",
       "completed_steps": ["init"],
       "optional_phases": {
+        "refine": "auto" | true | false,
         "ux": true/false,
         "facilitate": true/false,
         "validate_prd": true/false,
         "e2e": true/false,
         "retro": true/false
       },
-      "step_sequence": ["init", "scope", "refine", ...],
+      "step_sequence": ["init", "scope", "arch", "security", "impl", "qa"],
       "artifacts": [],
       "sharding": {},
       "checkpoints": [
@@ -171,6 +176,8 @@ Optional phases:
   }
 }
 ```
+
+The optional phase values are placeholders; persist the actual selections and resulting sequence. `optional_phases.refine` accepts `"auto"`, `true` (y), or `false` (n). Sessions created before this version with no `optional_phases.refine` key keep their stored `step_sequence` untouched; do not apply the scope routing below to them.
 
 Also update the root `updated` field in `session-state.json`.
 
@@ -214,18 +221,18 @@ Output paths below are relative to `$BASE/output/`, where each role saves (see t
 | Step | Role | Purpose | Input | Output |
 |---|---|---|---|---|---|---|
 | 1 | **Scope Clarifier** | sonnet | medium | Gather requirements | User description | `scope/requirements.md` |
-| 2 | **Refiner** | sonnet | medium | Prioritize & create PRD | Requirements | `refine/PRD-{date}.md` |
+| 2* | **Refiner** | sonnet | medium | Prioritize & create PRD | Requirements | `refine/PRD-{date}.md` |
 | 3* | **PRD Validator** | sonnet | low | Validate PRD quality | PRD + Requirements | `qa/prd-validation-report.md` |
-| 4* | **Experience Designer** | sonnet | medium | Design UX | PRD | `ux/ux-design.md` |
-| 5 | **Architecture Owner** | opus | high | Design architecture | PRD + UX (if available) | `arch/architecture.md` |
+| 4* | **Experience Designer** | sonnet | medium | Design UX | PRD when one exists, otherwise scope requirements | `ux/ux-design.md` |
+| 5 | **Architecture Owner** | opus | high | Design architecture | PRD when one exists, otherwise scope requirements; UX if available | `arch/architecture.md` |
 | 6 | **Security Guardian** | opus | high | Security audit | Architecture | `security/security-audit.md` |
-| 7* | **Facilitator** | haiku | low | Cycle planning | PRD + Architecture | `facilitate/cycle-plan-{date}.md` |
-| 8 | **Implementer** | opus | high | Implement | Architecture + PRD | Code in repo + `impl/implementation-notes-{date}.md` |
+| 7* | **Facilitator** | haiku | low | Cycle planning | PRD when one exists, otherwise scope requirements; Architecture | `facilitate/cycle-plan-{date}.md` |
+| 8 | **Implementer** | opus | high | Implement | Architecture; PRD when one exists, otherwise scope requirements | Code in repo + `impl/implementation-notes-{date}.md` |
 | 9 | **Quality Guardian** | sonnet | medium | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
 | 10* | **E2E Author** | sonnet | medium | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
 | 11* | **Facilitator (retrospective)** | sonnet | medium | Retrospective from session-owned evidence | Session entry + session-owned artifacts + gate_events | `retro-{run_key}.md` |
 
-*Optional steps
+*Optional steps; ux cannot be skipped when the session has a design link.
 
 Greenfield runs the retrospective itself (see Retro step below); the user does not invoke a role for it.
 
@@ -239,10 +246,13 @@ At `retro`, follow the Retro step below instead of steps 1–3.
 
 1. Verify the expected output file (Role Sequence table) exists under `$BASE/output/` and was modified after the session's last checkpoint timestamp (an older file belongs to an earlier run)
 2. If missing or older: "Output not found at {path}. Run `circle:{name}`, then type 'next' again." Do not advance. Every 'next' re-runs this check; there is no override (optional phases use 'skip').
-3. If found: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
+3. If found at `scope`, and the session has an `optional_phases.refine` key, apply **Scope checkpoint routing** below before advancing.
+4. If found: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
 
 **`skip`**:
-- Only allowed for optional phases (ux, facilitate, validate-prd, e2e, retro)
+- Only allowed for optional phases (refine, ux, facilitate, validate-prd, e2e, retro)
+- At `ux`, when the session has `design_link`, refuse: "This item has a design link. The design check is mandatory."
+- At `refine`, skipping is allowed. If validation was selected, also mark `validate-prd` skipped and set `optional_phases.validate_prd: false`; tell the user validation cannot run without a PRD.
 - At `retro`: set `retro.status: skipped` (no `run_key` is allocated), then go to the Completion Phase
 - If mandatory phase: "This phase is mandatory. Please run the role or type 'exit' to leave the workflow."
 - If optional: record as skipped in session-state, advance
@@ -258,6 +268,15 @@ At `retro`, follow the Retro step below instead of steps 1–3.
 **`exit`**:
 - Confirm: "Exit workflow? Progress is saved. You can resume later with `circle:greenfield resume`"
 - Save state and exit
+
+### Scope checkpoint routing
+
+After scope's output passes the `next` file check, read that output document (the domain-specific scope filename), not a prior run's digest:
+
+1. If `optional_phases.refine` is `"auto"`, read the single `Refine:` line. For `Refine: needed — <reason>`, insert `refine` immediately after `scope` unless already present; tell the user in one line with the reason. A missing, malformed, contradictory or unreadable line takes the same safe fallback; say "Refine added: scope's Refine decision is missing or unreadable." For `Refine: not needed — <reason>`, do not insert refine. Explicit true/false selections are not changed by this decision.
+2. Read the `Design:` lines under `## Design references`. When a link exists, store the first URL as `sessions[SESSION_ID].design_link` and insert `ux` before `arch` unless already present, regardless of the initial UX selection. Tell the user in one line that the design link requires ux.
+3. Show `## Open decisions` at this human checkpoint, including options and recommendations (or `None.`). If the section cannot be read, say it is unavailable; never report it as none.
+4. Persist the updated sequence and design link with the scope checkpoint before advancing. Repeated `next` must not duplicate inserted steps.
 
 ### Retro step
 
@@ -385,8 +404,9 @@ Progress: [{completed}/{total}]
 Completed:
   ✓ init
   ✓ scope → scope/requirements.md
-  ✓ refine → refine/PRD-{date}.md
+  skipped refine (not needed; scope requirements used)
   → arch (current)
+  ○ security
   ○ impl
   ○ qa
   - ux (skipped)
@@ -489,7 +509,7 @@ When all steps are completed:
    | Phase | Role | Status | Artifact |
    |---|---|---|---|
    | Requirements | Scope Clarifier | ✓ | requirements.md |
-   | PRD | Refiner | ✓ | PRD.md |
+   | PRD | Refiner | ✓/skipped | PRD.md |
    | PRD Validation | PRD Validator | ✓/skipped | prd-validation-report.md |
    | UX Design | Experience Designer | ✓/skipped | ux-design.md |
    | Architecture | Architecture Owner | ✓ | architecture.md |
@@ -547,7 +567,7 @@ When all steps are completed:
 
 ## Context Sharding Integration
 
-After the Refiner's PRD phase, if the PRD exceeds ~3000 tokens:
+Only when a PRD exists after the Refiner's phase, and it exceeds ~3000 tokens:
 
 ```
 The PRD is quite large ({token_estimate} tokens).

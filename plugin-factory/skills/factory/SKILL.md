@@ -1,6 +1,6 @@
 ---
 name: factory
-description: "Software Factory — runs several work items through the Circle roles in parallel: a plan stage (scope → refine → validate-prd → ux → arch → security) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. Use with Linear IDs or a queue.yaml. Subcommands: status, approve, reject, answer, done, resume."
+description: "Software Factory — runs several work items through the Circle roles in parallel: a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. Use with Linear IDs or a queue.yaml. Subcommands: status, approve, reject, answer, done, resume."
 ---
 
 # Circle Software Factory
@@ -50,7 +50,7 @@ Each work item is one entry in the `sessions` map of `$STATE` (version 2, the sa
   "title": "…",
   "created": "{ISO-8601 of intake}",
   "updated": "{ISO-8601}",
-  "step_sequence": ["scope", "refine", "validate-prd", "arch", "security", "impl", "qa"],
+  "step_sequence": ["scope", "arch", "security", "impl", "qa"],
   "current_step": "scope",
   "completed_steps": [],
   "artifacts": [],
@@ -113,26 +113,29 @@ Validate every `<id>` against `^[A-Z]{1,10}-\d{1,5}$` and reject any value conta
        description: What and why, acceptance criteria
        figma: https://www.figma.com/design/…?node-id=…   # optional, enables ux
        after: ENG-41                                     # optional, one parent
-       skip: [validate-prd]                              # optional: refine, validate-prd
+       include: [refine, validate-prd]                   # optional: force roles; validate-prd implies refine
+       skip: []                                         # optional: [refine] means never refine
        e2e: false                                        # optional
      ```
+
+   `include` accepts only `refine` and `validate-prd`. `skip` accepts only `refine`, plus legacy `validate-prd` which is accepted and has no effect. Reject other values. `skip: [refine]` always forbids refine. If combined with `include: [refine]` or `include: [validate-prd]`, reject intake with "Conflicting include/skip: PRD validation requires refine, but refine is forbidden. Remove the conflicting include or skip." Do not dispatch that item.
 
 2. **Existing sessions.** An ID already in `sessions`:
    - `type: factory` → "already on the line ({factory_state})", not re-added.
    - an open `greenfield` session whose `current_step` is `security` or earlier → offer to adopt it: `type` becomes `factory`, keep its artifacts, continue from its `current_step`. Adopt only on explicit yes. Remove `retro` from its `step_sequence` (the retrospective runs only in `circle:greenfield`).
    - a greenfield session past `security` → refuse: "finish it in circle:greenfield".
 3. **Checks shown in the batch:** `⚠ no project` when Linear reports no project; `⚠ parent unknown` when `after` points to an ID neither in the batch nor on the line (the item cannot start until it is fixed).
-4. **Show the batch** and wait for an explicit `yes`:
+4. **Show the batch** using each item's plan built by step 5 (preview only, no state writes yet), with `refine?` immediately after `scope` when refine is neither forced nor skipped, and wait for an explicit `yes`:
 
    ```text
    Factory batch — {PROJECT_NAME} — max_parallel {N}, exclusive_build {on|off}
-     [1] ENG-42  P1  Short title            plan: scope refine validate-prd arch security
-     [2] ENG-43  —   Other title  ⚠ no project   plan: scope refine validate-prd ux arch security
+     [1] ENG-42  P1  Short title            plan: scope refine? arch security
+     [2] ENG-43  —   Other title  ⚠ no project   plan: scope refine? ux arch security
      [3] ENG-44  P3  Child title  after ENG-42
    Start? (yes / remove <n> / cancel)
    ```
 
-5. On `yes`: set the item's `figma` field from `queue.yaml` `figma:` or the first figma.com link in the Linear description. Build each item's `step_sequence` (insert `ux` before `arch` when `figma` is set; drop `skip` phases; append `e2e` when `e2e: true`), create the session entry (`queued`), create `$BASE/output/sessions/<id>/{scope,refine,validate-prd,ux,arch,security,impl,qa,e2e}`, write the item text to `$BASE/output/sessions/<id>/item.md`, then **Dispatch**.
+5. On `yes`: set the item's `figma` field from `queue.yaml` `figma:` or the first figma.com link in the Linear description. Build each item's `step_sequence` from `["scope", "arch", "security", "impl", "qa"]`: insert forced `refine` immediately after `scope`; `include: [validate-prd]` implies refine and inserts `validate-prd` after it; insert `ux` before `arch` when `figma` is set; append `e2e` when `e2e: true`. Persist normalized `include` and `skip` on the item so later dispatches retain forced/skipped intent, create the session entry (`queued`), create `$BASE/output/sessions/<id>/{scope,refine,validate-prd,ux,arch,security,impl,qa,e2e}`, write the item text to `$BASE/output/sessions/<id>/item.md`, then **Dispatch**.
 
 ## 2. Dispatch
 
@@ -197,12 +200,22 @@ Final line, exactly one of:
 
 Role-specific additions:
 
+- **scope**: the digest must include `## Open decisions` (each remaining checkpoint decision with options and recommendation, or `None.`), `## Design references` (every design link on its own `Design: <url>` line, or `None.`), and `## Refine decision` (exactly one `Refine: needed — <reason>` or `Refine: not needed — <reason>` line). Use scope's decision rule; carry acceptance criteria into scope requirements when refine is not needed. Do not open design links.
+- **arch**: when no refine digest exists for this item, use the scope digest as requirements; open its referenced scope document sections as needed. Do not require a PRD.
 - **ux**: read Figma once (design context and screenshot for the linked node) and write a text spec: components, design-system tokens, exact copy, node IDs. Later roles use this spec, not Figma.
 - **impl**: TDD unless `tdd.enabled: false`. Commit subjects use the TDD tags `circle:tdd` requires (`test(red): …`, `feat(green): …`). Visual verification may re-open Figma to compare.
 - **qa** returning `QA_REJECTED`: increment `qa_attempts`; if it is 2 or less, run impl again with the QA digest, otherwise `blocked`.
 - **qa**: a rejection whose fix needs a history rewrite or another forbidden action → BLOCKED with a question; the dispatcher never waives a gate.
 
-Result handling: `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → run `exclusive_reset` once (if set) and rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`.
+Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → run `exclusive_reset` once (if set) and rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`.
+
+### Scope routing
+
+Read this item's scope digest before dispatching its next role:
+
+1. When refine is neither forced by `include` nor forbidden by `skip: [refine]`, read its single `Refine:` line. `Refine: needed — <reason>` inserts `refine` immediately after `scope`. A missing, malformed, contradictory or unreadable line also inserts refine with reason "scope Refine decision missing or unreadable". `Refine: not needed — <reason>` adds nothing. Never insert refine when skipped.
+2. If the item's `figma` is null and the digest has a `Design:` link under `## Design references`, set `figma` to the first URL and insert `ux` before `arch`. Any design link requires ux; do not filter discoveries to figma.com.
+3. Record inserted roles and reasons (or none) and any discovered design link in the item's scope checkpoint. Persist the updated sequence and fields before advancing `current_step`. Inserts are idempotent: never duplicate roles already in the sequence.
 
 ## 4. Stage A — plan
 
@@ -210,7 +223,7 @@ The roles of `step_sequence` up to and including `security`, in state `planning`
 
 ## 5. Plan checkpoint
 
-`factory status` shows, for each item in `awaiting_plan_approval`: the Linear description (or `item.md`), the arch and security digest paths, and the Figma link and node ID with the ux spec summary when present. No screenshots. The user's `approve` is the explicit approval before any code is written.
+`factory status` shows, for each item in `awaiting_plan_approval`: the Linear description (or `item.md`), the arch and security digest paths, the scope digest's `## Open decisions` list with options and recommendations (or "none" for `None.`; "unavailable" if missing or unreadable), and the Figma link and node ID with the ux spec summary when present. No screenshots. The user's `approve` is the explicit approval before any code is written.
 
 - `approve <id>`: checkpoint `{step: "plan", status: "approved"}`, `factory_state: approved`, Dispatch.
 - `reject <id> "<reason>"`: checkpoint with the reason, apply the reject cap, otherwise `factory_state: queued`, `resumed: true`, `current_step: arch` (earlier roles stand unless the reason names them), Dispatch.

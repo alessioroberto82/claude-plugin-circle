@@ -3,11 +3,13 @@
 Parallel software factory companion for [claude-plugin-circle](https://github.com/alessioroberto82/claude-plugin-circle). It runs several work items through the Circle stations at the same time, one git worktree per item:
 
 ```text
-intake ─▶ scope → refine → validate-prd → (ux) → arch → security ─▶ plan approval ─▶ impl → qa (→ e2e) ─▶ output review
+intake ─▶ scope → [refine] → [validate-prd] → (ux) → arch → security ─▶ plan approval ─▶ impl → qa (→ e2e) ─▶ output review
  (you)                 plan stage: unattended, parallel              (you, per item)   build stage: unattended   (you, per item)
 ```
 
-`ux` runs only when the item has a Figma link. Figma is read once and never written.
+The default plan is `scope → arch → security`. Scope adds refine only when needed (or its decision is missing/unreadable); validation is opt-in. `include: [refine]` forces refine; `include: [validate-prd]` forces both. `skip: [refine]` forbids refine. Conflicting include/skip requests are rejected at intake. Legacy `skip: [validate-prd]` is accepted with no effect.
+
+`ux` is mandatory when the item has a design link, whether provided at intake or found by scope. Scope records links without opening them; ux reads the design and writes a spec. Figma is read once and never written. Plan approval also shows scope's open decisions.
 
 Claude Code only (it needs subagents and worktrees). Requires the core `circle` plugin and `/circle:init`.
 
@@ -39,7 +41,8 @@ claude plugin install circle-factory@circle
   description: What and why, acceptance criteria
   figma: https://www.figma.com/design/…?node-id=…   # optional, enables ux
   after: ENG-41                                     # optional, one parent
-  skip: [validate-prd]                              # optional
+  include: [refine, validate-prd]                   # optional: force roles; validate-prd implies refine
+  skip: []                                         # optional: [refine] means never refine
   e2e: false                                        # optional
 ```
 

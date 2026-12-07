@@ -5,11 +5,12 @@
 # Domain override (software, business, personal, or general)
 # domain: software
 
-# Optional phases enabled by default for greenfield workflow
+# Greenfield phase defaults (refine is resolved after scope)
 greenfield_defaults:
+  refine: auto
   ux: true
   facilitate: false
-  validate_prd: true
+  validate_prd: false
 
 # Guardrails
 guardrails:

@@ -1,5 +1,27 @@
 # Changelog
 
+## v3.5.0 — Lean plan stage
+
+### Changed
+
+- **`greenfield`**: the base is now init → scope → arch → security → impl → qa (6 mandatory, 6 optional steps). Refine and validate-prd no longer run by default: refine defaults to auto, based on scope; validation defaults to no. Choose Refiner `y` to force refine, or PRD Validation `y` to force both. Existing sessions without the refine option keep their stored sequence.
+- **`arch`, `ux`, `facilitate`, `impl`, `qa`, `e2e`, `shard`, `cycle`**: use the PRD when one exists, otherwise scope requirements; checks and gates retain their severity.
+
+### Added
+
+- **`scope`**: Open decisions, Design references and Refine decision in requirements and handoff digests. Refine is needed only for missing acceptance criteria/test scenarios or project-sized work needing a split.
+- **`greenfield`**: scope's checkpoint shows open decisions, conditionally inserts refine (also for missing/unreadable decisions), and inserts ux before arch for a design link. That design check cannot be skipped.
+
+## circle-factory v0.3.0 — Lean plan stage
+
+### Changed
+
+- **`factory`**: default plan is scope → arch → security. Refine and validate-prd no longer run by default. Queue `include: [refine]` forces refine; `include: [validate-prd]` forces both. `skip: [refine]` forbids refine; legacy `skip: [validate-prd]` has no effect. Conflicting include/skip requests are rejected at intake. Token recording, budgets, states and teardown are unchanged.
+
+### Added
+
+- **`factory`**: scope's digest controls conditional refine, with missing/unreadable decisions falling back to refine. Discovered design links add mandatory ux before arch. Scope checkpoints record inserted roles and plan approval shows open decisions.
+
 ## v3.4.1 — Learnings found inside factory worktrees
 
 ### Fixed

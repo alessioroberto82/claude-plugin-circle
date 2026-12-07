@@ -27,11 +27,10 @@ shaping_review → appetite_sizing → cycle_commitment → quality_notes
 ## Prerequisites
 
 Read from `~/.circle/projects/{project}/output/`:
-- PRD: `sessions/*/refine/PRD-*.md` (session-scoped, preferred). Fallback: `refine/PRD-*.md` (legacy).
-- Requirements: `sessions/*/scope/requirements*.md` (session-scoped, preferred). Fallback: `scope/requirements*.md` (legacy).
+- Requirements: the PRD when one exists, otherwise the scope requirements document. Lookup order: `sessions/*/refine/PRD-*.md` (session PRD), `refine/PRD-*.md` (legacy PRD), `sessions/*/scope/requirements*.md` (matching session scope requirements), then `scope/requirements*.md` (legacy scope requirements).
 - Previous cycle: `facilitate/cycle-plan-*.md`
 
-If no PRD found: "No PRD or pitch found. Run `circle:refine` to create one, or describe your ideas directly."
+If no requirements or pitch found: "No requirements or pitch found. Run `circle:scope` first, or describe your ideas directly."
 
 ## State Management
 
@@ -102,7 +101,7 @@ Step 1/4: Shaping Review | Session: {SESSION_ID}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-1. Read PRD and pitches, extract features as shaped ideas
+1. Read the PRD when one exists, otherwise the scope requirements document and pitches, extract features as shaped ideas
 2. If shards exist in `~/.circle/projects/{project}/shards/tasks/`, list them
 3. Display ideas with shaped status:
 
@@ -117,7 +116,7 @@ Add ideas? Type an idea or 'done' to proceed.
 ```
 
 4. User can add ideas line-by-line. Each gets an IDEA-{NNN} ID.
-   - Ideas from PRD are marked `● Shaped`
+   - Ideas from the requirements source are marked `● Shaped`
    - Ideas added interactively are marked `○ Raw`
 5. When user types `done`, save ideas to ceremony_data and advance.
 

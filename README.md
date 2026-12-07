@@ -63,7 +63,7 @@ These run multi-step workflows, guiding you through each phase with decision poi
 
 | Command | What it does |
 |---|---|
-| `/circle:greenfield` | Runs the full workflow: Scope Clarifier (requirements) → Refiner (product plan) → PRD Validator (quality check) → Experience Designer (design) → Architecture Owner (architecture) → Security review → Facilitator (cycle plan) → Implementer (code) → Quality Guardian (tests) → E2E Author (end-to-end tests) → Facilitator (retrospective, optional). You can skip optional steps. |
+| `/circle:greenfield` | Base workflow: init → scope → arch → security → impl → qa. Refine is conditional on scope; validate-prd is opt-in. UX is mandatory for a design link; otherwise optional. Facilitate, e2e and retro are optional. Setup can force refine and validation. |
 | `/circle:cycle` | Interactive cycle planning ceremony — 4-step Shape Up process from shaping review to cycle commitment |
 
 > **Shape Up**: Circle uses [Shape Up](https://basecamp.com/shapeup) for work planning — appetite-based sizing (☕ cappuccino, 🥪 sandwich, 🍲 hutspot) instead of story points, and 4-week cycles instead of sprints.
@@ -165,7 +165,7 @@ Any plugin can register as a platform-review target via the frontmatter contract
 
 ## Factory Companion
 
-`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a plan stage (scope → … → security) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
+`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
 
 ```bash
 claude plugin install circle-factory@circle
@@ -273,12 +273,12 @@ Circle delegates independent work through the current host when useful. The shar
 
 Built-in safety checks prevent the workflow from advancing when something isn't right:
 
-- **PRD Validation Gate**: If PRD validation fails, the workflow loops back to the Refiner for fixes before architecture begins
+- **PRD Validation Gate** (opt-in): If PRD validation fails, the workflow loops back to the Refiner for fixes before architecture begins
 - **Security Block**: The greenfield orchestrator won't move to implementation if critical security issues are found
 - **QA Reject Gate**: If the Quality Guardian rejects the implementation, the workflow sends it back to the Implementer for fixes
 - **TDD Compliance**: The Quality Guardian verifies commit history follows the `test(red):` → `feat(green):` → `refactor:` pattern. Hard enforcement blocks merge; soft enforcement warns only
 - **Simplicity Assessment**: Before coding, the Implementer evaluates the architecture for overcomplication — flagging unnecessary infrastructure, excessive dependencies, and components not traced to MVP stories. Advisory check; the developer decides whether to simplify
-- **Coherence & Scope Drift**: The Quality Guardian verifies that implemented features are traced to PRD requirements (scope drift detection) and that the system works as an integrated whole (consistent patterns, no circular dependencies)
+- **Coherence & Scope Drift**: The Quality Guardian verifies that implemented features are traced to the PRD when one exists, otherwise scope requirements (scope drift detection) and that the system works as an integrated whole (consistent patterns, no circular dependencies)
 - **Completeness Check**: The orchestrator verifies output files exist before moving to the next step
 
 ### Context Sharding
@@ -334,9 +334,9 @@ Drop a `.md` in `plugins/circle/resources/templates/docs/` or `software/`.
 
 ### New Feature
 ```
-Scope Clarifier → Refiner → [PRD Validator] → [Experience Designer] → Architecture Owner → [Security] → [Facilitator] → Implementer (with TDD) → Quality Guardian → [E2E Author]
+Scope Clarifier → [Refiner] → [PRD Validator] → [Experience Designer] → Architecture Owner → Security → [Facilitator] → Implementer (with TDD) → Quality Guardian → [E2E Author]
 ```
-Steps in brackets are optional.
+Steps in brackets are optional. Scope decides whether refine is needed; setup can force or disable it. Validation is opt-in and forces refine. A design link makes the UX check mandatory.
 
 ### Bug Fix
 ```
