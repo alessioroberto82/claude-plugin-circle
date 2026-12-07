@@ -28,7 +28,7 @@ claude plugin install circle-factory@circle
 | `/circle-factory:factory approve ENG-42` | Approve the plan, start the build |
 | `/circle-factory:factory reject ENG-42 "reason"` | Send the plan back (third reject blocks the item) |
 | `/circle-factory:factory answer ENG-42 "text"` | Answer the question in `blocked.md` and restart the item |
-| `/circle-factory:factory done ENG-42` | Mark as handed off, remove the worktree |
+| `/circle-factory:factory done ENG-42` | Mark as handed off: after one confirmation, run `worktree_teardown` (if set) and remove the worktree; the branch is kept |
 | `/circle-factory:factory resume [ID]` | Restart interrupted items; with an ID, restart a blocked item after you fixed the cause |
 
 `queue.yaml`:
@@ -53,6 +53,7 @@ factory:
   exclusive_build: false       # true = one build at a time
   exclusive_reset: ""          # command that resets the shared build resource
   worktree_setup: ""           # command run in each new worktree before the build
+  worktree_teardown: ""        # command run in the worktree at `done`, before it is removed
   worktree_root: ""            # default ~/.circle/projects/<project>/worktrees
   token_budget_per_item: null  # set after a first calibration batch
 ```
@@ -67,10 +68,60 @@ When to turn on `exclusive_build`:
 
 One repository per factory run: a ticket with an iOS and an Android part is two items in two runs.
 
+## Cleaning up after an item
+
+`done` removes the worktree. Anything else an item left on the machine (simulators, build caches) is removed by your `worktree_teardown` command. The factory itself knows no platform.
+
+Contract for `worktree_setup` and `worktree_teardown`:
+
+| | |
+|---|---|
+| Working directory | the item worktree |
+| Environment | `CIRCLE_ITEM_ID` (e.g. `ENG-42`), `CIRCLE_WORKTREE` (absolute worktree path) |
+| Shell | your login shell (zsh on macOS): write commands that work in zsh and in sh |
+| Exit 0 | success, including "nothing to clean" |
+| Exit ≠ 0 | setup: the item is blocked. Teardown: `done` stops and keeps the worktree; run `done` again after fixing the cause |
+| Must be | safe to run twice |
+
+`done` checks for uncommitted changes first and stops if there are any, before anything runs. It lists ignored files (such as a local `.env`) in its confirmation, because removing the worktree deletes them.
+
+### Example: Xcode project with one simulator per item
+
+This is an example for Xcode projects, not factory behavior. Setup creates a simulator named `circle-<item ID>`; teardown deletes it and the DerivedData folder Xcode made for this worktree.
+
+```yaml
+factory:
+  worktree_setup: |
+    tuist generate --no-open   # Tuist projects only
+    xcrun simctl list devices | grep -qE "^ +circle-$CIRCLE_ITEM_ID \(" || xcrun simctl create "circle-$CIRCLE_ITEM_ID" "iPhone 16"   # your device type
+  worktree_teardown: |
+    : "${CIRCLE_ITEM_ID:?}" "${CIRCLE_WORKTREE:?}"
+    for udid in $(xcrun simctl list devices | grep -E "^ +circle-$CIRCLE_ITEM_ID \(" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}'); do
+      xcrun simctl shutdown "$udid" 2>/dev/null
+      xcrun simctl delete "$udid"
+    done
+    wt=$(cd "$CIRCLE_WORKTREE" && pwd -P) || exit 1
+    find "$HOME/Library/Developer/Xcode/DerivedData" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while IFS= read -r dd; do
+      p=$(plutil -extract WorkspacePath raw -o - "$dd/info.plist" 2>/dev/null) || continue
+      case "$p" in /*) ;; *) continue ;; esac
+      p=$(cd "$p" 2>/dev/null && pwd -P || echo "$p")
+      case "$p" in "$wt"|"$wt"/*) rm -rf -- "$dd" ;; esac
+    done
+global_rules:
+  - "Build and test on the simulator named circle-<item ID>, never on a shared simulator."
+```
+
+- The first line of the teardown stops it when a variable is empty, so a hand-run copy can never match every DerivedData folder.
+- DerivedData is found through each folder's `info.plist`, which records `WorkspacePath`: the worktree itself for a Swift package, or the `.xcworkspace`/`.xcodeproj` inside it. The `case` matches the worktree path exactly or followed by `/`, so `ENG-4` never matches `ENG-42`; both sides go through `pwd -P` because Xcode may record `/tmp` where the real path is `/private/tmp`. An empty or relative `WorkspacePath` is skipped, so it can never resolve to the worktree. `find -type d` skips symlinks.
+- The `circle-` simulator prefix is reserved for the factory: a simulator you name `circle-ENG-42` yourself is deleted at `done ENG-42`.
+- Items set up before you added these hooks have no `circle-` simulator; teardown finds nothing and exits 0.
+- Alternative: build with `-derivedDataPath "$CIRCLE_WORKTREE/.derivedData"` and DerivedData goes away with the worktree, but only if every build passes the flag.
+
 ## Guarantees
 
 - Local commits only (failing test, then fix). No pushes, PRs, merges, rebases, or Linear/GitHub/Figma writes. After output review you continue with the normal Circle flow (commit → push → PR → `/circle:pr-review`).
 - Worktrees live in `~/.circle/projects/<project>/worktrees/`, not in your repository folder.
+- `done` asks once before it cleans up, never force-removes a worktree with uncommitted changes, and never deletes the branch.
 - Security P0 and unanswerable questions park the item in `blocked` with a `blocked.md`; other items keep moving.
 - QA rejection returns to impl at most 2 times, then the item is blocked.
 - Order of work: builds take a free slot first, then plans; inside each queue: restarted items, Linear priority, intake time.

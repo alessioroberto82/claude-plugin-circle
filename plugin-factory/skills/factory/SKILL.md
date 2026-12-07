@@ -36,6 +36,7 @@ Config keys read from `$CONFIG` (all optional):
 | `factory.exclusive_build` | `false` | At most one item in `building` |
 | `factory.exclusive_reset` | none | Command that resets the exclusive build resource after a failure |
 | `factory.worktree_setup` | none | Command run inside a new worktree before the build starts |
+| `factory.worktree_teardown` | none | Command run inside the item worktree at `done`, before the worktree is removed |
 | `factory.worktree_root` | `$BASE/worktrees` | Parent folder of the item worktrees |
 | `factory.token_budget_per_item` | none | Item stops before its next role once over budget |
 | `agents.<role>.model` | session model | Model for that role's subagent |
@@ -71,6 +72,19 @@ Each work item is one entry in the `sessions` map of `$STATE` (version 2, the sa
 
 `factory_state`: `queued` · `planning` · `awaiting_plan_approval` · `approved` · `building` · `awaiting_review` · `blocked` · `done`.
 
+### Worktree path and project hooks
+
+- **Worktree path**: `WT` = the absolute path of `{worktree_root}/<id>`. Build it from config and the validated ID every time; the item's `worktree` field is informational and is never used to run a command or remove a folder. If `WT` contains a single quote `'` or a newline, stop and say "factory.worktree_root contains a quote or newline; change it in config.yaml".
+- **Running a hook** (`worktree_setup`, `worktree_teardown`): one shell call, exactly these lines, with `WT` and the ID single-quoted:
+
+  ```sh
+  cd '<WT>' || exit 1
+  export CIRCLE_ITEM_ID='<id>' CIRCLE_WORKTREE='<WT>'
+  <command from config, verbatim>
+  ```
+
+  `export` (not a `VAR=value <command>` prefix) so every line of a multi-line command sees both variables. The hook runs in the user's shell (zsh on macOS). Exit 0 is success, including "nothing to clean"; anything else is a failure.
+
 Only the dispatcher writes `$STATE`. Subagents end with a `RESULT:` line; you parse it and write. Update `updated` on the item and at the root on every change.
 
 ## Subcommands
@@ -82,7 +96,7 @@ Only the dispatcher writes `$STATE`. Subagents end with a `RESULT:` line; you pa
 | `factory approve <id>` | `awaiting_plan_approval` → `approved`, then Dispatch |
 | `factory reject <id> "<reason>"` | `awaiting_plan_approval` → `queued` with the reason, then Dispatch |
 | `factory answer <id> "<text>"` | Answer a `blocked.md` question, unblock, then Dispatch |
-| `factory done <id>` | `awaiting_review` → `done`, remove the worktree on confirmation |
+| `factory done <id>` | `awaiting_review` → `done`: on one confirmation, run `worktree_teardown` (if set) and remove the worktree |
 | `factory resume` | Re-dispatch interrupted `planning`/`building` items, then Dispatch |
 
 Validate every `<id>` against `^[A-Z]{1,10}-\d{1,5}$` and reject any value containing `/`, `\` or `..`. An unknown ID or a subcommand used from the wrong state: say so and stop.
@@ -205,8 +219,8 @@ The roles of `step_sequence` up to and including `security`, in state `planning`
 On the first build slot for the item:
 
 1. Branch: the Linear branch name when known, otherwise `feature/<id lowercase>-<title slug>`. Base: the parent's branch when `after` is set, otherwise the default branch.
-2. `git worktree add "{worktree_root}/<id>" -b "<branch>" <base>`. Branch or path already present → reuse it (resume).
-3. Run `worktree_setup` inside the worktree, if set. Failure → `blocked` with the tail of the command output; no agent is launched.
+2. `git worktree add '<WT>' -b "<branch>" <base>` (`WT` from **Worktree path and project hooks**). Branch or path already present → reuse it (resume).
+3. Run `worktree_setup`, if set, as described in **Running a hook**. Failure → `blocked` with the tail of the command output; no agent is launched.
 4. `factory_state: building`, then run the build roles (`impl`, `qa`, `e2e` if present) through **Role run**.
 
 When the last build role returns `DONE`: `factory_state: awaiting_review`.
@@ -221,7 +235,28 @@ Check the commits (git -C {worktree} log --oneline) and the diff, then continue 
 normal flow: push → PR → circle:pr-review. Run `factory done ENG-42` afterwards.
 ```
 
-`done <id>`: ask before `git worktree remove`; keep the branch. `factory_state: done`. Children waiting on this item may now become eligible.
+`done <id>` (only from `awaiting_review`). Run these steps in order. Every stop leaves the item in `awaiting_review` with no `blocker`; the user fixes the cause and runs `done <id>` again.
+
+1. **Path.** Build `WT` (see **Worktree path and project hooks**).
+2. **Still there?** If `WT` is not a directory, or no `worktree <path>` line of `git worktree list --porcelain` equals `WT` after both sides are resolved with `realpath` (exact string equality, never a substring match), say "worktree not found or not registered at <WT>, teardown skipped; a folder there, if any, is left in place". If `git worktree list --porcelain` has a `prunable` line for it, also say "run `git worktree prune` to clear the stale entry". Go to step 8 with `teardown: skipped`.
+3. **Uncommitted work.** Run `git -C '<WT>' status --porcelain`. Any output → list it, say "commit or discard these changes, then run `factory done <id>` again", and stop. Nothing runs.
+4. **Ignored files.** Run `git -C '<WT>' status --porcelain --ignored` and keep the lines starting with `!!`: removing the worktree deletes them.
+5. **Confirm once.** Show:
+
+   ```text
+   factory done <id> will:
+     1. run worktree_teardown in <WT>:      (line omitted when the key is not set)
+          <command, verbatim>
+     2. remove the worktree <WT>
+        ignored files that will be deleted: <the !! paths, or "none">
+     The branch <branch> is kept.
+   Proceed? (yes / no)
+   ```
+
+   Anything but `yes` → stop. Nothing runs.
+6. **Teardown.** If `worktree_teardown` is set, run it as described in **Running a hook**. Exit ≠ 0 → show the last 20 lines of its output, add checkpoint `{step: "done", status: "teardown_failed"}`, say "the worktree is kept; fix the cause and run `factory done <id>` again (teardown runs again, so it must be safe to run twice)", and stop.
+7. **Remove.** `git worktree remove '<WT>'`, never with `--force`. Failure → show the error and stop.
+8. **Done.** Add checkpoint `{step: "done", status: "completed", teardown: "ok" | "none" | "skipped"}` (`ok`: teardown ran and exited 0; `none`: the key is not set; `skipped`: step 2). `factory_state: done`. Keep the branch. Children waiting on this item may now become eligible.
 
 ## 8. Answer and resume
 
