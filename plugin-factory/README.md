@@ -9,7 +9,7 @@ intake ─▶ scope → [refine] → [validate-prd] → (ux) → arch → securi
 
 The default plan is `scope → arch → security`. Scope adds refine only when needed (or its decision is missing/unreadable); validation is opt-in. `include: [refine]` forces refine; `include: [validate-prd]` forces both. `skip: [refine]` forbids refine. Conflicting include/skip requests are rejected at intake. Legacy `skip: [validate-prd]` is accepted with no effect.
 
-`ux` is mandatory when the item has a design link, whether provided at intake or found by scope. Scope records links without opening them; ux reads the design and writes a spec. Figma is read once and never written. Plan approval also shows scope's open decisions.
+`ux` is mandatory when the item has a Figma link, whether provided at intake or found by scope. A design link on another site is never opened: it is shown at plan approval as `⚠ design link not read`. Scope records links without opening them; ux reads the design and writes a spec. Figma is read once and never written. Plan approval also shows scope's open decisions.
 
 Claude Code only (it needs subagents and worktrees). Requires the core `circle` plugin and `/circle:init`.
 

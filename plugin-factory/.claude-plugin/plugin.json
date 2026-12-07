@@ -1,6 +1,6 @@
 {
   "name": "circle-factory",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Parallel software factory companion for Circle — several work items through a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) at once, one worktree each, human checkpoints at intake, plan approval and output review",
   "author": {
     "name": "Alessio Roberto",
