@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.4.1 — Learnings found inside factory worktrees
+
+### Fixed
+
+- **All skills** (`soul.md`): the runtime preflight uses a `BASE: <absolute path>` line given by the caller instead of deriving `$BASE` from the folder name. Factory roles run in a worktree named after the item, so they never found `learnings.md`; with a given `BASE` they do. The path is accepted only if it is absolute, under `$HOME/.circle/projects/`, has no `..` segment and no single quote or control character; otherwise the old folder-name derivation applies. With a given `BASE` the legacy-state migration is skipped. Known limit reworded: it applies only when no `BASE` is given.
+
+## circle-factory v0.2.1 — Roles get the project base path
+
+### Fixed
+
+- **Role run prompt**: adds a `BASE: {BASE}` line (absolute path, no `~`) so each role reads the project's learnings from the right folder.
+
 ## v3.4.0 — Greenfield retrospective step
 
 ### Added
