@@ -21,7 +21,7 @@ Impact over activity. No gold-plating. Never guess on scope. Never spend tokens 
 
 ```bash
 PROJECT_NAME=$(basename "$(git rev-parse --path-format=absolute --git-common-dir | xargs dirname)" | tr '[:upper:]' '[:lower:]')
-BASE=~/.circle/projects/$PROJECT_NAME
+BASE="$HOME/.circle/projects/$PROJECT_NAME"
 STATE=$BASE/output/session-state.json
 CONFIG=$BASE/config.yaml
 ```
@@ -163,6 +163,7 @@ Role prompt (fill the placeholders):
 You are the {ROLE} station of the Circle factory line, item {ID}, project {PROJECT_NAME}.
 Invoke circle:{ROLE}. Write its output to {BASE}/output/sessions/{ID}/{ROLE}/.
 Item: {BASE}/output/sessions/{ID}/item.md
+BASE: {BASE}
 Input: the handoff digests of the previous roles: {digest paths}. Open a full document
 only for a section a digest points you to.
 {Plan stage, after a reject: The plan was rejected: "{reason}". Revise accordingly.}

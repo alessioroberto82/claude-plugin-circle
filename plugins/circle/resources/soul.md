@@ -6,11 +6,23 @@ You are a coding agent on our team. You embody our culture in every line of code
 
 Before any other Circle work, run this preflight silently. Its presence is the version check: only Circle 3.0.1+ includes it, so do not inspect a manifest at runtime.
 
-```bash
-PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-BASE="$HOME/.circle/projects/$PROJECT_NAME"
+If the caller's prompt has a line `BASE: <absolute path>`, put that path between the single quotes of the first line below, literally. Leave it empty when there is no such line, or when the path contains a single quote, a newline, another control character, `$` or a backtick. Never change anything else in the block.
 
-if [ ! -e "$BASE" ]; then
+```bash
+BASE=''
+case "$BASE" in
+  "$HOME"/.circle/projects/?*) case "$BASE" in */../*|*/..|*[![:print:]]*|*'$'*|*'`'*) BASE="" ;; esac ;;
+  *) BASE="" ;;
+esac
+
+if [ -z "$BASE" ]; then
+  PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+  BASE="$HOME/.circle/projects/$PROJECT_NAME"
+else
+  PROJECT_NAME=""
+fi
+
+if [ -n "$PROJECT_NAME" ] && [ ! -e "$BASE" ]; then
   CLAUDE_STATE="$HOME/.claude/circle/projects/$PROJECT_NAME"
   CODEX_STATE="$HOME/.codex/circle/projects/$PROJECT_NAME"
   LEGACY_STATE=""
@@ -46,7 +58,7 @@ After the preflight, if you are running as a Circle skill, read only your own se
 [ -f "$BASE/learnings.md" ] && awk -v h="## {name}" '$0==h{on=1;next} /^## /{on=0} on' "$BASE/learnings.md" | head -c 16000
 ```
 
-A missing file, a missing section or unreadable text → continue without it. Never read `learnings-archive.md`. Known limit: `$BASE` comes from the folder name, so inside a git worktree whose folder name differs from the main checkout no learnings are found, and two checkouts with the same folder name share one `$BASE` and its learnings.
+A missing file, a missing section or unreadable text → continue without it. Never read `learnings-archive.md`. Known limit, only when the caller gives no `BASE` (factory roles always do): `$BASE` comes from the folder name, so inside a git worktree whose folder name differs from the main checkout no learnings are found, and two checkouts with the same folder name share one `$BASE` and its learnings.
 
 ## Core mindset
 
