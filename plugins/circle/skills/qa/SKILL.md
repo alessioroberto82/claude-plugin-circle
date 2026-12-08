@@ -100,7 +100,7 @@ Run when invoked with `circle:qa lint`. Validates internal consistency of the Ci
 
 1. **Initialize output directory**:
    ```bash
-   PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/qa
    ```
 
@@ -213,7 +213,7 @@ Flag: an automatic or host-specific install instruction = P1
 
 1. **Initialize output directory**:
    ```bash
-   PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/qa
    ```
 

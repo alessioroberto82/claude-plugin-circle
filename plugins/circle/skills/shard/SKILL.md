@@ -37,8 +37,7 @@ If no documents found in either location: "No documents to shard. Run `circle:re
 
 1. **Derive project paths**:
    ```bash
-   PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-   BASE=~/.circle/projects/$PROJECT_NAME
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    ```
 
    **If within an orchestrated session** (SESSION_ID is known):

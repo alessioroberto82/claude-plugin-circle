@@ -6,23 +6,57 @@ You are a coding agent on our team. You embody our culture in every line of code
 
 Before any other Circle work, run this preflight silently. Its presence is the version check: only Circle 3.0.1+ includes it, so do not inspect a manifest at runtime.
 
-If the caller's prompt has a line `BASE: <absolute path>`, put that path between the single quotes of the first line below, literally. Leave it empty when there is no such line, or when the path contains a single quote, a newline, another control character, `$` or a backtick. Never change anything else in the block.
+If the caller's prompt has a line `BASE: <absolute path>` and the part after `$HOME/.circle/projects/` is a single name made only of `a-z 0-9 . _ -` characters, put that path between the single quotes of the first line below, literally. In every other case leave the quotes empty. Never change anything else in the block.
+
+This block is the only project resolver: it sets `BASE` and `PROJECT_NAME`, and every skill uses them instead of deriving its own. Without a valid `BASE` it uses the main checkout's root name (git common dir, so a linked worktree gives the same name as the main checkout), or the lowercased folder name outside git. A project config whose `repo:` equals the repository's `OWNER/REPO` (exact, case-insensitive) overrides that name; the origin URL is tried first and `gh repo view` only when no config matched yet and some config declares `repo:`. `gh` has no timeout here.
 
 ```bash
 BASE=''
+DERIVED=0
 case "$BASE" in
-  "$HOME"/.circle/projects/?*) case "$BASE" in */../*|*/..|*[![:print:]]*|*'$'*|*'`'*) BASE="" ;; esac ;;
+  "$HOME"/.circle/projects/?*)
+    case "${BASE#"$HOME"/.circle/projects/}" in .|..|*[!a-z0-9._-]*) BASE="" ;; esac ;;
   *) BASE="" ;;
 esac
 
-if [ -z "$BASE" ]; then
-  PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-  BASE="$HOME/.circle/projects/$PROJECT_NAME"
+if [ -n "$BASE" ]; then
+  PROJECT_NAME=${BASE##*/}
 else
-  PROJECT_NAME=""
+  DERIVED=1
+  ROOT=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || ROOT=""
+  if [ -n "$ROOT" ]; then
+    ROOT=${ROOT%/}
+    case "${ROOT##*/}" in .git) ROOT=${ROOT%/*} ;; esac
+  else
+    ROOT=$PWD
+  fi
+  PROJECT_NAME=$(printf '%s' "${ROOT%/}" | sed 's|.*/||' | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9._-' '-')
+  PROJECT_NAME=${PROJECT_NAME%.git}
+  PROJECT_NAME=$(printf '%s' "$PROJECT_NAME" | sed 's/^[.-]*//')
+  [ -n "$PROJECT_NAME" ] || PROJECT_NAME=project
+
+  # Config match: exact OWNER/REPO equality on the `repo:` value, case-insensitive.
+  CIRCLE_PROJECTS="$HOME/.circle/projects"
+  circle_repo_ok() { case "$1" in ""|*[!A-Za-z0-9._/-]*|*/*/*|/*|*/) return 1 ;; */*) return 0 ;; esac; return 1; }
+  circle_match() {
+    circle_repo_ok "$1" || return 0
+    find "$CIRCLE_PROJECTS" -mindepth 2 -maxdepth 2 -name config.yaml 2>/dev/null | sort | while IFS= read -r F; do
+      awk -v want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '$1=="repo:"{v=tolower($2); gsub("[^-a-z0-9._/]","",v); if(v==want) f=1} END{exit !f}' "$F" 2>/dev/null &&
+        { D=${F%/config.yaml}; printf '%s\n' "${D##*/}"; break; }
+    done
+  }
+  U=$(git remote get-url origin 2>/dev/null); U=${U%/}; U=${U%.git}
+  case "$U" in */*|*:*) R=${U##*/}; O=${U%/*}; O=${O##*[/:]}; X="$O/$R" ;; *) X="" ;; esac
+  M=$(circle_match "$X")
+  if [ -z "$M" ] && command -v gh >/dev/null 2>&1 &&
+     [ -n "$(find "$CIRCLE_PROJECTS" -mindepth 2 -maxdepth 2 -name config.yaml -exec grep -ls '^[[:space:]]*repo:' {} + 2>/dev/null | head -n 1)" ]; then
+    M=$(circle_match "$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)")
+  fi
+  case "$M" in ""|.|..|*[!a-z0-9._-]*) ;; *) PROJECT_NAME=$M ;; esac
+  BASE="$HOME/.circle/projects/$PROJECT_NAME"
 fi
 
-if [ -n "$PROJECT_NAME" ] && [ ! -e "$BASE" ]; then
+if [ "$DERIVED" = 1 ] && [ ! -e "$BASE" ]; then
   CLAUDE_STATE="$HOME/.claude/circle/projects/$PROJECT_NAME"
   CODEX_STATE="$HOME/.codex/circle/projects/$PROJECT_NAME"
   LEGACY_STATE=""
@@ -32,7 +66,6 @@ if [ -n "$PROJECT_NAME" ] && [ ! -e "$BASE" ]; then
       LEGACY_STATE="$CLAUDE_STATE"
     else
       echo "Circle found conflicting legacy state in $CLAUDE_STATE and $CODEX_STATE; choose one before continuing." >&2
-      exit 1
     fi
   elif [ -d "$CLAUDE_STATE" ]; then
     LEGACY_STATE="$CLAUDE_STATE"
@@ -41,9 +74,7 @@ if [ -n "$PROJECT_NAME" ] && [ ! -e "$BASE" ]; then
   fi
 
   if [ -n "$LEGACY_STATE" ]; then
-    mkdir -p "$(dirname "$BASE")"
-    cp -a "$LEGACY_STATE" "$BASE"
-    test -d "$BASE" || exit 1
+    mkdir -p "${BASE%/*}" && cp -a "$LEGACY_STATE" "$BASE"
   fi
 fi
 ```
@@ -58,7 +89,7 @@ After the preflight, if you are running as a Circle skill, read only your own se
 [ -f "$BASE/learnings.md" ] && awk -v h="## {name}" '$0==h{on=1;next} /^## /{on=0} on' "$BASE/learnings.md" | head -c 16000
 ```
 
-A missing file, a missing section or unreadable text → continue without it. Never read `learnings-archive.md`. Known limit, only when the caller gives no `BASE` (factory roles always do): `$BASE` comes from the folder name, so inside a git worktree whose folder name differs from the main checkout no learnings are found, and two checkouts with the same folder name share one `$BASE` and its learnings.
+A missing file, a missing section or unreadable text → continue without it. Never read `learnings-archive.md`. Known limit: two different repositories whose main checkout has the same folder name share one `$BASE` and its learnings.
 
 ## Core mindset
 

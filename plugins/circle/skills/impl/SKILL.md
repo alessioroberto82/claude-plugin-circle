@@ -87,22 +87,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 1. **Initialize output directory**:
    ```bash
-   # Worktree-safe project resolution: prefer matching the repo identity to a
-   # config.yaml `project.repo`; then the MAIN worktree's root name; then a
-   # plain basename. `basename "$PWD"` ALONE is WRONG inside a git worktree
-   # (it yields the worktree folder name, so the project config never loads).
-   REPO_ID=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)
-   PROJECT_NAME=""
-   if [ -n "$REPO_ID" ]; then
-     for c in ~/.circle/projects/*/config.yaml; do
-       grep -qi "repo:.*$REPO_ID" "$c" 2>/dev/null && { PROJECT_NAME=$(basename "$(dirname "$c")"); break; }
-     done
-   fi
-   if [ -z "$PROJECT_NAME" ]; then
-     COMMON_GIT=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-     [ -n "$COMMON_GIT" ] && PROJECT_NAME=$(basename "$(dirname "$COMMON_GIT")" | tr '[:upper:]' '[:lower:]')
-   fi
-   PROJECT_NAME=${PROJECT_NAME:-$(basename "$PWD" | tr '[:upper:]' '[:lower:]')}
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/impl
    ```
 

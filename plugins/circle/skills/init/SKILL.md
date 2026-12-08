@@ -21,7 +21,7 @@ If Linear, Notion, or another integration would materially help, explain why and
 
 ### 1. Detect project name
 
-Derive from current directory: `basename "$PWD" | tr '[:upper:]' '[:lower:]'`
+Use `PROJECT_NAME` from the Runtime preflight in `../../resources/soul.md` (shared resolver, worktree-safe).
 
 ### 2. Detect domain
 
@@ -35,8 +35,7 @@ Analyze files in the current directory:
 
 Zero footprint — all in home directory:
 ```bash
-PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-BASE=~/.circle/projects/$PROJECT_NAME
+# BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
 
 mkdir -p $BASE/output/{scope,arch,impl,qa,e2e,security,ux,refine,facilitate,docs,pr-review,triage}
 mkdir -p $BASE/output/sessions

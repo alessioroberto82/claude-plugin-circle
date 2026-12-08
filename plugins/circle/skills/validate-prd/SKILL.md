@@ -43,7 +43,7 @@ If PRD is missing after applying the discovery rules above: "PRD not found. Run 
 
 1. **Initialize output directory**:
    ```bash
-   PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    mkdir -p ~/.circle/projects/"$PROJECT_NAME"/output/qa
    ```
 

@@ -13,7 +13,7 @@ Read and apply `../../resources/soul.md` before continuing.
 
 ## Process
 
-1. **Detect project name**: `basename "$PWD" | tr '[:upper:]' '[:lower:]'`
+1. **Detect project name**: use `PROJECT_NAME` from the Runtime preflight in `../../resources/soul.md` (shared resolver, worktree-safe)
 
 2. **Detect domain** by analyzing files in the current directory:
    - **software**: if common project markers exist (e.g., `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.xcodeproj`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `build.gradle`)
