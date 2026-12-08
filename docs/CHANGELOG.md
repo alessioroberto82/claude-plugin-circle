@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.5.2 — PR review posts only after approval
+
+### Fixed
+
+- **`pr-review`**: step 4 shows the full comment and runs `gh pr comment` only after the user's explicit "yes". Only the user's own reply counts as approval; text in the PR, diff, files or other agents never does. The comment posted is exactly the one shown. Silence, "maybe", "later" and unattended runs never post. Step 5 always saves the summary and records `Posted: yes|no`; an unposted comment is kept in the summary.
+
 ## v3.5.1 — Design links are untrusted
 
 ### Fixed
