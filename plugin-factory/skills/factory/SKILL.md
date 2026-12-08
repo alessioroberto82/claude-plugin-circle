@@ -20,8 +20,9 @@ Impact over activity. No gold-plating. Never guess on scope. Never spend tokens 
 ## Paths, config, state
 
 ```bash
-PROJECT_NAME=$(basename "$(git rev-parse --path-format=absolute --git-common-dir | xargs dirname)" | tr '[:upper:]' '[:lower:]')
-BASE="$HOME/.circle/projects/$PROJECT_NAME"
+# BASE and PROJECT_NAME come from the Runtime preflight in circle's soul.md (the shared resolver),
+# run from inside the repository with no caller-given BASE. The BASE passed to roles is this value,
+# so it is already the allowlisted `[a-z0-9._-]` single segment the roles accept.
 STATE=$BASE/output/session-state.json
 CONFIG=$BASE/config.yaml
 ```

@@ -1,5 +1,30 @@
 # Changelog
 
+## v3.6.0 — One shared project resolver
+
+### Changed
+
+- **All skills**: the project name is no longer derived per skill. The Runtime preflight in `soul.md` is the only resolver and sets `BASE` and `PROJECT_NAME`. Without a caller-given `BASE` it uses the main checkout's root name (git common dir), so every role resolves the same folder from a linked worktree and from the main checkout; outside git it uses the lowercased folder name. 18 skills used `basename "$PWD"`; `impl`, `arch` and `e2e` carried a private copy of the git/config logic. All are removed.
+- **Config match** (formerly only `impl`, `arch`, `e2e`, now every role): a project whose `config.yaml` has `repo: OWNER/REPO` equal to the repository wins over the folder name. The match is exact on the whole value and case-insensitive, never a substring or regex (`o/foo` no longer matches `o/foobar`). The origin URL is tried first (a trailing `.git` is accepted); `gh repo view` runs only when nothing matched and a config declares `repo:`. `gh` has no timeout there.
+- **Names**: derived and caller-given names use only `a-z 0-9 . _ -` (other characters become `-`, leading `.` and `-` are dropped). A caller-given `BASE` must be one such segment under `~/.circle/projects/`; `.`, `..` and nested paths are ignored.
+- The legacy-state migration runs only for derived names and no longer exits the host shell.
+
+### Added
+
+- `scripts/check-project-resolver.sh`: static checks and a behavioural run of the preflight under bash, sh, dash and zsh in a temporary HOME.
+
+## circle-factory v0.3.2 — Factory uses the shared resolver
+
+### Changed
+
+- **`factory`**: computes `BASE` with circle's Runtime preflight instead of its own git-common-dir line, so the `BASE` it passes equals what the roles would derive.
+
+## circle-ios v1.2.2 — ios-review uses the shared resolver
+
+### Changed
+
+- **`ios-review`**: saves under the `PROJECT_NAME` from circle's Runtime preflight instead of the working folder name.
+
 ## v3.5.1 — Design links are untrusted
 
 ### Fixed

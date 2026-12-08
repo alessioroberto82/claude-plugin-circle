@@ -277,7 +277,7 @@ Extract actionable learnings from the review:
    - **project** — codebase-specific conventions, architecture decisions
    - **user** — general coding practices applicable across projects
 
-3. **Derive project name**: Read `~/.circle/projects/*/config.yaml` files to find the one whose `project.repo` matches the current repository's `OWNER/REPO` (from `gh repo view --json nameWithOwner`). Use that directory's name as `<project>`. Fallback: `basename "$PWD" | tr '[:upper:]' '[:lower:]'`.
+3. **Derive project name**: Use `PROJECT_NAME` from the Runtime preflight in `../../resources/soul.md` (shared resolver, config match included) as `<project>`.
 
 4. **Save learnings** to `~/.circle/projects/<project>/output/triage/learnings-<date>.md`. Create the directory if it doesn't exist.
 

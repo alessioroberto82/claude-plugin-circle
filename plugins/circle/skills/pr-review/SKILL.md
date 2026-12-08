@@ -361,7 +361,7 @@ When citing `.agents/` or `.claude/` documents, reference the filename and secti
 ### 5. Save & Handoff
 
 ```bash
-PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+# BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
 mkdir -p ~/.circle/projects/$PROJECT_NAME/output/pr-review
 ```
 

@@ -73,8 +73,7 @@ Each lens is a **thinking mode**, not a persona. There is no character, no backs
 
 1. Derive project paths:
    ```bash
-   PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-   BASE=~/.circle/projects/$PROJECT_NAME
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    ```
 2. Capture the decision question from the user's request. If no clear decision is present, ask one clarifying question and stop.
 

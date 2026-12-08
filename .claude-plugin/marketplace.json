@@ -9,19 +9,19 @@
   "plugins": [
     {
       "name": "circle",
-      "version": "3.5.1",
+      "version": "3.6.0",
       "source": "./plugins/circle",
       "description": "21 shared Agent Skills (10 holacracy roles + 11 utilities) for Claude Code and Codex — domain-agnostic core with extensibility contract for platform-review companion plugins; structured workflows, quality gates, multi-perspective decision council, self-verification guardrails, anti-overcomplication checks, TDD enforcement, and security audits"
     },
     {
       "name": "circle-ios",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "source": "./plugin-ios",
       "description": "iOS platform-review companion for Circle — auto-activates under /circle:pr-review on iOS PRs (Package.swift, *.xcodeproj, *.swift markers), or runs standalone via /circle-ios:ios-review"
     },
     {
       "name": "circle-factory",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "source": "./plugin-factory",
       "description": "Parallel software factory companion for Circle — several work items through a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) at once, one worktree each, human checkpoints at intake, plan approval and output review (Claude Code only)"
     }

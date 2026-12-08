@@ -279,7 +279,7 @@ For each finding, produce:
 
 **Save** (always):
 ```bash
-PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+# BASE and PROJECT_NAME come from the Runtime preflight in circle's soul.md (the shared resolver); do not derive them here.
 mkdir -p ~/.circle/projects/$PROJECT_NAME/output/ios-review
 ```
 Save to `~/.circle/projects/$PROJECT_NAME/output/ios-review/pr-{number}-{date}.md`.

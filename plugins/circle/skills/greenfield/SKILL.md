@@ -60,8 +60,7 @@ All Circle roles use the current host session configuration. Delegate only indep
 
 **Derive project name**:
 ```bash
-PROJECT_NAME=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
-BASE=~/.circle/projects/$PROJECT_NAME
+# BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
 ```
 
 **Defensive v1 migration**: Read `$BASE/output/session-state.json` if it exists. If the `version` field is absent or `1`, run the v1 → v2 migration algorithm (see `../init/SKILL.md` step 4). This covers upgrades where the user did not re-run `circle:init`.

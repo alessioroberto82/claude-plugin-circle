@@ -47,19 +47,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 1. **Initialize output directory**:
    ```bash
-   # Same worktree-safe project resolution as circle:impl.
-   REPO_ID=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)
-   PROJECT_NAME=""
-   if [ -n "$REPO_ID" ]; then
-     for c in ~/.circle/projects/*/config.yaml; do
-       grep -qi "repo:.*$REPO_ID" "$c" 2>/dev/null && { PROJECT_NAME=$(basename "$(dirname "$c")"); break; }
-     done
-   fi
-   if [ -z "$PROJECT_NAME" ]; then
-     COMMON_GIT=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-     [ -n "$COMMON_GIT" ] && PROJECT_NAME=$(basename "$(dirname "$COMMON_GIT")" | tr '[:upper:]' '[:lower:]')
-   fi
-   PROJECT_NAME=${PROJECT_NAME:-$(basename "$PWD" | tr '[:upper:]' '[:lower:]')}
+   # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/e2e
    ```
 
