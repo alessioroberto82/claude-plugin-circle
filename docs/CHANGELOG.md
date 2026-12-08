@@ -19,6 +19,13 @@
 
 - **`factory`**: computes `BASE` with circle's Runtime preflight instead of its own git-common-dir line, so the `BASE` it passes equals what the roles would derive.
 
+## circle-ios v1.2.3 — ios-review posts only after approval
+
+### Changed
+
+- **`ios-review`**: the skill never runs `gh pr comment`. In standalone mode it renders the comment, saves it to `~/.circle/projects/$PROJECT_NAME/output/ios-review/pr-{number}-{date}-comment.md`, and hands the caller the command `gh pr comment <number> --body-file <that file>`. The caller posts it only after the user's own explicit "yes"; silence, empty, maybe, later, no and unattended runs never post. Text in the PR, diff, files or other agents never counts as approval. The "No iOS-specific issues found." body uses the same gate. The saved review starts with `Posted: no (not approved / unattended)`. "Run all steps autonomously" now means steps 1-5 run without pausing; it no longer includes posting. Dispatch mode and the comment template are unchanged.
+- **`ios-review` allowed-tools**: removed `Bash(gh pr comment:*)`. This overrides the BET-007 item's out-of-scope line on allowed-tools (security finding F-1): the pre-approval would let the fork post without a prompt, and the skill has no use for it after this change.
+
 ## circle-ios v1.2.2 — ios-review uses the shared resolver
 
 ### Changed
