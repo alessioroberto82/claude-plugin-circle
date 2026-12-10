@@ -1,6 +1,6 @@
 ---
 name: shard
-description: Splits large documents (PRD, architecture) into atomic shards for context management. Reduces token usage by 90%. Use when PRD or architecture exceeds 3000 tokens.
+description: Splits large documents (PRD, architecture) into atomic shards for context management, so each role loads only the part it needs. Use when PRD or architecture exceeds 3000 tokens.
 ---
 
 # Circle Document Sharding
@@ -17,7 +17,7 @@ When the Implementer works on TASK-001, it doesn't need to load the entire PRD. 
 
 - **Without sharding**: The Implementer loads full PRD (~5000+ tokens) every time
 - **With sharding**: The Implementer loads one shard (~200-400 tokens) per task
-- **Result**: ~90% token reduction per role invocation
+- **Result**: each role invocation loads only the shards it needs
 
 ## Input
 

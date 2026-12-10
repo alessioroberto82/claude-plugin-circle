@@ -63,7 +63,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 - Read the task ID from the user's request (e.g. `TASK-001`).
 - Load ONLY the file: `~/.circle/projects/{project}/shards/tasks/{task-id}.md`
 - Do NOT load: other tasks, full PRD, future work items
-- **Benefit**: 90% token reduction, absolute focus on current task
+- **Benefit**: loads only the shard for the current task
 - **Parallel execution**: When implementing independent tasks in parallel, request worktree isolation only if the current host supports it.
 
 ## Domain-Specific Behavior

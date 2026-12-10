@@ -75,7 +75,7 @@ These run multi-step workflows, guiding you through each phase with decision poi
 | `/circle:init` | Sets up Circle for your current project. Run this once per project. Checks for optional tools and offers to install them. |
 | `/circle:validate-prd` | Validates PRD quality against 8 structured checks. Use after creating a PRD, before architecture design |
 | `/circle:tdd` | Enforces strict red-green-refactor TDD cycle. Write a failing test, make it pass, refactor. Used standalone or as sub-workflow of the Implementer |
-| `/circle:shard` | Splits large documents into smaller pieces (called "shards") so roles can work with just the part they need — reduces token usage by ~90% |
+| `/circle:shard` | Splits large documents into smaller pieces (called "shards") so roles can work with just the part they need |
 | `/circle:skills-discovery` | Discovers and installs third-party skills with security-gated validation |
 | `/circle:council` | Pressure-tests a hard decision through 5 analytical lenses, blind peer review, and a chairman verdict — for trade-offs with 2+ viable options |
 | `/circle` | Shows project status: what phase you're in, what's been done, and what roles are available. Pass `detailed` for version info and dependency status. |
