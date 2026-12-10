@@ -59,7 +59,7 @@ Read the following, in order, and treat them as the authoritative baseline:
 4. Nested `CLAUDE.md` / `AGENTS.md` in any directory touched by the work, tagged with their scope.
 5. Any other Markdown project-standards docs under `.agents/` or `.claude/`.
 
-A standard may carry a scope tag — `Overall codebase` (applies to all touched code) vs `New code` (applies only to added/modified lines). Respect the tag. If the project defines `global_rules` in `config.yaml`, treat each entry as a MANDATORY rule with absolute precedence (see the role's Input Prerequisites).
+A standard may carry a scope tag — `Overall codebase` (applies to all touched code) vs `New code` (applies only to added/modified lines). Respect the tag. If the project defines `global_rules` in `config.yaml`, each entry is a project rule that overrides Circle defaults, because it is the user's own configuration (see the role's Input Prerequisites).
 
 ### Step 2 — Compliance Table (MANDATORY output)
 Append a `## Standards Compliance` section to your output document (`architecture.md` for `arch`; the implementation notes for `impl`):

@@ -211,7 +211,7 @@ Role-specific additions:
 - **qa** returning `QA_REJECTED`: increment `qa_attempts`; if it is 2 or less, run impl again with the QA digest, otherwise `blocked`.
 - **qa**: a rejection whose fix needs a history rewrite or another forbidden action → BLOCKED with a question; the dispatcher never waives a gate.
 
-Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → run `exclusive_reset` once (if set) and rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`.
+Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → run `exclusive_reset` once (if set) and rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`. No parseable `RESULT:` line (crash, cut-off reply), or a `digest=` path that is missing or unreadable → `BLOCKED` with blocker "no readable result from <role>".
 
 ### Scope routing
 

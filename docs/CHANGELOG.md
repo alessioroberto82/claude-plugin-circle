@@ -1,5 +1,27 @@
 # Changelog
 
+## v3.6.1 — Leaner skills, clear failure paths
+
+### Fixed
+
+- **`greenfield`**: the Role Sequence table lost its stale model/effort columns (left from v2.2 per-role pinning, contradicting the host-session rule). Header, separator and rows now have the same 5 columns.
+- **`greenfield`**: Gate 3 (Completeness Check) removed. It repeated the output-file check that `next` already runs, more strictly.
+- **`shard`, `impl`, README**: the unmeasured "90% token reduction" claim is removed; the text says what sharding does instead.
+- **Templates**: `personal/life-design.md` and `business/customer-experience.md` removed. No skill referenced them.
+- **`arch`**: the handoff no longer suggests `circle:ux` after arch; ux runs before arch in the workflow.
+- **`impl`**: the Reuse Gate drops its "Not optional, not a formality" emphasis; the required Reuse Survey section already enforces the step.
+- **`qa`**: the Coherence Analysis rows come from the patterns and integration points the architecture declares, instead of a fixed list (error handling, auth). The circular-dependency check stays on every run.
+- **`qa`, `impl`**: a test suite that cannot run (missing device, credentials, build) is reported as not run, never as passing.
+- **`impl`**: step 7 Self-review is now one line, Tests: the tests pass, or the skill says why they cannot run. Architecture, reuse and standards are already checked by steps 4 and 8.
+- **`arch`, `impl`, `qa`, `e2e`, `guardrails`**: `global_rules` and `extra_instructions` are described as project rules that override Circle defaults because they are the user's own configuration, instead of "MANDATORY rule with absolute precedence". Same rule, no booster.
+- **`pr-review`**: a failing `gh` call (not authenticated, no access, network) stops the review with the error instead of reviewing without the diff.
+
+## circle-factory v0.3.3 — Unreadable results block
+
+### Fixed
+
+- **`factory`**: a role reply with no parseable `RESULT:` line, or a `digest=` path that is missing or unreadable, is treated as `BLOCKED` instead of being left unhandled.
+
 ## v3.6.0 — One shared project resolver
 
 ### Changed

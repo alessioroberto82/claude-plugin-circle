@@ -38,8 +38,8 @@ Read from `~/.circle/projects/{project}/output/` (inside a greenfield session: `
 - If no scenarios are found: "No acceptance scenarios found. Add them to the ticket or run `circle:scope` first."
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns.
-- If `extra_instructions` for e2e exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration.
+- If `extra_instructions` for e2e exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those for additional context
 - The E2E suite's repository and local path come from this config. If the config does not name them, ask the user. Never guess.
 

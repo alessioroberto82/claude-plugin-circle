@@ -38,8 +38,8 @@ Read from `~/.circle/projects/{project}/output/`:
 - **Upstream for self-verification**: `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns.
-- If `extra_instructions` for qa exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration.
+- If `extra_instructions` for qa exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those for additional context
 
 ## Domain-Specific Behavior
@@ -249,7 +249,7 @@ Flag: an automatic or host-specific install instruction = P1
 
 ### Verification Mode (after implementation)
 
-1. **Run existing tests**: Execute the test suite and capture results
+1. **Run existing tests**: Execute the test suite and capture results. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
 
 2. **Verify against requirements**: Check each acceptance criterion
 
@@ -326,18 +326,15 @@ Flag: an automatic or host-specific install instruction = P1
    - Components marked UNTRACED = scope drift → P1
 
    **B) Big Picture Coherence:**
-   - Verify implemented features use consistent patterns (error handling, authentication, data flow, naming conventions)
-   - Check that integration points declared in the architecture are actually implemented
-   - Check for circular dependencies or undeclared coupling between components
-   - Produce a coherence section in the test report:
+   - Take the checks from the architecture: each pattern it declares (for example error handling, authentication, data flow, naming) and each integration point. Skip what the architecture does not declare.
+   - Always check for circular dependencies or undeclared coupling between components, even when the architecture does not mention them.
+   - Produce a coherence section in the test report, one row per check:
      ```markdown
      ## Coherence Analysis
 
-     | Check | Status | Details |
+     | Check (from architecture) | Status | Details |
      |---|---|---|
-     | Consistent error handling | PASS/FAIL | {details} |
-     | Consistent auth pattern | PASS/FAIL | {details} |
-     | Integration points implemented | PASS/FAIL | {missing points} |
+     | {declared pattern or integration point} | PASS/FAIL | {details} |
      | No circular dependencies | PASS/FAIL | {cycles found} |
      ```
 

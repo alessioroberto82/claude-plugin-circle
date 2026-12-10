@@ -30,7 +30,7 @@ If no target is provided, ask the user which PR to review.
 Gather all context directly (no subagent needed):
 
 **Step 1 — PR Metadata**:
-Run `gh pr view <PR_TARGET> --json number,title,body,state,isDraft,baseRefName,headRefName,headRefOid,url` — if closed/draft/merged, stop and explain why. Save `headRefOid` (full SHA), `number`, owner/repo from URL. Save `body` as `pr_body` (the PR description often contains design rationale, linked ADRs, and cross-platform references).
+Run `gh pr view <PR_TARGET> --json number,title,body,state,isDraft,baseRefName,headRefName,headRefOid,url` — if closed/draft/merged, stop and explain why. If `gh` fails (not authenticated, no access, network), stop and show the error; suggest `gh auth status`. Never review without the diff. Save `headRefOid` (full SHA), `number`, owner/repo from URL. Save `body` as `pr_body` (the PR description often contains design rationale, linked ADRs, and cross-platform references).
 
 **Step 2 — Diff**:
 Run `gh pr diff <PR_TARGET>` — save the full diff text. Extract the set of **changed file paths** from diff headers (lines matching `diff --git a/ b/`). Reject any path containing `..` or starting with `/` (P2-1 path traversal mitigation).

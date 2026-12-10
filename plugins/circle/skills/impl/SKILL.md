@@ -52,8 +52,8 @@ Read design from `~/.circle/projects/{project}/output/`:
 - If architecture missing: "Design missing. Run `circle:arch` first."
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns — apply them to all code you write.
-- If `extra_instructions` for impl exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration — apply them to all code you write.
+- If `extra_instructions` for impl exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those for additional context
 - **Upstream for self-verification**: `arch/architecture.md` (loaded before handoff if guardrails enabled)
 
@@ -63,7 +63,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 - Read the task ID from the user's request (e.g. `TASK-001`).
 - Load ONLY the file: `~/.circle/projects/{project}/shards/tasks/{task-id}.md`
 - Do NOT load: other tasks, full PRD, future work items
-- **Benefit**: 90% token reduction, absolute focus on current task
+- **Benefit**: loads only the shard for the current task
 - **Parallel execution**: When implementing independent tasks in parallel, request worktree isolation only if the current host supports it.
 
 ## Domain-Specific Behavior
@@ -73,7 +73,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 - Implement features according to architecture and the PRD when one exists, otherwise the scope requirements document
 - Write code following existing codebase patterns and conventions
 - Add tests (unit, integration)
-- Self-review before handoff
+- Confirm tests pass before handoff
 
 **Domain Skill Suggestions**:
 
@@ -108,7 +108,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
    This assessment is **advisory** — the user decides whether to proceed or simplify. If the user chooses to simplify, note the simplifications in the implementation notes.
 
-4. **Codebase Survey & Reuse Gate**: Before writing any implementation code, map the ground and decide reuse explicitly. Not optional, not a formality.
+4. **Codebase Survey & Reuse Gate**: Before writing any implementation code, map the ground and decide reuse explicitly.
 
    **a) Survey**: For what you're about to build, search for existing implementations, similar logic, and the conventions already in use. Read the files you'll touch — fully, not skimmed.
 
@@ -135,18 +135,14 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
      - If TDD applies: implement each unit of work via `circle:tdd` sub-workflow.
        For each feature, work item, or bugfix: invoke the TDD cycle (red → green → refactor).
        Do NOT write implementation code before writing tests.
-       After all TDD cycles complete, skip to step 7 (self-review).
+       After all TDD cycles complete, skip to step 7 (tests).
 
 6. **Implement** (when TDD is disabled): Write code/documents following the architecture
    - Follow existing patterns in the codebase
    - Write clear, maintainable code
    - Add tests alongside implementation
 
-7. **Self-review**: Before handoff, verify:
-   - Code follows the architecture design
-   - Tests pass
-   - No obvious issues or regressions
-   - Reuse decisions from step 4 were honored — no unjustified duplication introduced
+7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing.
 
 8. **Standards Compliance (MANDATORY gate)**: Before handoff, run the full **Standards Compliance Protocol** in `../../resources/guardrails.md` against your diff. Produce the `## Standards Compliance` table (each applicable standard → ✅/⚠️/❌ with `file:line` evidence and a per-rule citation), applying the Compound-Rules clause (check each sub-requirement under a heading separately). Do NOT declare the work done or hand off while any ⚠️/❌ is undisclosed — surface it as a tension with the preferred alternative and its cost. A compiling build or a passing test is NOT evidence of standards compliance.
 
