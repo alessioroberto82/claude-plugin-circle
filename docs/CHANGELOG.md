@@ -5,6 +5,7 @@
 ### Fixed
 
 - **`greenfield`**: the Role Sequence table lost its stale model/effort columns (left from v2.2 per-role pinning, contradicting the host-session rule). Header, separator and rows now have the same 5 columns.
+- **`greenfield`**: Gate 3 (Completeness Check) removed. It repeated the output-file check that `next` already runs, more strictly.
 - **`qa`, `impl`**: a test suite that cannot run (missing device, credentials, build) is reported as not run, never as passing.
 - **`impl`**: step 7 Self-review is now one line, Tests: the tests pass, or the skill says why they cannot run. Architecture, reuse and standards are already checked by steps 4 and 8.
 - **`arch`, `impl`, `qa`, `e2e`, `guardrails`**: `global_rules` and `extra_instructions` are described as project rules that override Circle defaults because they are the user's own configuration, instead of "MANDATORY rule with absolute precedence". Same rule, no booster.

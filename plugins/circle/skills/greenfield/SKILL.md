@@ -482,13 +482,6 @@ After the Quality Guardian's final verification:
 4. Loop back to Implementer step
 5. If the verdict is not REJECT: append `{gate: "qa", attempt, decision: "accept", at}` to `gate_events`, then advance
 
-### Gate 3: Completeness Check
-
-Before advancing from any step:
-- Verify the expected output file exists on disk
-- If missing, do not advance (see `next` above)
-- At `retro`, the Retro step replaces this file check
-
 ---
 
 ## Completion Phase
