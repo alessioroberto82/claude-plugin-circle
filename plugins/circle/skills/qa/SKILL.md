@@ -249,7 +249,7 @@ Flag: an automatic or host-specific install instruction = P1
 
 ### Verification Mode (after implementation)
 
-1. **Run existing tests**: Execute the test suite and capture results
+1. **Run existing tests**: Execute the test suite and capture results. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
 
 2. **Verify against requirements**: Check each acceptance criterion
 

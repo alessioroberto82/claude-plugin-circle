@@ -144,7 +144,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 7. **Self-review**: Before handoff, verify:
    - Code follows the architecture design
-   - Tests pass
+   - Tests pass (if they cannot run — missing device, credentials, build — say so; do not report them as passing)
    - No obvious issues or regressions
    - Reuse decisions from step 4 were honored — no unjustified duplication introduced
 

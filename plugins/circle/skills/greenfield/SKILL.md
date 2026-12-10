@@ -219,18 +219,18 @@ After completion, type one of:
 Output paths below are relative to `$BASE/output/`, where each role saves (see the role's SKILL.md). E2E alone writes inside the session directory:
 
 | Step | Role | Purpose | Input | Output |
-|---|---|---|---|---|---|---|
-| 1 | **Scope Clarifier** | sonnet | medium | Gather requirements | User description | `scope/requirements.md` |
-| 2* | **Refiner** | sonnet | medium | Prioritize & create PRD | Requirements | `refine/PRD-{date}.md` |
-| 3* | **PRD Validator** | sonnet | low | Validate PRD quality | PRD + Requirements | `qa/prd-validation-report.md` |
-| 4* | **Experience Designer** | sonnet | medium | Design UX | PRD when one exists, otherwise scope requirements | `ux/ux-design.md` |
-| 5 | **Architecture Owner** | opus | high | Design architecture | PRD when one exists, otherwise scope requirements; UX if available | `arch/architecture.md` |
-| 6 | **Security Guardian** | opus | high | Security audit | Architecture | `security/security-audit.md` |
-| 7* | **Facilitator** | haiku | low | Cycle planning | PRD when one exists, otherwise scope requirements; Architecture | `facilitate/cycle-plan-{date}.md` |
-| 8 | **Implementer** | opus | high | Implement | Architecture; PRD when one exists, otherwise scope requirements | Code in repo + `impl/implementation-notes-{date}.md` |
-| 9 | **Quality Guardian** | sonnet | medium | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
-| 10* | **E2E Author** | sonnet | medium | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
-| 11* | **Facilitator (retrospective)** | sonnet | medium | Retrospective from session-owned evidence | Session entry + session-owned artifacts + gate_events | `retro-{run_key}.md` |
+|---|---|---|---|---|
+| 1 | **Scope Clarifier** | Gather requirements | User description | `scope/requirements.md` |
+| 2* | **Refiner** | Prioritize & create PRD | Requirements | `refine/PRD-{date}.md` |
+| 3* | **PRD Validator** | Validate PRD quality | PRD + Requirements | `qa/prd-validation-report.md` |
+| 4* | **Experience Designer** | Design UX | PRD when one exists, otherwise scope requirements | `ux/ux-design.md` |
+| 5 | **Architecture Owner** | Design architecture | PRD when one exists, otherwise scope requirements; UX if available | `arch/architecture.md` |
+| 6 | **Security Guardian** | Security audit | Architecture | `security/security-audit.md` |
+| 7* | **Facilitator** | Cycle planning | PRD when one exists, otherwise scope requirements; Architecture | `facilitate/cycle-plan-{date}.md` |
+| 8 | **Implementer** | Implement | Architecture; PRD when one exists, otherwise scope requirements | Code in repo + `impl/implementation-notes-{date}.md` |
+| 9 | **Quality Guardian** | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
+| 10* | **E2E Author** | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
+| 11* | **Facilitator (retrospective)** | Retrospective from session-owned evidence | Session entry + session-owned artifacts + gate_events | `retro-{run_key}.md` |
 
 *Optional steps; ux cannot be skipped when the session has a design link.
 
