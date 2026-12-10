@@ -73,7 +73,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 - Implement features according to architecture and the PRD when one exists, otherwise the scope requirements document
 - Write code following existing codebase patterns and conventions
 - Add tests (unit, integration)
-- Self-review before handoff
+- Confirm tests pass before handoff
 
 **Domain Skill Suggestions**:
 
@@ -135,18 +135,14 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
      - If TDD applies: implement each unit of work via `circle:tdd` sub-workflow.
        For each feature, work item, or bugfix: invoke the TDD cycle (red → green → refactor).
        Do NOT write implementation code before writing tests.
-       After all TDD cycles complete, skip to step 7 (self-review).
+       After all TDD cycles complete, skip to step 7 (tests).
 
 6. **Implement** (when TDD is disabled): Write code/documents following the architecture
    - Follow existing patterns in the codebase
    - Write clear, maintainable code
    - Add tests alongside implementation
 
-7. **Self-review**: Before handoff, verify:
-   - Code follows the architecture design
-   - Tests pass (if they cannot run — missing device, credentials, build — say so; do not report them as passing)
-   - No obvious issues or regressions
-   - Reuse decisions from step 4 were honored — no unjustified duplication introduced
+7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing.
 
 8. **Standards Compliance (MANDATORY gate)**: Before handoff, run the full **Standards Compliance Protocol** in `../../resources/guardrails.md` against your diff. Produce the `## Standards Compliance` table (each applicable standard → ✅/⚠️/❌ with `file:line` evidence and a per-rule citation), applying the Compound-Rules clause (check each sub-requirement under a heading separately). Do NOT declare the work done or hand off while any ⚠️/❌ is undisclosed — surface it as a tension with the preferred alternative and its cost. A compiling build or a passing test is NOT evidence of standards compliance.
 
