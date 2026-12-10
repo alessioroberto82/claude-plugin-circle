@@ -37,8 +37,8 @@ Read requirements from `~/.circle/projects/{project}/output/`:
 - If none found: "Requirements missing. Run `circle:scope` first to gather requirements."
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns — apply them throughout the design.
-- If `extra_instructions` for arch exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration — apply them throughout the design.
+- If `extra_instructions` for arch exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those files for additional architectural context
 - **Upstream for self-verification**: `scope/handoff-digest.md` when `handoff.digest` is `true` and it exists (see guardrails.md "Digest source"); otherwise `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 

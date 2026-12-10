@@ -52,8 +52,8 @@ Read design from `~/.circle/projects/{project}/output/`:
 - If architecture missing: "Design missing. Run `circle:arch` first."
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns — apply them to all code you write.
-- If `extra_instructions` for impl exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration — apply them to all code you write.
+- If `extra_instructions` for impl exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those for additional context
 - **Upstream for self-verification**: `arch/architecture.md` (loaded before handoff if guardrails enabled)
 

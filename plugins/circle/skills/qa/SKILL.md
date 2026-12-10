@@ -38,8 +38,8 @@ Read from `~/.circle/projects/{project}/output/`:
 - **Upstream for self-verification**: `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
-- If `global_rules` exists, treat EACH entry as a MANDATORY rule with absolute precedence over Circle defaults, skills, and existing patterns.
-- If `extra_instructions` for qa exists, treat each entry as a MANDATORY rule for this session; these take precedence over default behavior.
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration.
+- If `extra_instructions` for qa exists, each entry is a rule for this session. It overrides default behavior, because it is the user's own configuration.
 - If `context_files` defined, read those for additional context
 
 ## Domain-Specific Behavior
