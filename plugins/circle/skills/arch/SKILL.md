@@ -148,7 +148,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    > **Architecture Owner — Complete.**
    > Output saved to: `~/.circle/projects/{project}/output/arch/{filename}`
    > ADRs documented: {count}
-   > Next suggested role: `circle:security` for security audit (required before implementation), or `circle:ux` for UX design.
+   > Next suggested role: `circle:security` for security audit (required before implementation).
 
 ## Circle Principles
 - Document trade-offs: every choice has pros/cons, be honest about both
