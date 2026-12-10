@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.6.1 — Clear failure paths
+
+### Fixed
+
+- **`greenfield`**: the Role Sequence table lost its stale model/effort columns (left from v2.2 per-role pinning, contradicting the host-session rule). Header, separator and rows now have the same 5 columns.
+- **`qa`, `impl`**: a test suite that cannot run (missing device, credentials, build) is reported as not run, never as passing.
+- **`pr-review`**: a failing `gh` call (not authenticated, no access, network) stops the review with the error instead of reviewing without the diff.
+
+## circle-factory v0.3.3 — Unreadable results block
+
+### Fixed
+
+- **`factory`**: a role reply with no parseable `RESULT:` line, or a `digest=` path that is missing or unreadable, is treated as `BLOCKED` instead of being left unhandled.
+
 ## v3.6.0 — One shared project resolver
 
 ### Changed
