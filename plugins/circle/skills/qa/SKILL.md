@@ -326,18 +326,15 @@ Flag: an automatic or host-specific install instruction = P1
    - Components marked UNTRACED = scope drift → P1
 
    **B) Big Picture Coherence:**
-   - Verify implemented features use consistent patterns (error handling, authentication, data flow, naming conventions)
-   - Check that integration points declared in the architecture are actually implemented
-   - Check for circular dependencies or undeclared coupling between components
-   - Produce a coherence section in the test report:
+   - Take the checks from the architecture: each pattern it declares (for example error handling, authentication, data flow, naming) and each integration point. Skip what the architecture does not declare.
+   - Always check for circular dependencies or undeclared coupling between components, even when the architecture does not mention them.
+   - Produce a coherence section in the test report, one row per check:
      ```markdown
      ## Coherence Analysis
 
-     | Check | Status | Details |
+     | Check (from architecture) | Status | Details |
      |---|---|---|
-     | Consistent error handling | PASS/FAIL | {details} |
-     | Consistent auth pattern | PASS/FAIL | {details} |
-     | Integration points implemented | PASS/FAIL | {missing points} |
+     | {declared pattern or integration point} | PASS/FAIL | {details} |
      | No circular dependencies | PASS/FAIL | {cycles found} |
      ```
 

@@ -10,6 +10,7 @@
 - **Templates**: `personal/life-design.md` and `business/customer-experience.md` removed. No skill referenced them.
 - **`arch`**: the handoff no longer suggests `circle:ux` after arch; ux runs before arch in the workflow.
 - **`impl`**: the Reuse Gate drops its "Not optional, not a formality" emphasis; the required Reuse Survey section already enforces the step.
+- **`qa`**: the Coherence Analysis rows come from the patterns and integration points the architecture declares, instead of a fixed list (error handling, auth). The circular-dependency check stays on every run.
 - **`qa`, `impl`**: a test suite that cannot run (missing device, credentials, build) is reported as not run, never as passing.
 - **`impl`**: step 7 Self-review is now one line, Tests: the tests pass, or the skill says why they cannot run. Architecture, reuse and standards are already checked by steps 4 and 8.
 - **`arch`, `impl`, `qa`, `e2e`, `guardrails`**: `global_rules` and `extra_instructions` are described as project rules that override Circle defaults because they are the user's own configuration, instead of "MANDATORY rule with absolute precedence". Same rule, no booster.
