@@ -108,7 +108,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
    This assessment is **advisory** — the user decides whether to proceed or simplify. If the user chooses to simplify, note the simplifications in the implementation notes.
 
-4. **Codebase Survey & Reuse Gate**: Before writing any implementation code, map the ground and decide reuse explicitly. Not optional, not a formality.
+4. **Codebase Survey & Reuse Gate**: Before writing any implementation code, map the ground and decide reuse explicitly.
 
    **a) Survey**: For what you're about to build, search for existing implementations, similar logic, and the conventions already in use. Read the files you'll touch — fully, not skimmed.
 
