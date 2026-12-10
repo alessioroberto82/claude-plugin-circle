@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.6.1 — Clear failure paths
+## v3.6.1 — Leaner skills, clear failure paths
 
 ### Fixed
 
