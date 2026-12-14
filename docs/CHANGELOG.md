@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.7.0 — Optional ponytail inside impl
+
+### Added
+
+- **`impl`**: a mandatory Lean Check (step 7b). The implementation notes get a `## Lean Check` section: lines added and removed per file, one line of justification for each new file, abstraction or dependency, the `shortcut:` markers left in the code, and what was skipped. When the host lists the ponytail skill, impl applies it as the rule for writing the green step and the non-TDD implement step (step 4e). The Standards Baseline and the TDD commit order win over it. When ponytail is not listed, the section holds one line saying so and nothing blocks. Steps are not renumbered.
+- **`qa`**: an optional Lean Review. When the host lists ponytail, its review skill runs on the diff before the verdict: "Must fix" findings become QA findings, the "Lean" line is informational and never blocks. A missing `## Lean Check` section in the implementation notes is a P2 finding.
+- **`facilitate`**: the cycle plan asks ponytail's debt skill for the count of `shortcut:` markers and puts the count in Quality Notes. The skill is never asked to write `PONYTAIL-DEBT.md` into the repository. Retrospective Mode is unchanged: it allows no other commands or integration calls.
+- **`deps-manifest.yaml`**: ponytail is listed as an optional plugin. It is offered through the host plugin manager and never installed or connected without the user's confirmation. The shared skills carry no install command.
+
+## circle-factory v0.4.0 — Lean Check in the build roles
+
+### Changed
+
+- **`factory`**: the impl role must put the Lean Check section in its notes and its digest, and the qa role runs the Lean Review when ponytail is available. The step sequence, the `RESULT:` protocol and the worktree handling do not change.
+
 ## v3.6.1 — Leaner skills, clear failure paths
 
 ### Fixed

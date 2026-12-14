@@ -124,6 +124,8 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
    **d) Standards Baseline (MANDATORY)**: Before writing code, run the Ingestion step (Step 1) of the **Standards Compliance Protocol** in `../../resources/guardrails.md`: read root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, nested standards, and `global_rules`. These are the authoritative baseline — they override Circle defaults and nearby legacy patterns. Record which rule files you loaded in the implementation notes (step 10). No new code before this exists.
 
+   **e) Lean writing rule**: If the host lists the `ponytail` skill, apply it as the rule for writing the code of the green step (step 5) and of step 6: the smallest change that fully solves the unit, an existing symbol or standard-library feature before new code, no dependency for a few lines. The Standards Baseline (4d) and the TDD commit order (step 5) win over it: ponytail never replaces writing the failing test first. If the host does not list `ponytail`, continue; step 7b records that. Do not offer or install it mid-run (`circle:init` offers optional integrations).
+
 5. **Check TDD configuration**:
    Read `~/.circle/projects/{project}/config.yaml` for `tdd` settings.
    - If `tdd.enabled: false`: skip to step 6 (test as you go).
@@ -144,11 +146,19 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing.
 
+7b. **Lean Check (MANDATORY artifact)**: Before handoff, run `git diff --stat` for your changes and write a `## Lean Check` section in the implementation notes (step 10) with:
+   1. Lines added and removed per file.
+   2. One line of justification for each new file, abstraction or dependency. If you cannot justify it, remove it.
+   3. Every `shortcut:` marker left in the code, each with its limit.
+   4. What you skipped or did not check.
+
+   If ponytail was not available, write exactly one line: `Lean Check: ponytail not available — Reuse Survey only.` and do not block. If a Standards Compliance rule forbids `shortcut:` comments, write the limit in the notes instead of in the code.
+
 8. **Standards Compliance (MANDATORY gate)**: Before handoff, run the full **Standards Compliance Protocol** in `../../resources/guardrails.md` against your diff. Produce the `## Standards Compliance` table (each applicable standard → ✅/⚠️/❌ with `file:line` evidence and a per-rule citation), applying the Compound-Rules clause (check each sub-requirement under a heading separately). Do NOT declare the work done or hand off while any ⚠️/❌ is undisclosed — surface it as a tension with the preferred alternative and its cost. A compiling build or a passing test is NOT evidence of standards compliance.
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. (This is the requirement-traceability check; the coding-standards check is step 8.)
 
-10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8 and the loaded rule files from step 4d.
+10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, and the `## Lean Check` section from step 7b.
 
 11. **MCP Integration** (if available):
     - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.

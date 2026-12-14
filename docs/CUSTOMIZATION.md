@@ -305,6 +305,7 @@ Roles can use integrations exposed by the current host but degrade gracefully wh
 
 - **Linear**: Connect the Linear plugin or MCP integration in the current host
 - **Notion**: Connect the Notion plugin or MCP integration in the current host
+- **ponytail**: Optional integration. When the host lists it, impl writes with it and records a `## Lean Check`, qa runs an optional Lean Review, and facilitate counts `shortcut:` markers; without it everything runs as before
 - **Domain-specific tools**: Install the appropriate companion plugin; shared core skills never install them automatically
 
 Per-project Linear mapping in `config.yaml`:
