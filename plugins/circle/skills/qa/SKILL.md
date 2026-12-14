@@ -33,7 +33,7 @@ Detect the project domain by analyzing files in the current directory:
 Read from `~/.circle/projects/{project}/output/`:
 - Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - Architecture: `arch/architecture.md`
-- Implementation notes: `impl/implementation-notes-*.md`
+- Implementation notes: `impl/implementation-notes-*.md`. A missing `## Lean Check` section in these notes is a P2 finding (impl step 7b writes it).
 - If requirements missing: "Requirements needed for test planning. Run `circle:scope` first."
 - **Upstream for self-verification**: `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 
@@ -252,6 +252,10 @@ Flag: an automatic or host-specific install instruction = P1
 1. **Run existing tests**: Execute the test suite and capture results. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
 
 2. **Verify against requirements**: Check each acceptance criterion
+
+   **2b. Lean Review (optional)**: Before the verdict is written, check whether the host lists the `ponytail` skill.
+   - Listed: run its review skill on the implementation diff. Each "Must fix" finding enters the QA findings with the severity qa assigns by its own rules. "Should fix", "Nice to have" and the "Lean: -N lines" line go into the report as information; they never block or reject.
+   - Not listed: write one line in the report, `Lean Review: ponytail not available.` It does not block.
 
 3. **Generate test report**:
    ```markdown

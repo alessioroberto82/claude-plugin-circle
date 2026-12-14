@@ -181,6 +181,7 @@ All dependencies are **optional** — roles work without them and adapt when too
 | Linear | Plugin/MCP | Core | Issue tracking and cycle management for all roles |
 | Notion | Plugin/MCP | Extras | Workspace documentation and knowledge management |
 | no-mistakes | Binary | Extras | Optional pre-push validation gate |
+| ponytail | Plugin | Extras | When the host lists it, impl writes with it and records a `## Lean Check`, qa runs an optional Lean Review, facilitate counts `shortcut:` markers; without it everything runs as before |
 
 **Platform-specific dependencies** ship with companion plugins. For iOS/Swift reviews, install `circle-ios`; its README contains the setup steps. Shared core skills never install integrations automatically. Any plugin can register as a platform-review target through the contract in [`plugins/circle/resources/extensibility.md`](plugins/circle/resources/extensibility.md).
 

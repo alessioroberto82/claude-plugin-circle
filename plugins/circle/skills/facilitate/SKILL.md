@@ -138,6 +138,8 @@ Every observation cites an evidence row or gate event. Draw nothing from unavail
    - [ ] QA verification passed
    ```
 
+   Software domain, optional: if the host lists the `ponytail` skill, ask its debt skill for the count of `shortcut:` markers and add `N markers, M with no trigger` to the Quality Notes tech-debt line. Take the count from its on-screen output; never ask it to write `PONYTAIL-DEBT.md`, which would put a file in the user's repository. If the host does not list ponytail, Quality Notes stays as above.
+
 4. **Save** to `~/.circle/projects/$PROJECT_NAME/output/facilitate/{filename}-{date}.md` where `{filename}` is `cycle-plan` (software), `quarterly-plan` (business), or `weekly-plan` (personal)
 
 5. **MCP Integration** (if available):

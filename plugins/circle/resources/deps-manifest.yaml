@@ -29,3 +29,10 @@ groups:
         description: "Optional pre-push AI validation gate"
         check_command: "command -v no-mistakes >/dev/null 2>&1"
         used_by: "impl, greenfield"
+
+      - id: ponytail
+        type: plugin
+        name: ponytail
+        description: "Smallest-change coding rules, diff review and shortcut-debt count"
+        install_note: "Add and connect the ponytail plugin through the host plugin manager when needed."
+        used_by: "impl, qa, facilitate"
