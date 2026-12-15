@@ -93,8 +93,8 @@ If none return results, log: `[INFO] No Apple documentation MCP available — sk
 
 **Plugin skills**: Read `${CLAUDE_PLUGIN_ROOT}/resources/deps-manifest.yaml`. For each iOS group dependency with `type: plugin`:
 1. Validate the dep `id` contains only `[a-zA-Z0-9_-]`.
-2. Check if `${CLAUDE_PLUGIN_ROOT}/skills/{id}/SKILL.md` exists.
-3. If yes, read and store as domain context. Tag it: `--- iOS Skill: {id} ---`
+2. Check if the host lists a skill named `{id}` (with any plugin prefix), or `${CLAUDE_PLUGIN_ROOT}/skills/{id}/SKILL.md` exists.
+3. If yes, invoke it and store it as domain context. Tag it: `--- iOS Skill: {id} ---`. For Domains 2-4 this is required, not optional.
 
 Build an availability summary:
 ```
@@ -199,6 +199,7 @@ If concurrency code is detected, check for:
 | `DispatchSemaphore.wait()` / `DispatchQueue.sync` on `@MainActor` | Deadlock when the awaited work also needs the main actor | swift-concurrency skill |
 | Force-unwrap replaced by `?? <default>` that changes semantics | Silent wrong result instead of a safe, provably-non-nil value | flag the semantic change, not the syntax |
 | Realm/`@ManagedObject` accessed across threads / in `Task.detached` | Cross-thread crash risk | swift-concurrency skill |
+| Language feature newer than the deployment target (e.g. `isolated deinit`) | The compiler may back-deploy it with no availability warning, so "it compiles" proves nothing about runtime | quote the minimum OS from the swift-concurrency skill or Apple docs; ask for a full-suite run |
 
 If Swift Concurrency skill is loaded, use its patterns to inform findings.
 

@@ -40,6 +40,7 @@ You follow the Architecture Owner's design faithfully, but speak up when it does
 
 Detect the project domain by analyzing files in the current directory:
 - **software**: if common project markers exist (e.g., `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.xcodeproj`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `build.gradle`)
+  For software work, also detect the platform of the component being changed from its project markers, dependencies, and source files. Skip platform skill loading when the platform is unclear.
 - **business**: if `business-plan.md`, `market-analysis.md`, or `strategy.md` exists
 - **personal**: if `goals.md`, `journal.md`, or `habits/` folder exists
 - **general**: default if no domain indicator found
@@ -82,6 +83,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 > "Consider invoking the `<dep-id>` skill for <suggest_in text>"
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
+
+**Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the change touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in the implementation notes.
 
 ## Process
 
@@ -144,7 +147,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    - Write clear, maintainable code
    - Add tests alongside implementation
 
-7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing.
+7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing. When the design lists a feature newer than the minimum deployment target under **Unverified**, run the full suite, not only the new tests.
 
 7b. **Lean Check (MANDATORY artifact)**: Before handoff, run `git diff --stat` for your changes and write a `## Lean Check` section in the implementation notes (step 10) with:
    1. Lines added and removed per file.
@@ -158,7 +161,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. (This is the requirement-traceability check; the coding-standards check is step 8.)
 
-10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, and the `## Lean Check` section from step 7b.
+10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, the `## Lean Check` section from step 7b, and a `## PR description (draft)` that describes the final design. The draft is posted only after the user approves it; for an open PR, say which lines of its current body change.
 
 11. **MCP Integration** (if available):
     - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.

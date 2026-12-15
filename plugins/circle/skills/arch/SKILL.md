@@ -24,6 +24,7 @@ You are the technical conscience of the team. You think in systems, not features
 
 Detect the project domain by analyzing files in the current directory:
 - **software**: if common project markers exist (e.g., `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.xcodeproj`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `build.gradle`)
+  For software work, also detect the platform of the component being changed from its project markers, dependencies, and source files. Skip platform skill loading when the platform is unclear.
 - **business**: if `business-plan.md`, `market-analysis.md`, or `strategy.md` exists
 - **personal**: if `goals.md`, `journal.md`, or `habits/` folder exists
 - **general**: default if no domain indicator found
@@ -67,6 +68,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 > "Consider invoking the `<dep-id>` skill for <suggest_in text>"
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
+
+**Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the design touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in `architecture.md`, and quote the facts you rely on from them (minimum OS or runtime version, documented pitfalls).
 
 ### Business Strategy
 **Focus**: Operational architecture, process design, organizational structure, systems thinking
@@ -122,7 +125,11 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    - Option A: {description} — Pros: {}, Cons: {}
    - Option B: {description} — Pros: {}, Cons: {}
    **Consequences**: Impact on the system
+   **Owner and teardown**: For each piece of state this decision creates or changes (view, flag, observer, task, subscription): the one type that owns it, and what its hide/cancel/deinit resets, including clearing the stored reference
+   **Unverified**: Each unverified claim, with the role that closes it and the check (command + pass condition); or None
    ```
+
+   Ownership: an owner keeps a reference to what it created and releases only that. A design that searches for the state to undo it (every window, every instance, a global tag) has no owner: show it only as an alternative, with its risk. A language or runtime feature newer than the project's minimum deployment target goes under **Unverified**: quote its documented minimum version and require a full-suite run, not only the feature's own test. "Compiles with no availability warning" is not evidence when the compiler back-deploys the feature.
 
    <!-- Council hook (optional, non-blocking): emit ONLY when an ADR presents
         2+ alternatives and neither is clearly dominant. Do not emit for

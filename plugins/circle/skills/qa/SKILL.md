@@ -24,6 +24,7 @@ You are the quality guardian. You think about edge cases others miss, failure mo
 
 Detect the project domain by analyzing files in the current directory:
 - **software**: if common project markers exist (e.g., `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.xcodeproj`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `build.gradle`)
+  For software work, also detect the platform of the component being changed from its project markers, dependencies, and source files. Skip platform skill loading when the platform is unclear.
 - **business**: if `business-plan.md`, `market-analysis.md`, or `strategy.md` exists
 - **personal**: if `goals.md`, `journal.md`, or `habits/` folder exists
 - **general**: default if no domain indicator found
@@ -61,6 +62,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 > "Consider invoking the `<dep-id>` skill for <suggest_in text>"
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
+
+**Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the change touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in the test report.
 
 ### Business Strategy
 **Focus**: Initiative validation, success criteria verification, risk scenario testing
@@ -342,11 +345,17 @@ Flag: an automatic or host-specific install instruction = P1
      | No circular dependencies | PASS/FAIL | {cycles found} |
      ```
 
-   **C) Severity:**
+   **C) What should have changed and did not:** A and B only see changed files. Also check:
+   - **Review-point coverage**: when the requirements have `## Review points`, add a table: each point → the commit and test that cover it, or "declined" with the reason. Compare reviewer code line by line with the diff.
+   - **Stale descriptions**: take the key phrases of the behavior the design replaces (from the architecture's rejected or superseded options and the old code). Grep the repository docs, the architecture and the PR body (`gh pr view --json body` when a PR exists, otherwise impl's `## PR description (draft)`). Each hit that still describes the old behavior is a finding until it is updated or marked historical.
+   - **Open unverified claims**: list every `Unverified` entry in the architecture and implementation notes whose check has not passed.
+
+   **D) Severity:**
    - Scope drift (feature not in requirements) → P1
    - Pattern inconsistency between components → P2
    - Missing declared integration point → P1
    - Circular dependency → P0
+   - Review point neither covered nor declined, stale description, open unverified claim → P1
 
 7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/requirements.md` or `refine/PRD.md`.
 
