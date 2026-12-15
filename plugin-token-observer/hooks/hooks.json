@@ -1,0 +1,4 @@
+{
+  "description": "Passive token and tool call counters",
+  "modules": ["./register.js"]
+}

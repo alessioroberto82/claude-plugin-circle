@@ -1,0 +1,5 @@
+{
+  "name": "token-observer",
+  "version": "0.1.0",
+  "description": "Observe Claude Code token usage in memory"
+}
