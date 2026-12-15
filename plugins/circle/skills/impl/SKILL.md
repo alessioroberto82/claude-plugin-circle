@@ -40,6 +40,7 @@ You follow the Architecture Owner's design faithfully, but speak up when it does
 
 Detect the project domain by analyzing files in the current directory:
 - **software**: if common project markers exist (e.g., `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.xcodeproj`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `build.gradle`)
+  For software work, also detect the platform of the component being changed from its project markers, dependencies, and source files. Skip platform skill loading when the platform is unclear.
 - **business**: if `business-plan.md`, `market-analysis.md`, or `strategy.md` exists
 - **personal**: if `goals.md`, `journal.md`, or `habits/` folder exists
 - **general**: default if no domain indicator found
