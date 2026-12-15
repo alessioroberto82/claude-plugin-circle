@@ -3,8 +3,9 @@
 # Reference for: ios-review skill.
 # The core plugin does not parse this file; this companion owns its iOS deps.
 # Core arch/impl/tdd/qa find these skills through the host skill list
-# ("Language skills (required when listed)"); their suggest_in entries
-# below document when each role must invoke them (ADR 0001 Q4).
+# only when the detected domain is swift and the skill is installed
+# ("Platform skills (detected domain only)"); their suggest_in entries
+# below document when each role invokes them (ADR 0001 Q4).
 #
 # Override per-project in ~/.circle/projects/<project>/config.yaml
 # under the "dependencies:" key.

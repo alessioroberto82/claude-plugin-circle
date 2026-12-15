@@ -7,7 +7,7 @@ From a retro on review misses: a design with no owner for its state, a reviewer'
 ### Added
 
 - **`arch`**: each ADR states **Owner and teardown** (the one type that owns the state it changes, and what hide/cancel/deinit resets, including the stored reference) and **Unverified** (each unverified claim with the role and check that close it). A design that searches for state to undo it is shown only as an alternative with its risk. A feature newer than the minimum deployment target goes under Unverified with its documented minimum version and a full-suite run.
-- **`arch`, `impl`, `tdd`, `qa`**: Language skills. Every skill the host lists for the language or framework the work touches is invoked before designing, writing, testing or verifying code; required when listed, not a suggestion.
+- **`arch`, `impl`, `tdd`, `qa`**: Platform skills. Only when the work is on the detected platform, the installed skills the host lists for that platform are invoked before designing, writing, testing or verifying code. Not installed: skipped. Another platform's skills: never loaded.
 - **`scope`**: `## Review points` holds reviewer points and code verbatim when the work answers a review; the digest keeps them verbatim. The PR description and the docs of the changed behavior are never out of scope.
 - **`impl`**: the notes carry a `## PR description (draft)`, posted only after approval. A feature listed as Unverified needs a full-suite run.
 - **`qa`**: Coherence step C checks what should have changed and did not: review-point coverage, stale descriptions (docs, architecture, PR body) and open Unverified claims. Each is P1.

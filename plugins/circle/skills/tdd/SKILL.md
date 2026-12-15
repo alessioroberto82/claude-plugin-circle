@@ -65,7 +65,7 @@ If no parameter: ask the user what to implement.
    ```
 3. If tests fail: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
 4. Record baseline test count and pass count
-5. Invoke every skill the host lists for the language's testing framework, and for the other parts of the language the unit touches (for example concurrency or UI framework). This is required when listed, not a suggestion.
+5. Only when the work is on the platform detected in Domain Detection: invoke the installed skills the host lists for that platform's testing framework and for the other parts the unit touches (for example concurrency or UI framework). Skip this when the skill is not installed, and never load another platform's skills.
 
 ### Step 1: RED — Write a failing test
 

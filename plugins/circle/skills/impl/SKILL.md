@@ -83,7 +83,7 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
 
-**Language skills (required when listed)**: Before writing code in a language or framework, invoke every skill the host lists for it that matches what the change touches (for example the language's concurrency, testing or UI-framework skill). This is not a suggestion. Name the skills you invoked in the implementation notes.
+**Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the change touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in the implementation notes.
 
 ## Process
 
