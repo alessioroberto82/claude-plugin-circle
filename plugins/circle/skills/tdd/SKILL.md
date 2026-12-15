@@ -65,6 +65,7 @@ If no parameter: ask the user what to implement.
    ```
 3. If tests fail: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
 4. Record baseline test count and pass count
+5. Invoke every skill the host lists for the language's testing framework, and for the other parts of the language the unit touches (for example concurrency or UI framework). This is required when listed, not a suggestion.
 
 ### Step 1: RED — Write a failing test
 

@@ -2,6 +2,9 @@
 # Single source of truth for iOS platform-review dependencies.
 # Reference for: ios-review skill.
 # The core plugin does not parse this file; this companion owns its iOS deps.
+# Core arch/impl/tdd/qa find these skills through the host skill list
+# ("Language skills (required when listed)"); their suggest_in entries
+# below document when each role must invoke them (ADR 0001 Q4).
 #
 # Override per-project in ~/.circle/projects/<project>/config.yaml
 # under the "dependencies:" key.
@@ -59,9 +62,12 @@ groups:
         check_command: "grep -q swiftui-expert ~/.claude/plugins/installed_plugins.json 2>/dev/null"
         install_command: "claude plugin marketplace add swiftui-expert-skill && claude plugin install swiftui-expert@swiftui-expert-skill"
         update_command: "claude plugin marketplace update swiftui-expert-skill && claude plugin update swiftui-expert@swiftui-expert-skill"
-        used_by: "ios-review"
+        used_by: "ios-review, arch, impl, qa"
         suggest_in:
           ios-review: "SwiftUI state management and view architecture review"
+          arch: "Required when the design adds or changes SwiftUI views or state"
+          impl: "Required before writing SwiftUI views or state"
+          qa: "Required when the diff touches SwiftUI views or state"
 
       - id: swift-lsp
         type: plugin
@@ -81,9 +87,13 @@ groups:
         check_command: "grep -q swift-concurrency ~/.claude/plugins/installed_plugins.json 2>/dev/null"
         install_command: "claude plugin marketplace add swift-concurrency-agent-skill && claude plugin install swift-concurrency@swift-concurrency-agent-skill"
         update_command: "claude plugin marketplace update swift-concurrency-agent-skill && claude plugin update swift-concurrency@swift-concurrency-agent-skill"
-        used_by: "ios-review"
+        used_by: "ios-review, arch, impl, tdd, qa"
         suggest_in:
           ios-review: "async/await, actor isolation review for Swift code"
+          arch: "Required when the design touches actor, @MainActor, isolated, nonisolated, Sendable, Task or deinit; quote the minimum OS of any feature newer than the deployment target"
+          impl: "Required before writing code with actor, @MainActor, isolated, nonisolated, Sendable, Task or deinit"
+          tdd: "Required when the unit under test is async or actor-isolated"
+          qa: "Required when the diff touches actor, @MainActor, isolated, nonisolated, Sendable, Task or deinit"
 
       - id: swift-testing-expert
         type: plugin
@@ -93,6 +103,9 @@ groups:
         check_command: "grep -q swift-testing-expert ~/.claude/plugins/installed_plugins.json 2>/dev/null"
         install_command: "claude plugin marketplace add swift-testing-agent-skill && claude plugin install swift-testing-expert@swift-testing-agent-skill"
         update_command: "claude plugin marketplace update swift-testing-agent-skill && claude plugin update swift-testing-expert@swift-testing-agent-skill"
-        used_by: "ios-review"
+        used_by: "ios-review, impl, tdd, qa"
         suggest_in:
           ios-review: "Swift Testing patterns (#expect, #require, @Test)"
+          impl: "Required before writing or changing tests"
+          tdd: "Required before writing the failing test"
+          qa: "Required when the diff adds or changes tests"

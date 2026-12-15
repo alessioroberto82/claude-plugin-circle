@@ -83,6 +83,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
 
+**Language skills (required when listed)**: Before writing code in a language or framework, invoke every skill the host lists for it that matches what the change touches (for example the language's concurrency, testing or UI-framework skill). This is not a suggestion. Name the skills you invoked in the implementation notes.
+
 ## Process
 
 1. **Initialize output directory**:
@@ -144,7 +146,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    - Write clear, maintainable code
    - Add tests alongside implementation
 
-7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing.
+7. **Tests**: Before handoff, the tests pass. If they cannot run (missing device, credentials, build), say so; do not report them as passing. When the design lists a feature newer than the minimum deployment target under **Unverified**, run the full suite, not only the new tests.
 
 7b. **Lean Check (MANDATORY artifact)**: Before handoff, run `git diff --stat` for your changes and write a `## Lean Check` section in the implementation notes (step 10) with:
    1. Lines added and removed per file.
@@ -158,7 +160,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. (This is the requirement-traceability check; the coding-standards check is step 8.)
 
-10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, and the `## Lean Check` section from step 7b.
+10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, the `## Lean Check` section from step 7b, and a `## PR description (draft)` that describes the final design. The draft is posted only after the user approves it; for an open PR, say which lines of its current body change.
 
 11. **MCP Integration** (if available):
     - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.

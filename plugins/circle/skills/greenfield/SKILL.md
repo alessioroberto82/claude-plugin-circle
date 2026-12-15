@@ -451,7 +451,7 @@ When all steps are completed:
    - [ ] Commit changes
    - [ ] If the E2E step ran: push the E2E suite branch and open its PR with the drafted body (merge the app PR first)
    - [ ] Push: if `no-mistakes` is installed (check with `command -v no-mistakes`), push via `git push no-mistakes <branch>` to run the pre-PR validation gate (review/test/lint/docs); otherwise `git push origin <branch>`
-   - [ ] Create a pull request (with `no-mistakes`, the gate opens a clean PR for you once every check is green)
+   - [ ] Create a pull request with the body from the impl notes' `## PR description (draft)`, after the user approves it (with `no-mistakes`, the gate opens a clean PR for you once every check is green)
    - [ ] Run `circle:pr-review <PR>` for multi-agent review with AGENTS.md or CLAUDE.md compliance
    - [ ] Merge to main branch
    - [ ] Update Linear cycle

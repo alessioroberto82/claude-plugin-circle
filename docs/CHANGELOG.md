@@ -1,5 +1,25 @@
 # Changelog
 
+## v3.8.0 — Owners, review points and stale descriptions
+
+From a retro on review misses: a design with no owner for its state, a reviewer's line lost in paraphrase, a doc and PR body left describing the old design, and a back-deployed language feature that compiled and crashed at runtime.
+
+### Added
+
+- **`arch`**: each ADR states **Owner and teardown** (the one type that owns the state it changes, and what hide/cancel/deinit resets, including the stored reference) and **Unverified** (each unverified claim with the role and check that close it). A design that searches for state to undo it is shown only as an alternative with its risk. A feature newer than the minimum deployment target goes under Unverified with its documented minimum version and a full-suite run.
+- **`arch`, `impl`, `tdd`, `qa`**: Language skills. Every skill the host lists for the language or framework the work touches is invoked before designing, writing, testing or verifying code; required when listed, not a suggestion.
+- **`scope`**: `## Review points` holds reviewer points and code verbatim when the work answers a review; the digest keeps them verbatim. The PR description and the docs of the changed behavior are never out of scope.
+- **`impl`**: the notes carry a `## PR description (draft)`, posted only after approval. A feature listed as Unverified needs a full-suite run.
+- **`qa`**: Coherence step C checks what should have changed and did not: review-point coverage, stale descriptions (docs, architecture, PR body) and open Unverified claims. Each is P1.
+- **`greenfield`**: the PR uses the approved draft body.
+
+## circle-ios v1.3.0 — Swift skills for every code role
+
+### Changed
+
+- **`deps-manifest.yaml`**: `swift-concurrency`, `swift-testing-expert` and `swiftui-expert` get `suggest_in` entries for arch, impl, tdd and qa, with the code that makes them required.
+- **`ios-review`**: plugin skills are found through the host skill list (the old `${CLAUDE_PLUGIN_ROOT}/skills/{id}` path never matched, since this plugin ships only `ios-review`) and are required for Domains 2-4. Domain 3 flags a language feature newer than the deployment target: "it compiles" proves nothing when the compiler back-deploys it.
+
 ## v3.7.0 — Optional ponytail inside impl
 
 ### Added

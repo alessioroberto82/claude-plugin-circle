@@ -68,6 +68,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
 
+**Language skills (required when listed)**: Before designing code in a language or framework, invoke every skill the host lists for it that matches what the design touches (for example the language's concurrency, testing or UI-framework skill). This is not a suggestion. Name the skills you invoked in `architecture.md`, and quote the facts you rely on from them (minimum OS or runtime version, documented pitfalls).
+
 ### Business Strategy
 **Focus**: Operational architecture, process design, organizational structure, systems thinking
 **Output filename**: `operational-architecture.md`
@@ -122,7 +124,11 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    - Option A: {description} — Pros: {}, Cons: {}
    - Option B: {description} — Pros: {}, Cons: {}
    **Consequences**: Impact on the system
+   **Owner and teardown**: For each piece of state this decision creates or changes (view, flag, observer, task, subscription): the one type that owns it, and what its hide/cancel/deinit resets, including clearing the stored reference
+   **Unverified**: Each unverified claim, with the role that closes it and the check (command + pass condition); or None
    ```
+
+   Ownership: an owner keeps a reference to what it created and releases only that. A design that searches for the state to undo it (every window, every instance, a global tag) has no owner: show it only as an alternative, with its risk. A language or runtime feature newer than the project's minimum deployment target goes under **Unverified**: quote its documented minimum version and require a full-suite run, not only the feature's own test. "Compiles with no availability warning" is not evidence when the compiler back-deploys the feature.
 
    <!-- Council hook (optional, non-blocking): emit ONLY when an ADR presents
         2+ alternatives and neither is clearly dominant. Do not emit for

@@ -62,6 +62,8 @@ Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups
 
 These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
 
+**Language skills (required when listed)**: Before verifying code in a language or framework, invoke every skill the host lists for it that matches what the change touches (for example the language's concurrency, testing or UI-framework skill). This is not a suggestion. Name the skills you invoked in the test report.
+
 ### Business Strategy
 **Focus**: Initiative validation, success criteria verification, risk scenario testing
 **Output filename**: `validation-plan.md`
@@ -342,11 +344,17 @@ Flag: an automatic or host-specific install instruction = P1
      | No circular dependencies | PASS/FAIL | {cycles found} |
      ```
 
-   **C) Severity:**
+   **C) What should have changed and did not:** A and B only see changed files. Also check:
+   - **Review-point coverage**: when the requirements have `## Review points`, add a table: each point → the commit and test that cover it, or "declined" with the reason. Compare reviewer code line by line with the diff.
+   - **Stale descriptions**: take the key phrases of the behavior the design replaces (from the architecture's rejected or superseded options and the old code). Grep the repository docs, the architecture and the PR body (`gh pr view --json body` when a PR exists, otherwise impl's `## PR description (draft)`). Each hit that still describes the old behavior is a finding until it is updated or marked historical.
+   - **Open unverified claims**: list every `Unverified` entry in the architecture and implementation notes whose check has not passed.
+
+   **D) Severity:**
    - Scope drift (feature not in requirements) → P1
    - Pattern inconsistency between components → P2
    - Missing declared integration point → P1
    - Circular dependency → P0
+   - Review point neither covered nor declined, stale description, open unverified claim → P1
 
 7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/requirements.md` or `refine/PRD.md`.
 
