@@ -18,7 +18,8 @@ metadata:
 When a user invokes `circle:pr-review` for a pull request, the core skill:
 
 1. Scans the available-skills list surfaced by the harness for skills with
-   `metadata.platform_review: true`.
+   `metadata.platform_review: true`. If the list omits frontmatter metadata,
+   reads the frontmatter from the skill files listed by the harness.
 2. For each matching skill, reads its `metadata.platform_markers` glob list.
 3. Matches each glob against the paths in `gh pr diff --name-only`.
 4. The first skill whose markers hit becomes the dispatch target. If multiple

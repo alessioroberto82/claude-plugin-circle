@@ -1,0 +1,30 @@
+{
+  "name": "circle-ios",
+  "version": "1.3.0",
+  "description": "iOS and Swift code review skill for Circle",
+  "author": {
+    "name": "Alessio Roberto",
+    "url": "https://github.com/alessioroberto82"
+  },
+  "repository": "https://github.com/alessioroberto82/claude-plugin-circle",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Circle iOS",
+    "shortDescription": "iOS and Swift code review.",
+    "longDescription": "Adds iOS and Swift platform review to Circle workflows.",
+    "developerName": "Alessio Roberto",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read"],
+    "websiteURL": "https://github.com/alessioroberto82/claude-plugin-circle",
+    "defaultPrompt": ["Review this pull request for iOS and Swift issues."]
+  },
+  "keywords": [
+    "circle",
+    "ios",
+    "swift",
+    "swiftui",
+    "platform-review",
+    "pr-review"
+  ]
+}

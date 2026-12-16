@@ -1,15 +1,18 @@
 # Circle for Codex
 
-Circle uses one universal Agent Skills implementation in `plugins/circle/`. Claude Code and Codex have separate manifests in that directory, but share every core skill and resource.
+Circle uses shared Agent Skills in `plugins/circle/`. The `circle-ios` companion has its own Codex manifest and shared `ios-review` skill in `plugin-ios/`.
 
 ## Install from a local checkout
 
 ```bash
 codex plugin marketplace add /path/to/claude-plugin-circle
 codex plugin add circle@circle
+codex plugin add circle-ios@circle
 ```
 
 Start a new Codex thread after installation so it discovers the updated skills.
+
+For standalone iOS review, invoke `$circle-ios:ios-review` with a PR number or URL. During Circle PR review, the core workflow can dispatch it when the host exposes the skill's platform metadata or listed skill file and the diff matches its markers.
 
 ## Validate and reload during development
 
