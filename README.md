@@ -133,7 +133,7 @@ Codex selects the relevant Circle skill, such as `circle:scope`, `circle:pr-revi
 
 `circle-ios` is a companion plugin that adds iOS/Swift expertise to `/circle:pr-review`. It ships in the same marketplace as core Circle.
 
-`circle-ios` currently supports Claude Code only; the universal core supports both Claude Code and Codex, while the iOS companion remains provider-specific.
+`circle-ios` is available in both Claude Code and Codex. Circle's PR reviewer can dispatch the companion when its platform metadata is available and the diff matches iOS markers.
 
 ### Install
 
@@ -142,10 +142,17 @@ claude plugin marketplace add alessioroberto82/claude-plugin-circle
 claude plugin install circle-ios@circle
 ```
 
+For Codex, add the repository marketplace as shown in the [Codex section](#codex), then install the companion:
+
+```bash
+codex plugin add circle-ios@circle
+```
+
 ### How to use it
 
-- **Automatic (recommended)** — run `/circle:pr-review <PR>` as usual. When the PR diff contains iOS markers (`Package.swift`, `*.xcodeproj`, `*.swift`), core dispatches `circle-ios:ios-review` in parallel with the generic reviewers and merges its findings into the same report.
-- **Standalone** — run `/circle-ios:ios-review <PR>` to review a PR using only the iOS lens, without the generic reviewers.
+- **Automatic** — run `/circle:pr-review <PR>` in Claude Code or ask Codex to run Circle PR review. When the diff contains iOS markers (`Package.swift`, `*.xcodeproj`, `*.swift`) and the host exposes the skill's metadata or listed skill file, core can dispatch `$circle-ios:ios-review` alongside generic reviewers.
+- **Claude Code standalone** — run `/circle-ios:ios-review <PR>` for an iOS-specific review.
+- **Codex standalone** — invoke `$circle-ios:ios-review` and provide the PR number or URL.
 
 ### Dependencies
 

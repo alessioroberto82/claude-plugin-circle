@@ -1,6 +1,6 @@
 # circle-ios
 
-Platform-review companion for [claude-plugin-circle](https://github.com/alessioroberto82/claude-plugin-circle). Auto-activates under `/circle:pr-review` when iOS markers (`Package.swift`, `*.xcodeproj`, `*.swift`) are detected, or runs standalone via `/circle-ios:ios-review <PR>`.
+Platform-review companion for [claude-plugin-circle](https://github.com/alessioroberto82/claude-plugin-circle). Run a standalone review with `/circle-ios:ios-review <PR>` in Claude Code or select `$circle-ios:ios-review` and provide the PR in Codex.
 
 ## Install
 
@@ -8,6 +8,15 @@ Platform-review companion for [claude-plugin-circle](https://github.com/alessior
 claude plugin marketplace add alessioroberto82/claude-plugin-circle
 claude plugin install circle-ios@circle
 ```
+
+Codex (after adding the repository marketplace):
+
+```bash
+codex plugin marketplace add /path/to/claude-plugin-circle
+codex plugin add circle-ios@circle
+```
+
+Start a new Codex thread after installation. Plugin manifests are in `.claude-plugin/` and `.codex-plugin/`; the review skill is shared.
 
 Core `/circle:init` does **not** scan this companion's `deps-manifest.yaml`, so install the optional dependencies directly with the commands listed below.
 
