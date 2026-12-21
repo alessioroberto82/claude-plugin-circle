@@ -9,13 +9,13 @@
   "plugins": [
     {
       "name": "circle",
-      "version": "3.8.1",
+      "version": "3.8.2",
       "source": "./plugins/circle",
       "description": "21 shared Agent Skills (10 holacracy roles + 11 utilities) for Claude Code and Codex — domain-agnostic core with extensibility contract for platform-review companion plugins; structured workflows, quality gates, multi-perspective decision council, self-verification guardrails, anti-overcomplication checks, TDD enforcement, and security audits"
     },
     {
       "name": "circle-ios",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "source": "./plugin-ios",
       "description": "iOS platform-review companion for Circle — auto-activates under /circle:pr-review on iOS PRs (Package.swift, *.xcodeproj, *.swift markers), or runs standalone via /circle-ios:ios-review"
     },

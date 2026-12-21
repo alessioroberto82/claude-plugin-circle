@@ -10,6 +10,9 @@
 # Override per-project in ~/.circle/projects/<project>/config.yaml
 # under the "dependencies:" key.
 #
+# check_command and install_command are for Claude Code; codex_install_command is
+# for Codex, where `codex plugin list` and `codex mcp list` show what is installed.
+#
 # All dependencies are OPTIONAL. The ios-review skill degrades gracefully
 # when tools are missing.
 
@@ -25,6 +28,7 @@ groups:
         requires: brew
         check_command: "command -v cupertino"
         install_command: "brew tap mihaelamj/tap && brew install cupertino"
+        codex_install_command: "brew tap mihaelamj/tap && brew install cupertino && codex mcp add cupertino -- cupertino serve"
         update_command: "brew upgrade cupertino"
         used_by: "ios-review"
 
@@ -42,6 +46,7 @@ groups:
         description: "Alternative Apple documentation MCP server. Interchangeable with Cupertino for Domain 1 API validation."
         check_command: "grep -q sosumi ~/.claude/mcp_servers.json 2>/dev/null || grep -q sosumi ~/.claude.json 2>/dev/null"
         install_command: "# Configure via your MCP client settings — consult the Sosumi project"
+        codex_install_command: "codex mcp add sosumi --url https://sosumi.ai/mcp"
         used_by: "ios-review"
 
       - id: swiftui
@@ -61,7 +66,8 @@ groups:
         marketplace: swiftui-expert-skill
         description: "SwiftUI design patterns and best practices"
         check_command: "grep -q swiftui-expert ~/.claude/plugins/installed_plugins.json 2>/dev/null"
-        install_command: "claude plugin marketplace add swiftui-expert-skill && claude plugin install swiftui-expert@swiftui-expert-skill"
+        install_command: "claude plugin marketplace add AvdLee/SwiftUI-Agent-Skill && claude plugin install swiftui-expert@swiftui-expert-skill"
+        codex_install_command: "codex plugin marketplace add AvdLee/SwiftUI-Agent-Skill && codex plugin add swiftui-expert@swiftui-expert-skill"
         update_command: "claude plugin marketplace update swiftui-expert-skill && claude plugin update swiftui-expert@swiftui-expert-skill"
         used_by: "ios-review, arch, impl, qa"
         suggest_in:
@@ -86,7 +92,8 @@ groups:
         marketplace: swift-concurrency-agent-skill
         description: "async/await, actors, Sendable, Swift 6 concurrency"
         check_command: "grep -q swift-concurrency ~/.claude/plugins/installed_plugins.json 2>/dev/null"
-        install_command: "claude plugin marketplace add swift-concurrency-agent-skill && claude plugin install swift-concurrency@swift-concurrency-agent-skill"
+        install_command: "claude plugin marketplace add AvdLee/Swift-Concurrency-Agent-Skill && claude plugin install swift-concurrency@swift-concurrency-agent-skill"
+        codex_install_command: "codex plugin marketplace add AvdLee/Swift-Concurrency-Agent-Skill && codex plugin add swift-concurrency@swift-concurrency-agent-skill"
         update_command: "claude plugin marketplace update swift-concurrency-agent-skill && claude plugin update swift-concurrency@swift-concurrency-agent-skill"
         used_by: "ios-review, arch, impl, tdd, qa"
         suggest_in:
@@ -102,7 +109,8 @@ groups:
         marketplace: swift-testing-agent-skill
         description: "Swift Testing framework, #expect/#require, XCTest migration"
         check_command: "grep -q swift-testing-expert ~/.claude/plugins/installed_plugins.json 2>/dev/null"
-        install_command: "claude plugin marketplace add swift-testing-agent-skill && claude plugin install swift-testing-expert@swift-testing-agent-skill"
+        install_command: "claude plugin marketplace add AvdLee/Swift-Testing-Agent-Skill && claude plugin install swift-testing-expert@swift-testing-agent-skill"
+        codex_install_command: "codex plugin marketplace add AvdLee/Swift-Testing-Agent-Skill && codex plugin add swift-testing-expert@swift-testing-agent-skill"
         update_command: "claude plugin marketplace update swift-testing-agent-skill && claude plugin update swift-testing-expert@swift-testing-agent-skill"
         used_by: "ios-review, impl, tdd, qa"
         suggest_in:

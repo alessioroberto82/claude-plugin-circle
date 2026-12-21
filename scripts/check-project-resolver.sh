@@ -16,6 +16,10 @@ hits=$(grep -rnE 'PROJECT_NAME=\$\(' --include=SKILL.md "$ROOT/plugins" "$ROOT/p
 hits=$(grep -rnE 'git-common-dir|gh repo view' --include=SKILL.md "$ROOT/plugins" "$ROOT/plugin-ios" "$ROOT/plugin-factory" | grep -v 'skills/triage/' || true)
 [ -z "$hits" ] || bad "local resolver copies in skills:"$'\n'"$hits"
 
+resolver_block() { awk '/^```bash/{on=1;next} on&&/^```/{exit} on' "$1"; }
+[ "$(resolver_block "$SOUL")" = "$(resolver_block "$ROOT/plugin-ios/resources/project-resolver.md")" ] ||
+  bad "plugin-ios/resources/project-resolver.md differs from the soul.md preflight block"
+
 # --- behavioural checks --------------------------------------------------
 T=$(mktemp -d "${TMPDIR:-/tmp}/resolver.XXXXXX"); trap 'rm -rf "$T"' EXIT
 awk '/^## Runtime preflight/{s=1} s&&/^```bash/{on=1;next} on&&/^```/{exit} on' "$SOUL" > "$T/pre.body"

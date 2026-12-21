@@ -136,7 +136,7 @@ A and B **always run regardless** of dispatch success or failure — a dispatche
 
 **Agent model**: read `pr_review.agent_a.model` and `pr_review.agent_b.model` from the project `config.yaml` (default for both: `sonnet`). Dispatch Agents A and B through the host's available delegation mechanism:
 - Value `inherit`: use the current host session configuration (no model passed).
-- Any other value: pass it as the model for that agent in the delegation call. If the host's delegation mechanism cannot select a model per agent, ignore the key without error, run the agent on the session configuration, and log once: `ℹ️ Per-agent model not supported by host — Agents A and B use the session model.`
+- Any other value: pass it as the model for that agent in the delegation call. If the host's delegation mechanism cannot select a model per agent, or does not offer that model (Codex has no `sonnet`), ignore the key without error, run the agent on the session configuration, and log once: `ℹ️ Configured agent model not available on this host — Agents A and B use the session model.`
 - Record the model each agent actually ran on (`agent_a_model`, `agent_b_model`; `inherit` or an ignored key → `session`) for the Reviewers line.
 
 ```yaml

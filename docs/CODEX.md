@@ -14,6 +14,8 @@ Start a new Codex thread after installation so it discovers the updated skills.
 
 For standalone iOS review, invoke `$circle-ios:ios-review` with a PR number or URL. During Circle PR review, the core workflow can dispatch it when the host exposes the skill's platform metadata or listed skill file and the diff matches its markers.
 
+For its optional dependencies, sandbox permissions and model settings in Codex, see the [circle-ios README](../plugin-ios/README.md).
+
 ## Validate and reload during development
 
 ```bash
