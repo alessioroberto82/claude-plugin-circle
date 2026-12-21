@@ -5,8 +5,8 @@
 ### Added
 
 - **`factory`**: optional `agents.<role>.effort` (`low`, `medium`, `high`, `xhigh`, `max`), passed to the role's subagent together with `model`. When unset, no effort is passed, as in v0.4.0. An invalid value, or a Claude Code without the parameter (before 2.1.292), is ignored with a one-line warning.
-- **`factory`**: the item state records `runs.<role>`, the configured model and the effort the role reports while running, next to `tokens.<role>`. The `RESULT:` line carries `effort=`.
-- **README**: which effort a role runs at when the key is unset. A role on the session's model inherits the session effort; a role on another model does not.
+- **`factory`**: the item state records `runs.<role>`, the configured model and, when `effort` is set, the effort the role reports while running, next to `tokens.<role>`. In that case the `RESULT:` line also carries `effort=`.
+- **README**: which effort a role runs at when the key is unset. A role on the session's model inherits the session effort. On another model the session level does not apply, according to the Claude Code docs (unverified here).
 
 ## v3.8.0 — Owners, review points and stale descriptions
 
