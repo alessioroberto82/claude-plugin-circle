@@ -1,5 +1,13 @@
 # Changelog
 
+## circle-factory v0.5.0 — Effort per role
+
+### Added
+
+- **`factory`**: optional `agents.<role>.effort` (`low`, `medium`, `high`, `xhigh`, `max`), passed to the role's subagent together with `model`. When unset, no effort is passed, as in v0.4.0. An invalid value, or a Claude Code without the parameter (before 2.1.292), is ignored with a one-line warning.
+- **`factory`**: the item state records `runs.<role>`, the configured model and the effort the role reports while running, next to `tokens.<role>`. The `RESULT:` line carries `effort=`.
+- **README**: which effort a role runs at when the key is unset. A role on the session's model inherits the session effort; a role on another model does not.
+
 ## v3.8.0 — Owners, review points and stale descriptions
 
 From a retro on review misses: a design with no owner for its state, a reviewer's line lost in paraphrase, a doc and PR body left describing the old design, and a back-deployed language feature that compiled and crashed at runtime.

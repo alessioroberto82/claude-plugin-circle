@@ -61,7 +61,31 @@ factory:
   token_budget_per_item: null  # set after a first calibration batch
 ```
 
-`agents.<role>.model` picks the model of each role's subagent; `global_rules` are passed to every subagent.
+`global_rules` are passed to every subagent.
+
+### Model and effort per role
+
+```yaml
+agents:
+  scope:    { model: sonnet, effort: medium }
+  arch:     { model: opus,   effort: high }
+  security: { model: opus,   effort: high }
+  impl:     { model: sonnet, effort: medium }
+  qa:       { model: sonnet, effort: medium }
+```
+
+Both keys are optional. `effort` is `low`, `medium`, `high`, `xhigh` or `max`, and needs Claude Code 2.1.292 or later. An invalid value, or an older Claude Code, gives a one-line warning and the role runs without the setting.
+
+When `effort` is unset, the factory passes none and [Claude Code decides](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level):
+
+- A role on the session's model inherits the session effort. In an `xhigh` session, every role with neither key set normally runs at `xhigh`.
+- A role on another model uses the level saved for that model, or the model's default.
+- An effort set only for the current turn, such as by a skill, applies to the roles launched in that turn, on any model.
+- `CLAUDE_CODE_SUBAGENT_EFFORT` sets the level when no turn-level effort applies.
+
+`CLAUDE_CODE_EFFORT_LEVEL` wins over everything, including `agents.<role>.effort`. When a model does not support the level you set, Claude Code uses the nearest lower one it supports.
+
+Each item records `runs.<role>` next to `tokens.<role>` in `session-state.json`: the configured model (`session` when unset) and the effort the role reported while running, so you can compare cost per pair.
 
 When to turn on `exclusive_build`:
 
