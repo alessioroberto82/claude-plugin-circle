@@ -1,7 +1,7 @@
 ---
 name: ios-review
 description: "iOS Code Review — Platform-specific review using Apple documentation, SwiftUI, Swift Concurrency, and Swift Testing best practices. Auto-activated by /circle:pr-review when iOS markers are detected."
-allowed-tools: Read, Grep, Glob, Bash(gh pr diff:*), Bash(gh pr view:*), Bash(mkdir -p ~/.circle/*), mcp__cupertino__search, mcp__cupertino__read_document, mcp__cupertino__search_symbols, mcp__cupertino__search_concurrency, mcp__cupertino__search_conformances, mcp__cupertino__search_property_wrappers, mcp__cupertino__list_frameworks
+allowed-tools: Read, Grep, Glob, Bash(grep:*), Bash(gh pr diff:*), Bash(gh pr view:*), Bash(mkdir -p ~/.circle/*), mcp__cupertino__search, mcp__cupertino__read_document, mcp__cupertino__search_symbols, mcp__cupertino__search_concurrency, mcp__cupertino__search_conformances, mcp__cupertino__search_property_wrappers, mcp__cupertino__list_frameworks
 context: fork
 agent: general-purpose
 model: sonnet
@@ -36,7 +36,7 @@ This skill operates in two modes:
 1. **Standalone**: Use `/circle-ios:ios-review 42` in Claude Code or select `$circle-ios:ios-review` and provide PR 42 in Codex. Run preflight and produce findings for the caller.
 2. **Platform-review dispatch**: Use the preflight context from Circle's PR review when the diff matches this skill's `platform_markers`. Skip preflight and return findings to Circle's filtering pipeline.
 
-When dispatched by core pr-review, all preflight data (§1) is provided in the prompt — skip §1 only. Still complete the Design & Reuse Survey (§3.5) before emitting findings; the Survey is mandatory in both modes.
+When dispatched by core pr-review, all preflight data (§1) is provided in the prompt — skip §1 except the dispatch check in its Step 4. Still complete the Design & Reuse Survey (§3.5) before emitting findings; the Survey is mandatory in both modes.
 
 ## Process
 
@@ -57,7 +57,7 @@ Read the root `CLAUDE.md` and root `AGENTS.md` if they exist. Also read any `CLA
 Confirm this is an iOS project (check for `Package.swift` or `*.xcodeproj` in the repo root) AND that the diff contains real Swift/iOS code. Classify each changed file: Swift/iOS (`.swift`, `.xcodeproj`, `Package.swift`, `.storyboard`, `.xib`) vs non-iOS (`.sh`, `Fastfile`/Ruby, `.md`, `.yml`/`.yaml`, CI config).
 - If the diff has **zero** Swift/iOS files: STOP. Output "No iOS-relevant changes in this diff; deferring to general code review." Do not run any domain. (Prevents the empty-review incident where an iOS review ran on a build-tooling-only PR and found nothing.)
 - If not an iOS project at all: continue, and put this warning first in the output: "This does not appear to be an iOS project. iOS-specific checks may produce false positives."
-- Otherwise proceed. In **platform-review dispatch mode** the gate is advisory only (core pr-review already routed here on marker match) — note non-iOS files as out-of-scope and continue.
+- Otherwise proceed. In **platform-review dispatch mode**, check the diff paths against this skill's `platform_markers` first, because some hosts do not let core read them. No match: return `[]` and stop. Otherwise note non-iOS files as out-of-scope and continue.
 
 ### 2. Local Project Skills Discovery (highest priority)
 
@@ -113,7 +113,8 @@ Before emitting ANY finding, produce and save this artifact. This is a forcing f
 
 Rules:
 - Every `DUPLICATES` or `BYPASSES-GATE` verdict MUST name the existing symbol with a `file:line` you verified via Grep/Read. A verdict without a verified reference is not allowed — downgrade it to REUSE-OK or omit it.
-- Save the Survey into the review output file (§6), not into posted comments.
+- Search with the Grep tool, or with `grep` in the shell when the host has no such tool. If neither works, write "Reuse not checked: no code search available" in the Survey and emit no Domain 5 findings.
+- In standalone mode, save the Survey into the review output file (§6), never into posted comments. In dispatch mode, complete it but do not return it: the caller reads only the findings array.
 
 ### 4. Review
 
@@ -280,7 +281,7 @@ Produce the findings as one JSON array, the shape Circle's PR review reads. No f
 
 ### 6. Save & Post
 
-**Save** (always):
+**Save** (standalone mode only; in dispatch mode core pr-review saves the combined report):
 
 Read `../../resources/project-resolver.md` relative to this skill and run its block from the reviewed repository. It sets `BASE` and `PROJECT_NAME`; do not derive them another way. Shell variables may not survive between commands, so run the `mkdir` in the same command as the block:
 
@@ -345,7 +346,7 @@ The saved review file (above) starts with `Posted: no (not approved / unattended
 > Comment NOT posted. To post after the user's explicit "yes": `gh pr comment {number} --body-file <path>`
 
 **Platform-review dispatch mode**:
-Return the §5 JSON array to the caller (core pr-review), all findings with their confidence: pr-review applies the threshold. Do not render a comment or post to GitHub.
+Return only the §5 JSON array to the caller (core pr-review), with no text before or after it. Include all findings with their confidence: pr-review applies the threshold. Do not render a comment or post to GitHub.
 
 ## Rules
 
