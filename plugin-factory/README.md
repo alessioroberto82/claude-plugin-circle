@@ -61,7 +61,31 @@ factory:
   token_budget_per_item: null  # set after a first calibration batch
 ```
 
-`agents.<role>.model` picks the model of each role's subagent; `global_rules` are passed to every subagent.
+`global_rules` are passed to every subagent.
+
+### Model and effort per role
+
+```yaml
+agents:
+  scope:    { model: sonnet, effort: medium }
+  arch:     { model: opus,   effort: high }
+  security: { model: opus,   effort: high }
+  impl:     { model: sonnet, effort: medium }
+  qa:       { model: sonnet, effort: medium }
+```
+
+Both keys are optional. `model` picks the model of the role's subagent; when unset, the role uses the session's model. `effort` is `low`, `medium`, `high`, `xhigh` or `max`, and needs Claude Code 2.1.292 or later. An invalid value, or an older Claude Code, gives one warning line per role and the role runs without the setting.
+
+When `effort` is unset, the factory passes none and [Claude Code decides](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level):
+
+- A role on the session's model inherits the session effort. In an `xhigh` session, every role with neither key set normally runs at `xhigh`.
+- On another model, the session level does not apply, according to the docs. The [Claude Code 2.1.317 changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) says the role uses that model's saved level or its default (unverified here). Set `effort` when the level matters.
+- An effort set only for the current turn, such as by a skill, takes precedence over the session level.
+- `CLAUDE_CODE_SUBAGENT_EFFORT` (Claude Code 2.1.316 or later) sets the level when no turn-level effort applies.
+
+`CLAUDE_CODE_EFFORT_LEVEL` wins over everything, including `agents.<role>.effort`. When a model does not support the level you set, Claude Code uses the nearest lower one it supports.
+
+Each item records `runs.<role>` next to `tokens.<role>` in `session-state.json`: the configured model (`session` when unset) and, when `effort` is set, the effort the role reported while running (`null` otherwise), so you can compare cost per pair.
 
 When to turn on `exclusive_build`:
 

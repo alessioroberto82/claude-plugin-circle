@@ -41,7 +41,10 @@ Config keys read from `$CONFIG` (all optional):
 | `factory.worktree_root` | `$BASE/worktrees` | Parent folder of the item worktrees |
 | `factory.token_budget_per_item` | none | Item stops before its next role once over budget |
 | `agents.<role>.model` | session model | Model for that role's subagent |
+| `agents.<role>.effort` | none (not passed) | Effort for that role's subagent: `low`, `medium`, `high`, `xhigh` or `max` |
 | `global_rules` | none | Injected verbatim into every subagent prompt |
+
+Check each `agents.<role>.effort` once, when you read `$CONFIG`. If the value is not one of the five levels, or the Agent tool has no `effort` parameter, treat the key as unset for the whole invocation and print one line per role, not per item or launch: `⚠ {ROLE}: effort "{value}" ignored`.
 
 Each work item is one entry in the `sessions` map of `$STATE` (version 2, the same format as `circle:greenfield`), keyed by item ID:
 
@@ -70,7 +73,8 @@ Each work item is one entry in the `sessions` map of `$STATE` (version 2, the sa
   "resumed": false,
   "blocker": null,
   "blocked_from": null,
-  "tokens": { "scope": 0 }
+  "tokens": { "scope": 0 },
+  "runs": { "scope": { "model": "sonnet", "effort": "medium" } }
 }
 ```
 
@@ -162,7 +166,9 @@ Launch every newly assigned item **in a single message** so they run in parallel
 
 ## 3. Role run (both stages)
 
-One subagent per role. Use `agents.<role>.model` when set, otherwise the session model. Before launching, if `token_budget_per_item` is set and the item's token total is above it, do not launch: set `blocked` with blocker "token budget". Record each role's reported token usage in `tokens.<role>`; when the host reports none, record `null`.
+One subagent per role. Use `agents.<role>.model` when set, otherwise the session model. When `agents.<role>.effort` is set, pass it as the `effort` parameter of the same Agent call, never to a fork (a fork ignores it); when unset, pass no `effort`. Before launching, if `token_budget_per_item` is set and the item's token total is above it, do not launch: set `blocked` with blocker "token budget". Record each role's reported token usage in `tokens.<role>`; when the host reports none, record `null`.
+
+Record the latest run in `runs.<role>`: `model` is the configured model, or `session` when unset; `effort` is the value the role reports in its `RESULT:` line, not the configured one, because the host can override or lower it. Record `null` when no effort was passed, or when the value is `unknown` or missing; a missing `effort=` never makes a `RESULT:` line unparseable. An item without `runs` (created before v0.5.0) starts with an empty one.
 
 Role prompt (fill the placeholders):
 
@@ -193,6 +199,9 @@ UNATTENDED CONTRACT — no human is present.
 - Plan stage: do not edit the repository.
 - Build stage: you may commit locally in the worktree (failing test first, then the fix).
 - Figma is read-only. If a Figma link cannot be read, report BLOCKED; never infer the UI.
+{Effort passed: Before the final line, run `echo "${CLAUDE_EFFORT:-unknown}"` and append
+` effort=<output>` to the RESULT line. If the command is denied or fails, append
+` effort=unknown`; never report TOOL_DENIED for it.}
 
 Final line, exactly one of:
   RESULT: DONE digest=<path> tokens=<n|unknown>
