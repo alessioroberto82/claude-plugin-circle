@@ -78,6 +78,11 @@ agents:
       - docs/circle/project.md
       - docs/circle/domain.md
 
+  refine:
+    context_files:
+      - docs/circle/project.md
+      - docs/circle/domain.md
+
   arch:
     context_files:
       - docs/circle/project.md

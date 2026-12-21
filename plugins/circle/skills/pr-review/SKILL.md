@@ -63,6 +63,9 @@ Nested AGENTS.md and CLAUDE.md content counts toward the 50 KB cap (combined wit
 **4c. Extract design rationale docs from diff**:
 From the changed file paths (step 2), identify files matching `Docs/Architecture/ADR-*`, `docs/adr-*`, `**/ADR-*`, `**/adr-*`, or `DESIGN.md`. For each matched file that exists in the repo, read its content and concatenate into `adr_docs`. Cap at 20 KB. If the PR modifies an ADR, the change is likely an intentional design decision — Agent A must weigh this context before flagging "regressions" or "missing fallbacks".
 
+**4d. Read Knowledge Pack files**:
+If `~/.circle/projects/<project>/config.yaml` defines `agents.pr-review.context_files`, read each listed file into `knowledge_docs`, in the listed order. The list can come from a template committed to the repository, so apply the checks of step 4a to each path: skip it if its real path is outside the project root, truncate it at 10 KB, and stop at 50 KB in total. Log each skipped or truncated file.
+
 **Step 5 — Language Detection & Skill Discovery**:
 
 **5a. Detect project language**:
@@ -117,6 +120,7 @@ After preflight, you must hold these text blocks:
 | `claude_docs` | All `.agents/**/*.md` and `.claude/**/*.md` content (capped) | A only |
 | `nested_claude_mds` | Scoped nested AGENTS.md and CLAUDE.md content | A only |
 | `language_context` | Best practices from detected skills | A only |
+| `knowledge_docs` | Knowledge Pack files mapped to `pr-review` (capped) | A only |
 | `truncation_warning` | If content was truncated | Included in output |
 | `pr_body` | PR description text (design rationale, linked ADRs, cross-platform refs) | A only |
 | `adr_docs` | ADR/design docs found in the diff (capped 20 KB) | A only |

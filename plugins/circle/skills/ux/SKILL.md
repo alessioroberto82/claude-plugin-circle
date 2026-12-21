@@ -34,6 +34,10 @@ Read from `~/.circle/projects/{project}/output/`:
 - Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - If requirements missing: "Requirements needed for UX design. Run `circle:scope` first."
 
+Also check for project config: `~/.circle/projects/{project}/config.yaml`
+- If `extra_instructions` for ux exists, incorporate them
+- If `context_files` defined for ux, read those files for additional context
+
 ## Domain-Specific Behavior
 
 ### Software Development

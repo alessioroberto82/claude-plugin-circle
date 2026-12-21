@@ -61,6 +61,7 @@ Detect the project domain by analyzing files in the current directory:
    - Check for prior artifacts in `~/.circle/projects/$PROJECT_NAME/output/`
    - Check for project config in `~/.circle/projects/$PROJECT_NAME/config.yaml`
    - If config has `extra_instructions` for scope, incorporate them
+   - If config has `context_files` for scope, read those files for additional context
 
 3. **Guide requirements gathering** with structured questions:
    - What is the main objective? What problem are we solving?

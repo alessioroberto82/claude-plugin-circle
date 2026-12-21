@@ -52,6 +52,10 @@ Read from `~/.circle/projects/{project}/output/`:
 - Requirements: `scope/requirements.md` (software), `scope/business-brief.md` (business), `scope/personal-brief.md` (personal)
 - If requirements missing: "Requirements needed. Run `circle:scope` first to gather requirements."
 
+Also check for project config: `~/.circle/projects/{project}/config.yaml`
+- If `extra_instructions` for refine exists, incorporate them
+- If `context_files` defined for refine, read those files for additional context
+
 ## Process
 
 1. **Initialize output directory**:

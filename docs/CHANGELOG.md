@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.8.1 — Knowledge Pack files reach every mapped role
+
+### Fixed
+
+- **`scope`, `refine`, `ux`, `security`**: read the `context_files` mapped to them in the project config, as `arch`, `impl`, `qa` and `e2e` already did. `refine` and `ux` now also read their `extra_instructions`.
+- **`pr-review`**: reads its `context_files` (inside the project only, capped at 50 KB) and passes them to the standards reviewer.
+
 ## circle-factory v0.5.0 — Effort per role
 
 ### Added
