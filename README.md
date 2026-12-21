@@ -202,7 +202,7 @@ The integration manifest is at `plugins/circle/resources/deps-manifest.yaml`. Co
 
 ```
 your-repo/
-└── docs/bmad/           # or Docs/bmad/
+└── docs/circle/         # or Docs/circle/
     ├── project.md       # Product identity, team, multi-region context
     ├── domain.md        # Domain vocabulary, data models, terminology glossary
     ├── architecture.md  # Layers, DI patterns, navigation, migration boundaries
@@ -234,10 +234,12 @@ Not every role needs every file. The config maps knowledge by concern:
 
 ### Getting started
 
-1. Create `docs/bmad/` in your repo with the 5 knowledge files
+1. Create `docs/circle/` in your repo with the 5 knowledge files
 2. Add a `config.yaml` template with `agents.<role>.context_files` mappings
 3. Run `/circle:init` — it detects and activates the config
 4. Every Circle role now produces project-aware output
+
+> **Using `docs/bmad/`?** Earlier versions of this guide named that folder, but `/circle:init` does not look there. Rename it to `docs/circle/` and update the paths in `config.yaml`, including any copy in `~/.circle/projects/<project>/`, because init does not overwrite an existing copy.
 
 See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full Knowledge Pack configuration guide.
 
