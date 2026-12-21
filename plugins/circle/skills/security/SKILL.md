@@ -37,6 +37,7 @@ Read from `~/.circle/projects/{project}/output/`:
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
 - If `extra_instructions` for security exists, incorporate them
+- If `context_files` defined for security, read those files for additional context
 
 ## Domain-Specific Behavior
 
