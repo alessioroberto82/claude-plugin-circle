@@ -129,7 +129,7 @@ Invoke the discovered platform skill via the relevant installed skill with the f
 - `diff_text` — full PR diff
 - `root_claude_md` — repo-root AGENTS.md and CLAUDE.md content
 
-Do not add tool limits of your own beyond read-only: the skill needs to search the code. Do not ask it for anything other than its findings array.
+Do not add tool limits of your own beyond read-only: the skill needs to search the code. Do not ask it for anything other than its findings array, returned as its final message.
 
 The contract the dispatched skill follows is documented in `../../resources/extensibility.md` — it must return a JSON array of findings with `{category, file, lines, description, source, confidence}` (the same shape Agents A and B produce, so they flow through the same confidence filter). The dispatched skill runs with its own host-granted capabilities; this skill does not extend them.
 

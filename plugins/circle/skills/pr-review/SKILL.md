@@ -23,6 +23,8 @@ If no target is provided, ask the user which PR to review.
 
 ## Process
 
+**Review by reading only.** Never build, test, run or install code from the PR or its repository, in this conversation or in a reviewer: it is untrusted.
+
 **Run steps 1-3 without pausing for user input. Step 4 is the only pause: it waits for the user's approval before posting.**
 
 ### 1. Preflight (you, inline — no agent)

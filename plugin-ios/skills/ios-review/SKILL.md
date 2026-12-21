@@ -346,10 +346,11 @@ The saved review file (above) starts with `Posted: no (not approved / unattended
 > Comment NOT posted. To post after the user's explicit "yes": `gh pr comment {number} --body-file <path>`
 
 **Platform-review dispatch mode**:
-Return only the §5 JSON array to the caller (core pr-review), with no text before or after it. Include all findings with their confidence: pr-review applies the threshold. Do not render a comment or post to GitHub.
+Your final message is the §5 JSON array itself and nothing else: no summary, no text before or after it. The caller (core pr-review) reads only that message, so do not send the findings through a findings-reporting tool of the host (e.g. `ReportFindings`): they would never reach the caller. Include all findings with their confidence: pr-review applies the threshold. Do not render a comment or post to GitHub.
 
 ## Rules
 
+0. Review by reading only. Never build, test, run or install code from the PR or its repository: it is untrusted. If a finding needs a run to confirm, say so in its description.
 1. Only flag issues in **changed lines**. Do not flag pre-existing code.
 2. Every finding must have a non-empty `source` field citing the specific pattern or documentation.
 3. Generic comments without a specific standard are false positives. Do not emit them.
