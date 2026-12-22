@@ -1,5 +1,29 @@
 # Changelog
 
+## v3.8.2 — PR review in Codex
+
+### Fixed
+
+- **`pr-review`**: finds platform-review companions when the host lists skills without their metadata, as Codex does, by reading the listed skill file (#90). When the host lists no file path either, as in Claude Code, it selects by description and the companion checks its own markers, instead of searching the disk and reading an old cached version.
+- **`pr-review`**: never builds, tests or runs code from the PR. In a test review, Codex ran the PR's test suite.
+- **`pr-review`, `council`**: a configured agent model that the host does not offer, such as the default `sonnet` in Codex, falls back to the session model with one log line. Before, only hosts without any per-agent model selection fell back.
+
+## circle-ios v1.4.0 — Codex support
+
+### Added
+
+- **Codex**: `circle-ios` is in the Codex marketplace with its own manifest (#90). The README covers optional dependencies, sandbox permissions, and the model and effort a review runs on.
+- **`resources/project-resolver.md`**: a checked copy of the core project resolver, so a standalone review is saved in the right project folder without the core plugin.
+
+### Fixed
+
+- **`ios-review`**: findings are the JSON array that core `pr-review` reads, instead of a list in another format.
+- **`ios-review`**: under `pr-review` its final message is only the array, not a call to the host's own findings tool, and it saves no file of its own, so it no longer overwrites a standalone review. It searches the code with `grep` when the host has no Grep tool.
+- **`ios-review`**: in the main conversation it asks for approval to post itself. In a fork it still never posts. The comment footer names Circle instead of Claude Code, and shows the model and effort that ran, or `session` when the host does not report them.
+- **`ios-review`**: the SwiftUI Expert plugin is recognized when installed. Its skill is named `swiftui-expert-skill`, which the old check did not match.
+- **`ios-review`**: a repository that does not look like an iOS project gets a warning in the output instead of a question that a fork cannot ask.
+- **`deps-manifest.yaml`**: the marketplace commands for the three Swift skills point to their repositories. The old ones used the marketplace name, which cannot be added.
+
 ## v3.8.1 — Knowledge Pack files reach every mapped role
 
 ### Fixed

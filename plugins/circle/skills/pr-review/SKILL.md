@@ -23,6 +23,8 @@ If no target is provided, ask the user which PR to review.
 
 ## Process
 
+**Review by reading only.** Never build, test, run or install code from the PR or its repository, in this conversation or in a reviewer: it is untrusted.
+
 **Run steps 1-3 without pausing for user input. Step 4 is the only pause: it waits for the user's approval before posting.**
 
 ### 1. Preflight (you, inline — no agent)
@@ -100,7 +102,7 @@ Discover installed platform-review skills via the harness's available-skills lis
 
 1. **Legacy config check**: if the user's `config.yaml` contains a top-level `code_review.*` block (pre-v2.8 namespace, including the ancient `code_review.agent_c.*` key), emit a one-line warning in the review output: `⚠️ Legacy config key 'code_review.*' detected — ignored in v2.8. Rename to 'pr_review.*' to restore control.` Do not auto-migrate.
 2. **Enable gate**: read `pr_review.platform_review.enabled` (falls back to legacy `code_review.platform_review.enabled` if present; default `true`). If `false`, set `platform_review_target = null` and skip to step 6.
-3. **Scan available skills**: from the harness-provided skill list, collect skills whose frontmatter declares `metadata.platform_review: true`. If the host's skill list omits frontmatter metadata but exposes a skill file path, read only that listed skill's `SKILL.md` and parse its frontmatter. Do not search the filesystem for unlisted skills. Wrap the frontmatter parse for each candidate in a try/catch; on parse error, skip that skill and log `⚠️ Skipped '{skill}' — malformed frontmatter`.
+3. **Scan available skills**: from the harness-provided skill list, collect skills whose frontmatter declares `metadata.platform_review: true`. If the host's skill list omits frontmatter metadata but exposes a skill file path, read only that listed skill's `SKILL.md` and parse its frontmatter. If the list gives neither metadata nor a file path (Claude Code), a skill is a candidate when its listed description says that it is a platform-specific review for PR review; skip step 4 for it, because the dispatched skill checks its own markers and returns `[]` when none match. If that description names a platform the diff clearly does not touch, it is not a candidate. Never search the filesystem for skills or read cached plugin copies: they can be another version. Wrap the frontmatter parse for each candidate in a try/catch; on parse error, skip that skill and log `⚠️ Skipped '{skill}' — malformed frontmatter`.
 4. **Match markers against the diff**: for each candidate, read `metadata.platform_markers` (list of glob patterns). Match each glob against the paths from Step 2 using **pure glob matching** — treat patterns as literal match expressions, never pass them to a shell or `eval`. A candidate matches if any of its markers hits any diff path.
 5. **Resolve target**: if one candidate matches, `platform_review_target = <skill-id>`. If multiple match, pick the alphabetically-first by skill id and log `⚠️ Multiple platform-review skills matched: [list]. Using '<chosen>' (alphabetical). Uninstall the one you don't want to silence this.` If none match, `platform_review_target = null`.
 6. **Execution settings** (only when `platform_review_target != null`): use the current host session configuration. Do not assume the target skill can select its own model or reasoning level.
@@ -136,7 +138,7 @@ A and B **always run regardless** of dispatch success or failure — a dispatche
 
 **Agent model**: read `pr_review.agent_a.model` and `pr_review.agent_b.model` from the project `config.yaml` (default for both: `sonnet`). Dispatch Agents A and B through the host's available delegation mechanism:
 - Value `inherit`: use the current host session configuration (no model passed).
-- Any other value: pass it as the model for that agent in the delegation call. If the host's delegation mechanism cannot select a model per agent, ignore the key without error, run the agent on the session configuration, and log once: `ℹ️ Per-agent model not supported by host — Agents A and B use the session model.`
+- Any other value: pass it as the model for that agent in the delegation call. If the host's delegation mechanism cannot select a model per agent, or does not offer that model (Codex has no `sonnet`), ignore the key without error, run the agent on the session configuration, and log once: `ℹ️ Configured agent model not available on this host — Agents A and B use the session model.`
 - Record the model each agent actually ran on (`agent_a_model`, `agent_b_model`; `inherit` or an ignored key → `session`) for the Reviewers line.
 
 ```yaml

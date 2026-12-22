@@ -28,7 +28,7 @@ Delegate only independent, bounded work through the host's available mechanism.
 
 **Agent model**: read `council.advisors.model` from the project `config.yaml` (default: `sonnet`). It applies to the five advisors (Wave 1) and the five peer reviewers (Wave 2). The chairman (Wave 3) always uses the current host session configuration.
 - Value `inherit`: use the current host session configuration (no model passed).
-- Any other value: pass it as the model in each advisor and peer-review delegation call. If the host's delegation mechanism cannot select a model per agent, ignore the key without error, run them on the session configuration, and log once: `ℹ️ Per-agent model not supported by host — council advisors use the session model.`
+- Any other value: pass it as the model in each advisor and peer-review delegation call. If the host's delegation mechanism cannot select a model per agent, or does not offer that model (Codex has no `sonnet`), ignore the key without error, run them on the session configuration, and log once: `ℹ️ Configured agent model not available on this host — council advisors use the session model.`
 
 ```yaml
 # ~/.circle/projects/<project>/config.yaml

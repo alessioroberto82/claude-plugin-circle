@@ -30,11 +30,36 @@ All optional. The skill degrades gracefully when missing.
 - **Swift Concurrency** — async/await, actors, Sendable
 - **Swift Testing Expert** — Swift Testing framework (`#expect`, `#require`)
 
-See `resources/deps-manifest.yaml` for full install commands.
+See `resources/deps-manifest.yaml` for the Claude Code commands.
+
+For Codex:
+
+```bash
+codex plugin marketplace add AvdLee/SwiftUI-Agent-Skill
+codex plugin add swiftui-expert@swiftui-expert-skill
+codex plugin marketplace add AvdLee/Swift-Concurrency-Agent-Skill
+codex plugin add swift-concurrency@swift-concurrency-agent-skill
+codex plugin marketplace add AvdLee/Swift-Testing-Agent-Skill
+codex plugin add swift-testing-expert@swift-testing-agent-skill
+
+# Apple documentation: one of these is enough
+codex mcp add cupertino -- cupertino serve   # after the brew install above
+codex mcp add sosumi --url https://sosumi.ai/mcp
+```
+
+Swift LSP is a Claude Code plugin and has no Codex command here.
+
+## Permissions in Codex
+
+The review runs `gh`, which needs network access, and saves its report in `~/.circle/`, outside the repository. Codex's default `workspace-write` sandbox has network access off and asks before writing outside the workspace, so approve those requests when they appear. If you decline the write, the review is shown but not saved.
+
+## Model and effort
+
+Claude Code runs the review on the skill's own defaults, `sonnet` at `medium` effort. Codex ignores those settings and uses the session's model and reasoning effort: set them with `/model` before you start.
 
 ## How dispatch works
 
-The core `circle` plugin's `/circle:pr-review` skill scans installed plugins for `metadata.platform_review: true` in their frontmatter. This skill declares it, along with `platform_markers` (Swift file globs). When any of those globs match a file in the PR diff, this skill is invoked in parallel with the core reviewers. See `plugins/circle/resources/extensibility.md` in the core repo for the full contract.
+The core `circle` plugin's `/circle:pr-review` skill looks for `metadata.platform_review: true` in the frontmatter of the skills the host lists. Codex lists only names and file paths, so there the core reads each listed skill file. This skill declares it, along with `platform_markers` (Swift file globs). When any of those globs match a file in the PR diff, this skill is invoked in parallel with the core reviewers. See `plugins/circle/resources/extensibility.md` in the core repo for the full contract.
 
 ## License
 
