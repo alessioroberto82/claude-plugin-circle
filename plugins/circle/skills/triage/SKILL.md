@@ -211,7 +211,8 @@ For each accepted comment:
 
 | Domain | Build Check | Test Command |
 |--------|------------|-------------|
-| swift | `swift build` | `swift test` |
+| swift, `Package.swift` only | `swift build` | `swift test` |
+| swift, `*.xcodeproj` or `*.xcworkspace` | the build command the project documents | the test command the project documents |
 | node | — | `npm test` |
 | go | `go build ./...` | `go test ./... -count=1` |
 | python | — | `pytest` |

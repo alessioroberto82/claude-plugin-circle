@@ -20,7 +20,8 @@ Detect the project type by checking for marker files in the current directory:
 
 | Domain | Marker Files | Build | Test |
 |--------|-------------|-------|------|
-| **swift** | `Package.swift`, `*.xcodeproj`, `*.xcworkspace` | `swift build` | `swift test` |
+| **swift** | `Package.swift`, no Xcode project | `swift build` | `swift test` |
+| **swift (Xcode)** | `*.xcodeproj`, `*.xcworkspace` | the `xcodebuild` or wrapper command the project documents | the test command the project documents |
 | **node** | `package.json` | — | `npm test` |
 | **go** | `go.mod` | `go build ./...` | `go test ./... -count=1` |
 | **python** | `requirements.txt`, `pyproject.toml`, `setup.py` | — | `pytest` |
