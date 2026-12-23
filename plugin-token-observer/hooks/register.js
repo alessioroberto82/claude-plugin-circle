@@ -1,6 +1,6 @@
 const fields = ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
 const tally = () => ({ requests: 0, counts: Object.fromEntries(fields.map(key => [key, 0])), reported: Object.fromEntries(fields.map(key => [key, 0])) })
-const empty = () => ({ ...tally(), missing: 0, models: {} })
+const empty = () => ({ ...tally(), missing: 0, models: Object.create(null) })
 let totals = { main: empty(), subagents: empty(), tools: 0 }
 let turns = new Map()
 let firstRequestAt = null

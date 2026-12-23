@@ -13,7 +13,7 @@ hits=$(grep -rn 'basename "\$PWD"' "$ROOT/plugins" "$ROOT/plugin-ios" "$ROOT/plu
 [ -z "$hits" ] || bad "basename \"\$PWD\" still present:"$'\n'"$hits"
 hits=$(grep -rnE 'PROJECT_NAME=\$\(' --include=SKILL.md "$ROOT/plugins" "$ROOT/plugin-ios" "$ROOT/plugin-factory" || true)
 [ -z "$hits" ] || bad "local PROJECT_NAME derivation in skills:"$'\n'"$hits"
-hits=$(grep -rnE 'git-common-dir|gh repo view' --include=SKILL.md "$ROOT/plugins" "$ROOT/plugin-ios" "$ROOT/plugin-factory" | grep -v 'skills/triage/' || true)
+hits=$(grep -rnE 'git-common-dir|gh repo view' --include=SKILL.md "$ROOT/plugins" "$ROOT/plugin-ios" "$ROOT/plugin-factory" | grep -v -e 'skills/triage/' -e 'approved-commands.json' || true)
 [ -z "$hits" ] || bad "local resolver copies in skills:"$'\n'"$hits"
 
 resolver_block() { awk '/^```bash/{on=1;next} on&&/^```/{exit} on' "$1"; }
@@ -103,6 +103,57 @@ NAMES
   run "$SH" "$r" "$T/home/.circle/projects/given1" >/dev/null; [ ! -e "$(P given1)" ] || bad "$SH: migration ran for given BASE"
   mkdir -p "$T/h2"; mkrepo "$T/w/nocfg"
   out=$(cd "$T/w/nocfg" && HOME=$T/h2 PATH=$STUB:$PATH "$SH" "$T/pre.sh" 2>&1); expect "no config dir" "$out" "$T/h2/.circle/projects/nocfg|nocfg"
+  # 8. conflicting legacy copies: non-zero status, nothing created
+  mkdir -p "$T/home/.claude/circle/projects/clash" "$T/home/.codex/circle/projects/clash"
+  echo a > "$T/home/.claude/circle/projects/clash/f"; echo b > "$T/home/.codex/circle/projects/clash/f"
+  mkrepo "$T/w/clash"
+  (cd "$T/w/clash" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) && bad "$SH: legacy conflict returned success"
+  [ ! -e "$(P clash)" ] || bad "$SH: legacy conflict created BASE"
+  (cd "$T/w/mig" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) || bad "$SH: normal run returned a failure"
+  # 9. custom project name known only to a legacy config: found, migrated; ignored once the new folder exists
+  mkdir -p "$T/home/.claude/circle/projects/oldname"
+  printf 'project:\n  repo: o/renamed\n' > "$T/home/.claude/circle/projects/oldname/config.yaml"
+  mkrepo "$T/w/renamed"; $G -C "$T/w/renamed" config remote.origin.url git@github.com:o/renamed.git
+  mkdir -p "$(P renamed)"; expect "legacy name, new folder exists" "$(run "$SH" "$T/w/renamed")" "$(P renamed)|renamed"
+  rmdir "$(P renamed)"; expect "legacy custom name" "$(run "$SH" "$T/w/renamed")" "$(P oldname)|oldname"
+  [ -f "$(P oldname)/config.yaml" ] || bad "$SH: legacy custom name not migrated"
+  expect "legacy custom name, second run" "$(run "$SH" "$T/w/renamed")" "$(P oldname)|oldname"
+  # 10. a legacy name owned by another repository in the new root is not used
+  mkdir -p "$(P taken)" "$T/home/.claude/circle/projects/taken"
+  printf 'project:\n  repo: org2/api\n' > "$(P taken)/config.yaml"
+  printf 'project:\n  repo: org1/api\n' > "$T/home/.claude/circle/projects/taken/config.yaml"
+  mkrepo "$T/w/backend"; $G -C "$T/w/backend" config remote.origin.url git@github.com:org1/api.git
+  expect "legacy name taken" "$(run "$SH" "$T/w/backend")" "$(P backend)|backend"
+  # 11. the ios-review save line after a conflict creates nothing
+  { cat "$T/pre.body"; grep 'mkdir -p "$BASE/output/ios-review"' "$ROOT/plugin-ios/skills/ios-review/SKILL.md"; } > "$T/ios.sh"
+  (cd "$T/w/clash" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/ios.sh" >/dev/null 2>&1)
+  [ ! -e "$(P clash)" ] || bad "$SH: ios-review created BASE after a conflict"
+  # 12. the whole repo value must match: quotes and a comment are fine, anything else is not
+  mkrepo "$T/w/whole"; $G -C "$T/w/whole" config remote.origin.url git@github.com:q/whole.git
+  mkdir -p "$(P quoted)"
+  while IFS='|' read -r value want; do
+    printf 'project:\n  repo: %s\n' "$value" > "$(P quoted)/config.yaml"
+    expect "repo value [$value]" "$(run "$SH" "$T/w/whole")" "$(P "$want")|$want"
+  done <<'VALUES'
+q/whole|quoted
+"q/whole"|quoted
+'q/whole'  # note|quoted
+"q/whole backup"|whole
+q/whole backup|whole
+q/wh(ole|whole
+VALUES
+  printf 'e2e:\n  repo: q/whole\n' > "$(P quoted)/config.yaml"
+  expect "repo under another key" "$(run "$SH" "$T/w/whole")" "$(P whole)|whole"
+  printf 'repo: q/whole\n' > "$(P quoted)/config.yaml"
+  expect "repo at top level" "$(run "$SH" "$T/w/whole")" "$(P quoted)|quoted"
+  # 13. a failed copy creates no BASE, returns a failure, and the next run migrates everything
+  mkdir -p "$T/home/.claude/circle/projects/half" "$T/badcp"; echo x > "$T/home/.claude/circle/projects/half/f"
+  printf '#!/bin/sh\nfor d; do :; done\nmkdir -p "$d"; echo part > "$d/part"; exit 1\n' > "$T/badcp/cp"; chmod +x "$T/badcp/cp"
+  mkrepo "$T/w/half"
+  (cd "$T/w/half" && HOME=$T/home PATH=$T/badcp:$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) && bad "$SH: failed copy returned success"
+  [ ! -e "$(P half)" ] || bad "$SH: failed copy created BASE"
+  (cd "$T/w/half" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) || bad "$SH: retry after a failed copy failed"
+  [ -f "$(P half)/f" ] && [ ! -e "$(P half)/part" ] || bad "$SH: retry did not migrate cleanly"
   echo "shell $SH done"
 done
 [ $FAIL -eq 0 ] && echo "PASS" || { echo "$FAIL failure(s)"; exit 1; }

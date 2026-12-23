@@ -114,7 +114,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    - **P2 Medium**: Moderate risk, defense-in-depth gap. Fix within 1 month
    - **P3 Low**: Best practice deviation, minor config issue. Fix when convenient
 
-8. **Generate report**: Use the domain-appropriate template from `../../resources/templates/{domain}/{filename}`. Write to `~/.circle/projects/$PROJECT_NAME/output/security/{filename}` where `{filename}` is `security-audit.md` (software, general), `compliance-report.md` (business), or `privacy-audit.md` (personal)
+8. **Generate report**: Use the domain-appropriate template from `../../resources/templates/{domain}/{filename}`; for `general`, use the one in `templates/software/`. Write to `~/.circle/projects/$PROJECT_NAME/output/security/{filename}` where `{filename}` is `security-audit.md` (software, general), `compliance-report.md` (business), or `privacy-audit.md` (personal)
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. Append the `## Traceability` section to the saved report. A component without threat analysis is a gap in the audit, not a finding: it does not change the severity counts or the gate decision below.
 

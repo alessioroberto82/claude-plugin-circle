@@ -58,3 +58,15 @@ test('splits tokens per model for main and subagents, and reports elapsed time',
   expect(text).toContain('Subagents model model-b: requests=1 input_tokens=4 output_tokens=2 cache_read_input_tokens=3 cache_creation_input_tokens=4')
   expect(/Time since first recorded request=\d+s/.test(text)).toBe(true)
 })
+
+test('counts a model named like an object property', async ($, on) => {
+  on('turn.step', async function* ($, e) {
+    return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage: { input_tokens: 3, output_tokens: 1, model: 'constructor' } }
+  })
+  const stream = $.turn.step({ turnId: 't', index: 0, model: 'constructor', messageCount: 1 })
+  let step = await stream.next()
+  while (step.done !== true) step = await stream.next()
+  expect(step.value.answer).toBe('ok')
+  const result = await $.command.run({ command: 'token-observer', args: '' })
+  expect(result.text).toContain('Main model constructor: requests=1 input_tokens=3')
+})

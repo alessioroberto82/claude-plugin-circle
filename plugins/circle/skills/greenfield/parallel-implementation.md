@@ -28,13 +28,13 @@ When either condition fails, fall back to sequential impl (current behavior, no 
 1. Show the waves at the plan stop, before asking for approval:
    ```
    Parallel implementation plan:
-   Wave 1 (parallel, max {max_agents}): TASK-001, TASK-002, TASK-003
+   Wave 1 (parallel, {max_agents} at a time): TASK-001, TASK-002, TASK-003
    Wave 2 (after wave 1): TASK-004
    ```
    The user's approval there covers the waves and their merges. Do not ask again.
 
-2. For each wave:
-   a. Launch `min(wave_size, parallel.max_agents)` delegates in one wave:
+2. Split each wave into batches of at most `parallel.max_agents` tasks and run steps a to f for one batch at a time. Start the next batch only when every task of the current one is merged, from the updated feature branch. For each batch:
+   a. Launch one delegate per task:
       - Request worktree isolation through the host's supported mechanism
       - Each uses the current host session configuration
       - Each gets this prompt, with absolute paths and every placeholder filled:
@@ -58,7 +58,7 @@ When either condition fails, fall back to sequential impl (current behavior, no 
           RESULT: DONE tests=<command: n passed, n failed>
           RESULT: BLOCKED <question or reason> tests=<command: n passed, n failed | not run>
         ```
-   b. Wait for all agents in the wave to complete
+   b. Wait for all agents in the batch to complete
    c. Merge into the feature branch only the tasks that report `DONE` with tests run and none failed:
       ```
       git merge <worktree-branch> --no-ff -m "merge: TASK-xxx implementation"
@@ -122,8 +122,8 @@ When parallel impl is active, add `parallel` to the session entry in `sessions[S
 | Scenario | Behavior |
 |----------|----------|
 | Merge conflict | Pause workflow, show conflict files, wait for user resolution |
-| Agent failure, `BLOCKED` or tests not passing | Do not merge it; let the other agents finish; stop at wave end and show the user |
-| All agents in wave fail | Pause workflow, suggest manual intervention |
+| Agent failure, `BLOCKED` or tests not passing | Do not merge it; let the other agents finish; stop at batch end and show the user |
+| All agents in a batch fail | Pause workflow, suggest manual intervention |
 
 ---
 

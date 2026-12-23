@@ -66,7 +66,7 @@ Detect the project domain by analyzing files in the current directory:
 
 3. **Session ID**: a tracker ID from the user's request, matching `/^[A-Z]{1,10}-\d{1,5}$/`; otherwise `{project}-{NNN}`.
    - Reject any ID containing `/`, `\`, or `..`.
-   - `{project}` is the validated `project` field of `session-state.json` (not re-derived from `$PWD`), so it only contains `[a-z0-9-]`. `{NNN}` is the highest existing number + 1, three digits, from `001`.
+   - `{project}` is the validated `project` field of `session-state.json` (not re-derived from `$PWD`), so it only contains `[a-z0-9._-]`; write any `..` in it as `.`. `{NNN}` is the highest existing number + 1, three digits, from `001`.
    - An ID already in `sessions`: if open, say its type and step, and offer to resume it (greenfield only) or to use a generated ID. If completed, add `-2`, then `-3` and so on: the earlier session keeps its files.
 
 4. **Show the setup in one message** and take corrections in one reply:
@@ -112,7 +112,7 @@ Detect the project domain by analyzing files in the current directory:
 
 **State writes**: another session may be writing too. Re-read `session-state.json` right before each write, change only your own entry and the root `updated`, and update the entry's `updated`.
 
-**Output folder**: `OUT` = `$BASE/output/{output_dir}`. Every role reads and writes there; no other session's files and no shared output are an input, except the previous cycle plan for facilitate. A session without `output_dir` was started before session folders existed: for it `OUT` = `$BASE/output`, roles get no output folder, and it finishes that way. Never move or copy its files.
+**Output folder**: `OUT` = `$BASE/output/{output_dir}`. Every role reads and writes there; no other session's files and no shared output are an input, except the previous cycle plan for facilitate. A session without `output_dir`: when `$BASE/output/sessions/{SESSION_ID}/scope/` holds a file (Circle 2.x saved there without recording it), set `output_dir` to `sessions/{SESSION_ID}` in the entry before anything else. Otherwise it was started before session folders existed: for it `OUT` = `$BASE/output`, roles get no output folder, and it finishes that way. Never move or copy its files.
 
 **Session fields** (created when first needed; an older session without them needs no migration):
 - `step_started`: when the current step's role was last started.
@@ -120,8 +120,9 @@ Detect the project domain by analyzing files in the current directory:
 - `gate_events`: append-only list written by Gate 1 and Gate 2, one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. A missing or unclear verdict is not a decision and adds no entry. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
 - `design_link`: the `https` design link found by scope that the user confirmed. When present, `ux` cannot be skipped.
 - `visual_check`: `"yes"` or `"no"`, the answer given at the plan stop.
-- `publication`: one entry per action accepted at the result stop: `{action, target, status: pending|started|done|failed|unknown, url}`.
-- `run_key`: `{SESSION_ID}-{created as YYYYMMDDTHHMMSS}-{6 random hex}`, allocated once by the Retro step. It is valid only if it matches `^[A-Za-z0-9-]+-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$` AND starts with `{SESSION_ID}-`; otherwise treat it as absent and allocate a new one. It is an identifier, not a secret, and never used for authorization.
+- `publication`: one entry per action accepted at the result stop: `{action, target, status: pending|started|done|failed|unknown, url}`. For a push, `target` holds the push address without credentials, the branch and the hash.
+- `approved_files`: `{path: SHA-256}` of the texts and images approved at the result stop.
+- `run_key`: `{SESSION_ID}-{created as YYYYMMDDTHHMMSS}-{6 random hex}`, allocated once by the Retro step. It is valid only if it matches `^[A-Za-z0-9._-]+-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$` AND starts with `{SESSION_ID}-`; otherwise treat it as absent and allocate a new one. It is an identifier, not a secret, and never used for authorization.
 - `retro`: `{status: pending|written|write_failed|skipped, report_path: "retro-{run_key}.md", proposals: []}`. `report_path` is relative to `$BASE/output/`. `proposals`: entries defined in `retrospective.md`.
 - `status: "completed"` and `completed`: written by the Completion Phase.
 
@@ -134,11 +135,13 @@ For each step in `step_sequence`:
 1. If a stop is due before this step (The three stops), hold it first.
 2. Tell the user in one line which role starts and why. Set `step_started`.
 3. Run the role (below). At `retro`, follow `retrospective.md` in this skill directory instead of steps 3–6; it covers execution, resume, proposals and their approvals.
-4. Check that the output file of the Role Sequence table exists in `OUT` and is newer than `step_started` (absent: the last checkpoint) and than the last `gate_events` entry of this step's gate. If not, say which file is missing, stop, and offer to run the role again. Never advance without it.
+4. Check that the output file of the Role Sequence table exists in `OUT` and is newer than `step_started` (absent: the last checkpoint) and than the last `gate_events` entry of this step's gate. For a dated name, take the newest file of that pattern, including one with a `-2` style suffix, and use that same file for the gate and the checkpoint. Implementation notes count only when they hold `## PR description (draft)`, which impl writes last. If there is none, say which file is missing, stop, and offer to run the role again. Never advance without it.
 5. After scope, apply the refine routing. Then apply the step's gate, if it has one.
 6. In one state write, add the checkpoint, the step to `completed_steps`, its files to `artifacts` (paths relative to `$BASE/output/`) and the next `current_step`. After the last of qa and e2e, `current_step` is `result` until the result stop is answered and its actions are finished.
 
 **Running a step again** (a requested change, `back`, a fix): set `current_step` to it, take it and every later step out of `completed_steps`, and go on from there in sequence. So a new architecture always gets a new security review, and new code a new QA report.
+
+When a step before impl runs again, the old plan's tasks no longer count. Before running it, move the files in `$BASE/shards/sessions/{SESSION_ID}/tasks/` to `superseded/{n}/` next to `tasks/`, and `OUT/impl/implementation-notes-*` to `OUT/impl/superseded/{n}/`, with `{n}` the next free number; take them out of `artifacts` and remove `parallel` from the entry. For a session without `output_dir`, move only the shards, and do not count notes older than the last plan approval as a finished task.
 
 ### Running a role
 
@@ -149,6 +152,7 @@ Give the role, in session or delegated:
 circle:{role}
 BASE: {BASE}
 Output folder: {OUT}
+{qa, e2e: Evidence folder: {BASE}/output/evidence/{SESSION_ID}/}
 {Answers and decisions of the user that concern this role; design link; visual check}
 {After a failed gate or a requested change: the report path and what to change}
 {facilitate: the previous cycle plan may be read from {BASE}/output/facilitate/}
@@ -182,13 +186,15 @@ Output paths are relative to `OUT`. Filenames are those of the software and gene
 
 ### Refine routing
 
-After scope, when `optional_phases.refine` is `"auto"`, read the single `Refine:` line of the scope document of this run. `Refine: needed — <reason>`: insert `refine` after `scope` and tell the user in one line with the reason. `Refine: not needed — <reason>`: do not insert it. A missing, malformed, contradictory or unreadable line counts as needed; say "Refine added: scope's Refine decision is missing or unreadable." An explicit `true` or `false` is not changed. A session with no `optional_phases.refine` key keeps its stored `step_sequence`. Never insert a step twice.
+After scope, when `optional_phases.refine` is `"auto"`, read the single `Refine:` line of the scope document of this run. `Refine: needed — <reason>`: insert `refine` after `scope` and tell the user in one line with the reason. `Refine: not needed — <reason>`: do not insert it, and take out a `refine` that an earlier scope run inserted, unless `optional_phases.validate_prd` is true. A missing, malformed, contradictory or unreadable line counts as needed; say "Refine added: scope's Refine decision is missing or unreadable." An explicit `true` or `false` is not changed. A session with no `optional_phases.refine` key keeps its stored `step_sequence`. Never insert a step twice.
+
+When scope ran again and `refine` is not in `step_sequence`, an earlier PRD no longer applies. Move the files in `OUT/refine/` to `OUT/refine/superseded/`, adding a number to a name already there, so that the later roles read the scope document. For a session without `output_dir`, move nothing: tell each later role to use the scope document and ignore the PRD.
 
 ### Sharding
 
 If the user accepted sharding at the requirements stop (`optional_phases.shard`), run `circle:shard` for the session after security (and facilitate) and before the plan stop.
 
-When impl is reached with session shards, read and follow `parallel-implementation.md` in this skill directory. If it does not activate, run impl once per task, in dependency order. Impl is complete only when every task has its notes file and, in parallel, is merged; on resume, go on with the tasks still missing.
+When impl is reached with session shards, read and follow `parallel-implementation.md` in this skill directory. If it does not activate, run impl once per task, in dependency order. Impl is complete only when every task of the current shards has its finished notes file (step 4 of Running the steps) in `OUT/impl/` and, in parallel, is merged; on resume, go on with the tasks still missing.
 
 ---
 
@@ -224,25 +230,26 @@ Persist the accepted phases in `optional_phases` and `step_sequence`. Phases add
 - `## Design conflicts` of `ux/ux-design.md`: each needs the user's decision; write it on the conflict's `Decision:` line.
 - Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If the project documents no test command and no runner is found, ask impl's TDD question (step 5) here too. If the user turns TDD off for this work, pass that answer to impl, which records it for qa.
 - Visual check: only when the change touches UI and `test_evidence.visual` is `suggest` (default). List the screens and ask whether to capture them; no answer counts as no. Store `visual_check` and pass it to qa. For a change without UI, pass `no` without asking. With `on` or `off`, qa follows the setting.
-- Local commits: the branch name (a new branch when the current one is the default branch; create it before impl starts), and that impl commits on it (TDD steps, task merges). Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
+- Local commits: the branch name (a new branch when the current one is the default branch; create it before impl starts), and that impl commits on it (TDD steps, task merges). When e2e is included, also that e2e commits its tests on a new branch of the suite repository. Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
 
 ### Result stop
 
 **Prepare**:
-1. The evidence package is `$BASE/output/evidence/<id>/` (rules in `../../resources/test-evidence.md`). It is stale when the code differs from what qa tested: a commit after its `**Commit**` hash, or an uncommitted change made after the qa checkpoint. If stale, run qa again on the affected scenarios, with a new report, Gate 2 and a new checkpoint, before going on. Committing the tested code unchanged does not make it stale. If there is no package, say so at the stop.
+1. The evidence package is `$BASE/output/evidence/{SESSION_ID}/` (rules in `../../resources/test-evidence.md`). It is stale when the code differs from what qa tested: a commit after its `**Commit**` hash, or an uncommitted change made after the qa checkpoint. If stale, run qa again on the affected scenarios, with a new report, Gate 2 and a new checkpoint, before going on. Committing the tested code unchanged does not make it stale. If there is no package for a code change (a session started before 3.9.2 may have it under the ticket ID), have qa write it (its step 8b) from its report, but only when no commit or change came after the qa checkpoint. Otherwise run qa again as for a stale package.
 2. Write `$BASE/output/sessions/{SESSION_ID}/publication.md`: the commits already on the branch, the commits still to make (message and files; none when impl committed everything), the PR title, and the PR body from impl's `## PR description (draft)` (several notes files of this session: merge their drafts) plus the package's `pr.md`; for a ticket, its `comment.md` and any drafts the roles left.
 
 **Show**: the QA verdict with open issues, what was not run or not verified, the scenario results, the package path; then the exact text of `publication.md` and the images. End with a numbered list of the possible actions, each with its destination:
 - commit: files and branch, only when tested changes are not committed yet;
-- push: remote and branch. If `command -v no-mistakes` succeeds, use `git push no-mistakes <branch>`: it runs the pre-PR validation gate (review/test/lint/docs) and opens the PR once every check is green. Otherwise `git push origin <branch>`;
-- open the PR: repository and base branch (with `no-mistakes`: set the approved title and body on the PR it opened);
+- validate first, only when `command -v no-mistakes` and `git remote get-url no-mistakes` both succeed: `no-mistakes axi run --intent-file '<requirements document>' --skip rebase,push,pr,ci`. It runs its review, test, docs and lint checks and publishes nothing. When the user accepts it, push and PR wait until it passes on the approved commit (`run.head_sha`). A `gate:` → show its findings and answer with the user's decision, never with `--yes`. Wait time over → run the command again. Another `head_sha` → it made fixes in its own copy: stop, show them and ask. Never use `git push no-mistakes`: it opens the PR with its own text;
+- push: remote, its push address and branch, with `git push --no-follow-tags origin '<full hash>:refs/heads/<branch>'`, where the hash is the branch tip shown, or the commit made from this list. It opens no PR and pushes no tags. `git remote get-url --push --all origin` must print exactly one address: add `| sed 's|//[^/@]*@|//|'` to hide credentials, show it, and check again right before the push that it is the same. More than one, or a different one → do not push, and say so;
+- open the PR: repository and base branch, created with the approved title and body;
 - attach the evidence: which images, and where;
 - comment on the ticket: which ticket;
-- if e2e ran: push the suite branch and open its PR with the drafted body, to merge after the app PR.
+- if e2e ran: commit its tests when `git status` in the suite worktree still shows them uncommitted (files and suite branch), push the suite branch by the same push rules and open its PR with the drafted body, to merge after the app PR.
 
 Ask: "Which of these may I do? `yes` for all, the numbers, or `no`." Only an explicit answer to this list is consent, and only for the actions, destinations, text and images shown.
 
-**Do** the accepted actions in order. Record them all in `publication` as `pending` with the answer, then each one as `started` just before it and with its outcome after. If the code, the text or an image changes after the answer (a commit hook, the `no-mistakes` gate), stop: check staleness again and ask again for what has not been published. Only the commit hash quoted in the text may be updated without asking. If an action fails, report it and do not start the ones that need it. A missing integration is a failure with the text left ready.
+**Do** the accepted actions in order. Record them all in `publication` as `pending` with the answer, and the SHA-256 of `publication.md` and of each approved image in `approved_files`, then each one as `started` just before it and with its outcome after. If the code, the text or an image changes after the answer (a commit hook, a fix by `no-mistakes`), stop: check staleness again and ask again for what has not been published. Compare a file with its hash in `approved_files` right before you publish it; a different or missing file is a change. Only the commit hash quoted in the text may be updated without asking; then store the new hash of `publication.md`. If an action fails, report it and do not start the ones that need it. A missing integration is a failure with the text left ready.
 
 **On `no`**: commit and publish nothing. Say where `publication.md` and the evidence are, and go on to retro or completion. `pause` keeps the stop open instead.
 
@@ -254,8 +261,8 @@ Then report the links. When a PR exists, propose `circle:pr-review <PR>`, and `c
 
 Accepted at any stop, and whenever the user writes them:
 - **`next`** or `ok`: accept what the stop proposes. At the result stop it is not consent: ask which actions.
-- **`skip`**: leave out an optional phase (refine, validate-prd, ux, facilitate, e2e, retro) and record it as skipped. A mandatory phase cannot be skipped. At `ux` with a `design_link`, refuse: "This item has a design link. The design check is mandatory." Skipping refine also skips validate-prd, which cannot run without a PRD: set `optional_phases.validate_prd: false` and say so. Skipping retro sets `retro.status: skipped`, with no `run_key`.
-- **`back [step]`**: run the named step again (default: the previous one). Files stay until a role rewrites them.
+- **`skip`**: leave out an optional phase (refine, validate-prd, ux, facilitate, e2e, retro) and record it as skipped. A mandatory phase cannot be skipped. At `ux` with a `design_link`, refuse: "This item has a design link. The design check is mandatory." Skipping refine also skips validate-prd, which cannot run without a PRD: set `optional_phases.validate_prd: false` and say so. Skipping refine also sets aside an earlier PRD, as in **Refine routing**. Skipping retro sets `retro.status: skipped`, with no `run_key`.
+- **`back [step]`**: run the named step again (default: the previous one). Files stay until a role rewrites them, except the old plan's tasks and notes (**Running a step again**).
 - **`pause`**: save the state and stop. "Workflow paused at {step}. Resume with `circle:greenfield resume`."
 - **`exit`**: confirm, then do the same as `pause`.
 
@@ -265,7 +272,7 @@ Accepted at any stop, and whenever the user writes them:
 2. If `$BASE/output/sessions/{id}/` is missing, warn: "Session {id} artifact directory is missing. Remove orphaned entry? [y/n]"
 3. Show the completed steps with their files, then continue at `current_step`:
    - a stop is due: hold it.
-   - the result stop is answered but `publication` is unfinished: check each `started` action against the real state (commit, remote branch, PR, comment) and mark it `done`, `pending` when it clearly did not happen, or `unknown`. Never repeat an `unknown` one without asking. Then do the `pending` ones, if code and `publication.md` are unchanged.
+   - the result stop is answered but `publication` is unfinished: check each `started` action against the real state (commit, remote branch, PR, comment) and mark it `done`, `pending` when it clearly did not happen, or `unknown`. Never repeat an `unknown` one without asking. Then do the `pending` ones, if the code is unchanged and `publication.md` and the images match `approved_files`. Otherwise, or without `approved_files`, show the stop again for them.
    - the step's gate last failed, and its output was not rewritten since: show that failure again (Failed gate).
    - its role was started and the output passes the check of step 4: go on from there. Otherwise run the role.
 

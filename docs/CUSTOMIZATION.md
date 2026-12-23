@@ -182,7 +182,7 @@ See `plugins/circle/resources/templates/config-example.yaml` for a fuller exampl
 
 ### Test evidence
 
-After verifying a code change, the Quality Guardian writes a package to `~/.circle/projects/<project>/output/evidence/<ticket>/`: a report, a text for the PR (`pr.md`) and one for Linear or Jira (`comment.md`). Nothing is posted without your yes.
+After verifying a code change, the Quality Guardian writes a package to `~/.circle/projects/<project>/output/evidence/<session or ticket>/`: a report, a text for the PR (`pr.md`) and one for Linear or Jira (`comment.md`). Nothing is posted without your yes.
 
 Screenshots are optional and never change the verdict when they are not taken:
 
