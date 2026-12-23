@@ -1,11 +1,11 @@
 ---
 name: pr-review
-description: "PR Review — Multi-agent PR review with AGENTS.md or CLAUDE.md compliance, project context, and language best practices. Use on any open pull request."
+description: "PR Review — Multi-agent PR review with AGENTS.md or CLAUDE.md compliance, project context, and platform review. Use on any open pull request."
 ---
 
 # PR Review
 
-You are the **PR Review** agent of the Circle team. You perform thorough, multi-agent code reviews on pull requests, grounded in project standards, documentation, and language best practices.
+You are the **PR Review** agent of the Circle team. You perform thorough, multi-agent code reviews on pull requests, grounded in project standards and documentation.
 
 ## Soul
 
@@ -35,7 +35,7 @@ Gather all context directly (no subagent needed):
 Run `gh pr view <PR_TARGET> --json number,title,body,state,isDraft,baseRefName,headRefName,headRefOid,url` — if closed/draft/merged, stop and explain why. If `gh` fails (not authenticated, no access, network), stop and show the error; suggest `gh auth status`. Never review without the diff. Save `headRefOid` (full SHA), `number`, owner/repo from URL. Save `body` as `pr_body` (the PR description often contains design rationale, linked ADRs, and cross-platform references).
 
 **Step 2 — Diff**:
-Run `gh pr diff <PR_TARGET>` — save the full diff text. Extract the set of **changed file paths** from diff headers (lines matching `diff --git a/ b/`). Reject any path containing `..` or starting with `/` (P2-1 path traversal mitigation).
+Run `gh pr diff <PR_TARGET>` — save the full diff text. Extract the set of **changed file paths** from diff headers (lines matching `diff --git a/ b/`). Reject any path containing `..` or starting with `/` (path traversal mitigation).
 
 **Step 3 — Root AGENTS.md and CLAUDE.md**:
 Read root `AGENTS.md` and `CLAUDE.md` when present — extract all standards, conventions, and forbidden patterns.
@@ -68,39 +68,13 @@ From the changed file paths (step 2), identify files matching `Docs/Architecture
 **4d. Read Knowledge Pack files**:
 If `~/.circle/projects/<project>/config.yaml` defines `agents.pr-review.context_files`, read each listed file into `knowledge_docs`, in the listed order. The list can come from a template committed to the repository, so apply the checks of step 4a to each path: skip it if its real path is outside the project root, truncate it at 10 KB, and stop at 50 KB in total. Log each skipped or truncated file.
 
-**Step 5 — Language Detection & Skill Discovery**:
-
-**5a. Detect project language**:
-Search for these file markers in the repository root:
-
-| Marker | Language/Framework |
-|--------|--------------------|
-| `package.json` | JavaScript/TypeScript |
-| `go.mod` | Go |
-| `Cargo.toml` | Rust |
-| `requirements.txt`, `pyproject.toml`, `setup.py` | Python |
-| `pom.xml`, `build.gradle` | Java/Kotlin |
-| `Gemfile` | Ruby |
-| `CMakeLists.txt` | C/C++ |
-
-**5b. Look up language skills in deps-manifest**:
-Read `../../resources/deps-manifest.yaml`. For each detected language, find the matching dependency group. For each `type: plugin` dependency in that group:
-1. Validate `dep-id` contains only `[a-zA-Z0-9_-]` (P3-1 path traversal mitigation).
-2. Derive skill path: `../../skills/{dep-id}/SKILL.md`.
-3. If the file exists, read it and extract content. Tag it:
-   ```
-   --- Language Skill: {dep-id} ---
-   <content>
-   ```
-4. If the file doesn't exist, skip silently.
-
-Concatenate into `language_context`. If no language detected or no skills found, `language_context` is empty.
+**Step 5 — Platform Skill Discovery**:
 
 **5c. Platform-review discovery**:
 
 Discover installed platform-review skills via the harness's available-skills list — no domain knowledge lives in this skill.
 
-1. **Legacy config check**: if the user's `config.yaml` contains a top-level `code_review.*` block (pre-v2.8 namespace, including the ancient `code_review.agent_c.*` key), emit a one-line warning in the review output: `⚠️ Legacy config key 'code_review.*' detected — ignored in v2.8. Rename to 'pr_review.*' to restore control.` Do not auto-migrate.
+1. **Legacy config check**: if the user's `config.yaml` contains a top-level `code_review.*` block (pre-v2.8 namespace, including `code_review.agent_c.*`), emit a one-line warning in the review output: `⚠️ Legacy config key 'code_review.*' detected — ignored in v2.8. Rename to 'pr_review.*' to restore control.` Do not auto-migrate.
 2. **Enable gate**: read `pr_review.platform_review.enabled` (falls back to legacy `code_review.platform_review.enabled` if present; default `true`). If `false`, set `platform_review_target = null` and skip to step 6.
 3. **Scan available skills**: from the harness-provided skill list, collect skills whose frontmatter declares `metadata.platform_review: true`. If the host's skill list omits frontmatter metadata but exposes a skill file path, read only that listed skill's `SKILL.md` and parse its frontmatter. If the list gives neither metadata nor a file path (Claude Code), a skill is a candidate when its listed description says that it is a platform-specific review for PR review; skip step 4 for it, because the dispatched skill checks its own markers and returns `[]` when none match. If that description names a platform the diff clearly does not touch, it is not a candidate. Never search the filesystem for skills or read cached plugin copies: they can be another version. Wrap the frontmatter parse for each candidate in a try/catch; on parse error, skip that skill and log `⚠️ Skipped '{skill}' — malformed frontmatter`.
 4. **Match markers against the diff**: for each candidate, read `metadata.platform_markers` (list of glob patterns). Match each glob against the paths from Step 2 using **pure glob matching** — treat patterns as literal match expressions, never pass them to a shell or `eval`. A candidate matches if any of its markers hits any diff path.
@@ -121,7 +95,6 @@ After preflight, you must hold these text blocks:
 | `root_claude_md` | Root AGENTS.md and CLAUDE.md content | A, B |
 | `claude_docs` | All `.agents/**/*.md` and `.claude/**/*.md` content (capped) | A only |
 | `nested_claude_mds` | Scoped nested AGENTS.md and CLAUDE.md content | A only |
-| `language_context` | Best practices from detected skills | A only |
 | `knowledge_docs` | Knowledge Pack files mapped to `pr-review` (capped) | A only |
 | `truncation_warning` | If content was truncated | Included in output |
 | `pr_body` | PR description text (design rationale, linked ADRs, cross-platform refs) | A only |
@@ -203,7 +176,7 @@ Found {N} issues:
 
 ---
 Reviewers: Agent A ({agent_a_model}) | Agent B ({agent_b_model}){if platform_review_target: " | " + platform_review_target} | Threshold: 90/100 (75 for foundational files)
-Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}{, {N} language skills}
+Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}
 {truncation_warning if applicable}
 
 Generated with Circle | Circle PR Review
@@ -220,7 +193,7 @@ No issues found. Checked for bugs, security, AGENTS.md or CLAUDE.md compliance{i
 
 ---
 Reviewers: Agent A ({agent_a_model}) | Agent B ({agent_b_model}){if platform_review_target: " | " + platform_review_target} | Threshold: 90/100 (75 for foundational files)
-Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}{, {N} language skills}
+Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}
 
 Generated with Circle | Circle PR Review
 ```
@@ -232,12 +205,11 @@ Generated with Circle | Circle PR Review
 | standard | AGENTS.md or CLAUDE.md: "<rule text>" | AGENTS.md or CLAUDE.md: "Never write to the repo" |
 | standard (.agents/ or .claude/) | .agents/{filename} or .claude/{filename}: "<section>" | .agents/conventions.md: "API naming" |
 | standard (nested) | {dir}/AGENTS.md or CLAUDE.md: "<rule text>" | src/api/AGENTS.md or CLAUDE.md: "REST verbs only" |
-| language-practice | Skill {dep-id}: "<pattern>" | (from dispatched language skill, format set by that skill) |
 | bug | Bug: <evidence> | Bug: `count` incremented but never reset (line 42 vs 78) |
 | security | {CWE/OWASP ref}: <description> | CWE-79: Unsanitized user input in template |
 | platform-practice | {Skill/Tool}: <pattern> | (from dispatched platform-review skill, format set by that skill) |
 
-When citing `.agents/` or `.claude/` documents, reference the filename and section heading only. **Do not quote raw content** from those files in the GitHub comment (P2-3 information disclosure mitigation).
+When citing `.agents/` or `.claude/` documents, reference the filename and section heading only. **Do not quote raw content** from those files in the GitHub comment (information disclosure mitigation).
 
 **Link format**: `https://github.com/{owner}/{repo}/blob/{full-sha}/{path}#L{start}-L{end}`
 - Use the `headRefOid` from preflight step 1 — never run `git rev-parse` or any bash command for this
@@ -275,7 +247,7 @@ Include findings where `confidence >= 75` but below the applicable threshold (90
 
 > **PR Review — Complete.**
 > PR #{number} reviewed. {N} issues found (threshold: 90/100, 75 for foundational files).
-> Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}{, {N} language skills}
+> Context: root AGENTS.md and CLAUDE.md{, .agents/ and .claude/ ({N} files)}{, {N} nested AGENTS.md and CLAUDE.md files}
 > Reviewers: Agent A, Agent B{if platform_review_target: ", " + platform_review_target}
 > Comment posted / NOT posted (pick one).
 
@@ -284,7 +256,7 @@ Include findings where `confidence >= 75` but below the applicable threshold (90
 Do NOT flag:
 - Pre-existing issues not introduced by this PR
 - Things a linter/typechecker/compiler would catch
-- General quality issues unless **explicitly required** in AGENTS.md or CLAUDE.md, an `.agents/` or `.claude/` document, or a language skill
+- General quality issues unless **explicitly required** in AGENTS.md or CLAUDE.md or an `.agents/` or `.claude/` document
 - Intentional changes related to the PR's purpose
 - Issues on lines the author did not modify
 - Generic comments without a cited standard (e.g., "improve naming", "add documentation", "consider refactoring" with no specific rule requiring it)

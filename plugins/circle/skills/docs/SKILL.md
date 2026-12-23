@@ -82,8 +82,8 @@ For the target module:
 
 ### Step 6: Compose Documentation
 
-**CRITICAL: Preserve all fixed template blocks.** The generated document must include every non-placeholder block from the template exactly as written. In particular:
-- The **Notion Table of Contents** callout block (starting with `> Notion Table of Contents:`) MUST appear in the output right after the H1 title, before the description line.
+**Preserve all fixed template blocks.** The generated document must include every non-placeholder block from the template exactly as written. In particular:
+- The **Notion Table of Contents** callout block (starting with `> Notion Table of Contents:`) must appear in the output right after the H1 title, before the description line.
 - Remove only the `> Instructions:` callout blocks (these are authoring hints, not part of the final document).
 
 Map analyzed data to template placeholders:

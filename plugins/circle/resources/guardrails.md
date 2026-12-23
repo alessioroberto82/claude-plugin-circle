@@ -44,14 +44,14 @@ Read the upstream artifact from `~/.circle/projects/{project}/output/`. If the f
 
 ## Standards Compliance Protocol
 
-Project coding standards are LAW — they are the primary baseline for design and implementation and override Circle defaults, skills, and existing (legacy) patterns. This protocol makes standards ingestion and compliance MANDATORY for roles that design or write code (`arch`, `impl`). It is DISTINCT from the Self-Verification Protocol above: that one checks upstream *requirement* coverage; this one checks *coding-standard* compliance.
+Project coding standards are the primary baseline for design and implementation and override Circle defaults, skills, and existing (legacy) patterns. This protocol makes standards ingestion and compliance mandatory for roles that design or write code (`arch`, `impl`). It is DISTINCT from the Self-Verification Protocol above: that one checks upstream *requirement* coverage; this one checks *coding-standard* compliance.
 
 ### When to Run
 - **Mandatory** for `arch` and `impl`. Recommended for `qa` and `triage` fixes.
 - **Skip if**: project config has `guardrails.standards_check: false`.
 - **Graceful degradation**: if NO standards sources are found (see Step 1), say so explicitly in the handoff — do not silently skip the protocol.
 
-### Step 1 — Standards Ingestion (MANDATORY)
+### Step 1 — Standards Ingestion
 Read the following, in order, and treat them as the authoritative baseline:
 1. Root `AGENTS.md` (if present).
 2. Root `CLAUDE.md` (if present). If it is only an import shim (e.g. a line like `@AGENTS.md`), follow the import without loading the same content twice.
@@ -61,7 +61,7 @@ Read the following, in order, and treat them as the authoritative baseline:
 
 A standard may carry a scope tag — `Overall codebase` (applies to all touched code) vs `New code` (applies only to added/modified lines). Respect the tag. If the project defines `global_rules` in `config.yaml`, each entry is a project rule that overrides Circle defaults, because it is the user's own configuration (see the role's Input Prerequisites).
 
-### Step 2 — Compliance Table (MANDATORY output)
+### Step 2 — Compliance Table
 Append a `## Standards Compliance` section to your output document (`architecture.md` for `arch`; the implementation notes for `impl`):
 
 | Standard (source § heading) | Status | Evidence |
@@ -72,7 +72,7 @@ Append a `## Standards Compliance` section to your output document (`architectur
 - ⚠️ **Partial / at-risk** — satisfied loosely, or not verifiable.
 - ❌ **Violated** — cite the exact rule text and the offending `file:line`.
 
-Every row MUST cite a specific source (rule file + heading). A claim without a citation is not evidence of compliance. A compiling build or a passing test is NOT sufficient evidence that a standard is met.
+Every row must cite a specific source (rule file + heading). A claim without a citation is not evidence of compliance. A compiling build or a passing test is NOT sufficient evidence that a standard is met.
 
 ### Step 3 — Compound Rules
 A single standard heading may carry several independent sub-requirements — bullet points, numbered clauses, or "and" conditions. Check the work against EACH sub-requirement separately. Compliance with one bullet does NOT excuse a violation of another bullet under the same heading. Examples (✅/❌ samples) are ILLUSTRATIVE — they show one instance, not the full boundary of the rule.

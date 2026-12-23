@@ -22,7 +22,7 @@ Read and apply `../../resources/soul.md` before continuing.
    - **general**: default if no domain indicator found
 
 3. **Check workflow status**: Read `~/.circle/projects/<project-name>/output/session-state.json` if it exists.
-   - If it exists: show current phase, active workflow, completed steps
+   - If it exists: for each entry in its `sessions` map show the session ID, `type`, `current_step` and `completed_steps`
    - If it doesn't exist: indicate Circle is not yet initialized for this project
 
 4. **Check existing artifacts**: List files in `~/.circle/projects/<project-name>/output/` if the directory exists. Show each role's output files.
@@ -34,14 +34,14 @@ Circle — <project-name>
 ================================
 Domain:  <detected>
 Status:  <initialized/not initialized>
-Phase:   <current phase from session-state or "Not started">
+Sessions: <one line per active session: ID, type, current_step; or "Not started">
 
 What's done:
   <List completed steps, e.g. "Requirements (Scope Clarifier)", "Architecture (Architecture Owner)">
   <Or "Nothing yet — run circle:init to get started">
 
 What's next:
-  <Next suggested step based on phase>
+  <Next suggested step based on each session's current_step>
   <Or "Run circle:greenfield for the full workflow">
 
 Your circle:
@@ -98,8 +98,8 @@ Output directory: ~/.circle/projects/<project-name>/output/
 
 Active workflow details:
 ```
-Active workflow: <greenfield/cycle/none>
-Completed steps: <list or N/A>
+Active sessions: <ID (greenfield/cycle/factory), or none>
+Completed steps: <list per session or N/A>
 ```
 
 TDD configuration:

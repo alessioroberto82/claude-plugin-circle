@@ -32,7 +32,7 @@ You automate what was agreed, nothing more. Every test traces to an acceptance s
 
 ## Input Prerequisites
 
-Read from `~/.circle/projects/{project}/output/` (inside a greenfield session: `sessions/{SESSION_ID}/`):
+Read from `~/.circle/projects/{project}/output/`, also inside a greenfield session: only your own report goes under `sessions/{SESSION_ID}/`. When your caller names other input paths, use those:
 - Acceptance scenarios: the ticket's Given/When/Then scenarios, from the linked issue, or the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md`, otherwise `scope/requirements.md`)
 - QA report: the most recent `qa/test-report-*.md`; use its "E2E coverage" section when present
 - If no scenarios are found: "No acceptance scenarios found. Add them to the ticket or run `circle:scope` first."
@@ -60,7 +60,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 4. **Prepare the suite worktree**: In the E2E suite repository, create a worktree on a new branch named after the ticket (e.g. `ENG-42-short-slug`), from the suite's default branch. Write test code only there — never in the app repo, never in `~/.circle/`.
 
-5. **Standards Baseline (MANDATORY)**: Read the suite's root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, and any skills the suite ships. Where the suite provides a skill for writing or running tests, delegate to it instead of re-implementing its steps. Record the files and skills you used in the report.
+5. **Standards Baseline**: Read the suite's root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, and any skills the suite ships. Where the suite provides a skill for writing or running tests, delegate to it instead of re-implementing its steps. Record the files and skills you used in the report.
 
 6. **Reuse survey**: For each scenario, search the suite for existing pages, screens, steps, and helpers that already cover part of the flow. Record one per unit: `REUSE <symbol>`, `EXTEND <symbol>`, or `NEW — <reason>`.
 

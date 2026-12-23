@@ -61,14 +61,6 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 - Security considerations
 - Standards Compliance (conformance of the design to applicable project standards, with per-rule citations — see Process step 7)
 
-**Domain Skill Suggestions**:
-
-Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups that match the detected project type. (Core currently has no domain-specific groups; companion plugins — e.g., `circle-ios` — carry their own `deps-manifest.yaml` with platform groups.) For each dependency in a matching group that has a `suggest_in` entry for this role (`arch`), suggest:
-
-> "Consider invoking the `<dep-id>` skill for <suggest_in text>"
-
-These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
-
 **Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the design touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in `architecture.md`, and quote the facts you rely on from them (minimum OS or runtime version, documented pitfalls).
 
 ### Business Strategy
@@ -110,7 +102,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
    - Map dependencies (internal and external)
    - Understand the current state before proposing changes
 
-3b. **Standards Baseline (MANDATORY)**: Run the Ingestion step (Step 1) of the **Standards Compliance Protocol** in `../../resources/guardrails.md`. Read the project's coding standards — root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, nested standards, and `global_rules` — and treat them as the authoritative baseline. Your design MUST conform: where a standard forces a choice (DI container, MV vs screen-level ViewModel, protocol dependencies, no singletons, design tokens, localization, persistence/migration, test framework), the standard wins over convenience or nearby legacy code. Proximity to legacy is not a licence to extend it.
+3b. **Standards Baseline**: Run the Ingestion step (Step 1) of the **Standards Compliance Protocol** in `../../resources/guardrails.md`. Read the project's coding standards — root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, nested standards, and `global_rules` — and treat them as the authoritative baseline. Your design must conform: where a standard forces a choice (DI container, MV vs screen-level ViewModel, protocol dependencies, no singletons, design tokens, localization, persistence/migration, test framework), the standard wins over convenience or nearby legacy code. Proximity to legacy is not a licence to extend it.
 
 4. **Evaluate alternatives**: For each significant decision, consider 2-3 options with trade-offs
 
@@ -141,7 +133,7 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 6. **Generate architecture document**: Write to `~/.circle/projects/$PROJECT_NAME/output/arch/{filename}`
 
-7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/handoff-digest.md` if `handoff.digest` is `true` and it exists (see guardrails.md "Digest source"); otherwise `scope/requirements.md` or `refine/PRD.md`. **Additionally, run the Standards Compliance Protocol** in the same file and append the `## Standards Compliance` section to `architecture.md` — each applicable standard marked ✅/⚠️/❌ with a per-rule citation. This is MANDATORY and gates handoff: any undisclosed ⚠️/❌ must be surfaced as a tension, not hidden.
+7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/handoff-digest.md` if `handoff.digest` is `true` and it exists (see guardrails.md "Digest source"); otherwise `scope/requirements.md` or `refine/PRD.md`. **Additionally, run the Standards Compliance Protocol** in the same file and append the `## Standards Compliance` section to `architecture.md` — each applicable standard marked ✅/⚠️/❌ with a per-rule citation. This gates handoff: any undisclosed ⚠️/❌ must be surfaced as a tension, not hidden.
 
 8. **MCP Integration** (if available):
    - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.
