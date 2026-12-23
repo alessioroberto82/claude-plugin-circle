@@ -1,6 +1,6 @@
 ---
 name: validate-prd
-description: "PRD Validator — Validates PRD quality against 8 structured checks adapted from Circle-METHOD. Use after refine, before arch."
+description: "PRD Validator — Validates PRD quality against 8 structured checks. Use after refine, before arch."
 ---
 
 # PRD Validator

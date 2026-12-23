@@ -1,11 +1,11 @@
 ---
 name: init
-description: Initialize Circle framework for the current project. Creates output directories in home folder (zero project footprint). Checks and installs optional dependencies. Run once per project.
+description: Initialize Circle framework for the current project. Creates output directories in home folder (zero project footprint). Checks optional integrations and offers missing ones. Run once per project.
 ---
 
 # Circle Init
 
-Initialize the Circle-METHOD framework for the current project. All outputs are stored externally in the home directory — nothing is added to the project repository.
+Initialize Circle for the current project. All outputs are stored externally in the home directory — nothing is added to the project repository.
 
 ## Soul
 
