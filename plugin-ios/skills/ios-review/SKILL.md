@@ -131,11 +131,10 @@ Before emitting a finding, it MUST carry a verifiable citation:
 - Technical-judgment domains (API / SwiftUI / Concurrency / Testing): a Cupertino MCP result, a loaded domain-skill pattern, or a local project skill. No verifiable citation → cap confidence at 25 (dropped at the 90 threshold).
 - Architectural-judgment domains (Reuse & Consistency / Robustness & Silent Failures): the citation is the existing code you read — a verified `file:line`. No verified reference → do not emit.
 
-**Confidence boosting** (applied after the gate passes):
-- Findings backed by a **local project skill** pattern: +15 (highest — project-specific truth)
-- Findings verified against an Apple docs MCP (Cupertino / apple-docs-mcp / Sosumi): +10
-- Findings backed by a loaded plugin skill pattern: +5
-- Findings from model knowledge only: no boost (and, per the gate, capped at 25 in technical domains)
+**What the evidence supports** (after the gate passes):
+- Confirmed by a local project skill or an Apple docs MCP result: 90 or more when the changed line clearly breaks the documented rule.
+- Matches a loaded plugin skill pattern: 90 or more only when you also checked the surrounding code.
+- Model knowledge only: 25 or less in technical domains, per the gate.
 
 When a finding's topic is covered by a local skill, cite the local skill as `source` (format: `Local: {skill-name} — {pattern}`). External sources may be added as secondary evidence in the finding's description, but the local skill wins on disagreement.
 
