@@ -102,7 +102,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    - Map dependencies (internal and external)
    - Understand the current state before proposing changes
 
-3b. **Standards Baseline (MANDATORY)**: Run the Ingestion step (Step 1) of the **Standards Compliance Protocol** in `../../resources/guardrails.md`. Read the project's coding standards — root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, nested standards, and `global_rules` — and treat them as the authoritative baseline. Your design MUST conform: where a standard forces a choice (DI container, MV vs screen-level ViewModel, protocol dependencies, no singletons, design tokens, localization, persistence/migration, test framework), the standard wins over convenience or nearby legacy code. Proximity to legacy is not a licence to extend it.
+3b. **Standards Baseline**: Run the Ingestion step (Step 1) of the **Standards Compliance Protocol** in `../../resources/guardrails.md`. Read the project's coding standards — root `AGENTS.md` and `CLAUDE.md`, matching rules under `.agents/` and `.claude/rules/`, nested standards, and `global_rules` — and treat them as the authoritative baseline. Your design must conform: where a standard forces a choice (DI container, MV vs screen-level ViewModel, protocol dependencies, no singletons, design tokens, localization, persistence/migration, test framework), the standard wins over convenience or nearby legacy code. Proximity to legacy is not a licence to extend it.
 
 4. **Evaluate alternatives**: For each significant decision, consider 2-3 options with trade-offs
 
@@ -133,7 +133,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 6. **Generate architecture document**: Write to `~/.circle/projects/$PROJECT_NAME/output/arch/{filename}`
 
-7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/handoff-digest.md` if `handoff.digest` is `true` and it exists (see guardrails.md "Digest source"); otherwise `scope/requirements.md` or `refine/PRD.md`. **Additionally, run the Standards Compliance Protocol** in the same file and append the `## Standards Compliance` section to `architecture.md` — each applicable standard marked ✅/⚠️/❌ with a per-rule citation. This is MANDATORY and gates handoff: any undisclosed ⚠️/❌ must be surfaced as a tension, not hidden.
+7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/handoff-digest.md` if `handoff.digest` is `true` and it exists (see guardrails.md "Digest source"); otherwise `scope/requirements.md` or `refine/PRD.md`. **Additionally, run the Standards Compliance Protocol** in the same file and append the `## Standards Compliance` section to `architecture.md` — each applicable standard marked ✅/⚠️/❌ with a per-rule citation. This gates handoff: any undisclosed ⚠️/❌ must be surfaced as a tension, not hidden.
 
 8. **MCP Integration** (if available):
    - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.
