@@ -2,7 +2,7 @@
 
 Sets `BASE` (`~/.circle/projects/<project>`) and `PROJECT_NAME`, so standalone reviews are saved in the same place as Circle's other output.
 
-The block is a copy of the Runtime preflight in the core plugin's `resources/soul.md`, because this companion can run without the core. If it reports conflicting legacy state (non-zero status), do not create `$BASE`: ask the user which copy to keep and copy that folder to `$BASE`, or do not save the review when no user can answer. Never edit it here: change `soul.md` and copy the block. `scripts/check-project-resolver.sh` fails when the two differ.
+The block is a copy of the Runtime preflight in the core plugin's `resources/soul.md`, because this companion can run without the core. If it ends with a non-zero status, do not create `$BASE`. Conflicting legacy state: ask the user which copy to keep and run `mkdir -p "${BASE%/*}" && S=$(mktemp -d "$HOME/.circle/migrate.XXXXXX") && cp -a '<chosen folder>' "$S/state" && [ ! -e "$BASE" ] && mv "$S/state" "$BASE" && rmdir "$S"`. Failed copy: show the error. In both cases, when the state is still not there, do not save the review. Never edit it here: change `soul.md` and copy the block. `scripts/check-project-resolver.sh` fails when the two differ.
 
 If the caller's prompt has a line `BASE: <absolute path>` and the part after `$HOME/.circle/projects/` is a single name made only of `a-z 0-9 . _ -` characters, put that path between the single quotes of the first line below, literally. In every other case leave the quotes empty. Never change anything else in the block.
 
@@ -43,7 +43,8 @@ else
     for D in "$CIRCLE_PROJECTS" "$OLD_CLAUDE" "$OLD_CODEX"; do
       find "$D" -mindepth 2 -maxdepth 2 -name config.yaml 2>/dev/null | sort
     done | while IFS= read -r F; do
-      awk -v want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '$1=="repo:"{v=tolower($2); gsub("[^-a-z0-9._/]","",v); if(v==want) f=1} END{exit !f}' "$F" 2>/dev/null || continue
+      # `repo:` at top level or under `project:` only. The whole value must match: plain or in one pair of quotes, with an optional comment.
+      awk -v want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '/^[^ \t#]/{p=/^project:/} /^repo:[ \t]/ || (p && /^[ \t]+repo:[ \t]/){v=tolower($0); sub(/^[ \t]*repo:[ \t]+/,"",v); sub(/[ \t]+#.*$/,"",v); sub(/[ \t\r]+$/,"",v); if(v ~ /^".*"$/ || v ~ /^\047.*\047$/) v=substr(v,2,length(v)-2); if(v==want) f=1} END{exit !f}' "$F" 2>/dev/null || continue
       D=${F%/config.yaml}
       # A legacy name already taken by another repository in the new root is not a match.
       case "$F" in "$CIRCLE_PROJECTS"/*) ;; *) grep -qs '^[[:space:]]*repo:' "$CIRCLE_PROJECTS/${D##*/}/config.yaml" && continue ;; esac
@@ -80,7 +81,15 @@ if [ "$DERIVED" = 1 ] && [ ! -e "$BASE" ]; then
   fi
 
   if [ -n "$LEGACY_STATE" ]; then
-    mkdir -p "${BASE%/*}" && cp -a "$LEGACY_STATE" "$BASE"
+    # Copy next to the projects folder, then rename: a failed copy never looks like a migrated project.
+    STAGE=""
+    if mkdir -p "${BASE%/*}" && STAGE=$(mktemp -d "$HOME/.circle/migrate.XXXXXX") &&
+       cp -a "$LEGACY_STATE" "$STAGE/state" && [ ! -e "$BASE" ] && mv "$STAGE/state" "$BASE"; then
+      rmdir "$STAGE"
+    else
+      echo "Circle could not copy $LEGACY_STATE to $BASE; nothing was migrated. Partial copy: ${STAGE:-none}" >&2
+      CONFLICT=1
+    fi
   fi
 fi
 [ "$CONFLICT" = 0 ]

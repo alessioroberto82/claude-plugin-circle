@@ -47,7 +47,8 @@ else
     for D in "$CIRCLE_PROJECTS" "$OLD_CLAUDE" "$OLD_CODEX"; do
       find "$D" -mindepth 2 -maxdepth 2 -name config.yaml 2>/dev/null | sort
     done | while IFS= read -r F; do
-      awk -v want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '$1=="repo:"{v=tolower($2); gsub("[^-a-z0-9._/]","",v); if(v==want) f=1} END{exit !f}' "$F" 2>/dev/null || continue
+      # `repo:` at top level or under `project:` only. The whole value must match: plain or in one pair of quotes, with an optional comment.
+      awk -v want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '/^[^ \t#]/{p=/^project:/} /^repo:[ \t]/ || (p && /^[ \t]+repo:[ \t]/){v=tolower($0); sub(/^[ \t]*repo:[ \t]+/,"",v); sub(/[ \t]+#.*$/,"",v); sub(/[ \t\r]+$/,"",v); if(v ~ /^".*"$/ || v ~ /^\047.*\047$/) v=substr(v,2,length(v)-2); if(v==want) f=1} END{exit !f}' "$F" 2>/dev/null || continue
       D=${F%/config.yaml}
       # A legacy name already taken by another repository in the new root is not a match.
       case "$F" in "$CIRCLE_PROJECTS"/*) ;; *) grep -qs '^[[:space:]]*repo:' "$CIRCLE_PROJECTS/${D##*/}/config.yaml" && continue ;; esac
@@ -84,15 +85,25 @@ if [ "$DERIVED" = 1 ] && [ ! -e "$BASE" ]; then
   fi
 
   if [ -n "$LEGACY_STATE" ]; then
-    mkdir -p "${BASE%/*}" && cp -a "$LEGACY_STATE" "$BASE"
+    # Copy next to the projects folder, then rename: a failed copy never looks like a migrated project.
+    STAGE=""
+    if mkdir -p "${BASE%/*}" && STAGE=$(mktemp -d "$HOME/.circle/migrate.XXXXXX") &&
+       cp -a "$LEGACY_STATE" "$STAGE/state" && [ ! -e "$BASE" ] && mv "$STAGE/state" "$BASE"; then
+      rmdir "$STAGE"
+    else
+      echo "Circle could not copy $LEGACY_STATE to $BASE; nothing was migrated. Partial copy: ${STAGE:-none}" >&2
+      CONFLICT=1
+    fi
   fi
 fi
 [ "$CONFLICT" = 0 ]
 ```
 
-If the block reports conflicting legacy state (the message above on stderr, and a non-zero status), stop here: create nothing under `$BASE` and run no other step. Show the user both paths and ask which copy to keep. On their answer, run `mkdir -p "${BASE%/*}"` and copy that folder to `$BASE` with `cp -a`, then go on. When no user can answer, report the conflict and end.
+If the block ends with a non-zero status, stop here: create nothing under `$BASE` and run no other step.
+- **Conflicting legacy state**: show the user both paths and ask which copy to keep. On their answer, run `mkdir -p "${BASE%/*}" && S=$(mktemp -d "$HOME/.circle/migrate.XXXXXX") && cp -a '<chosen folder>' "$S/state" && [ ! -e "$BASE" ] && mv "$S/state" "$BASE" && rmdir "$S"`, and go on only if it succeeds. When no user can answer, report the conflict and end.
+- **Failed copy**: show the error, offer to delete the partial copy it names, and end. The next run tries again, so the user first fixes the cause, or creates an empty `$BASE` to start without the old data.
 
-Never delete or modify the legacy source. Produce no migration message unless both legacy locations exist and differ.
+Never delete or modify the legacy source. Produce no migration message unless both legacy locations exist and differ, or the copy fails.
 
 ## Project learnings
 
