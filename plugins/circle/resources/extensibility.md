@@ -40,8 +40,8 @@ on non-platform projects.
 ## Return contract
 
 The dispatched skill must return findings as a JSON array using the same shape
-core's own Agents A and B produce, so they flow through the same confidence
-filter without translation:
+core's own Agents A and B produce, so they flow through the same filters without
+translation:
 
 ```json
 [
@@ -62,9 +62,14 @@ Field notes:
   findings too (`"150-150"`).
 - `confidence` is the 0-100 scale used across Circle PR review. Core applies
   the same confidence threshold to dispatched findings as to its own agents
-  (90 normally, 75 for foundational files).
+  (90 normally, 75 for foundational files), then checks each finding against the
+  diff text and drops what the changed lines do not show, whatever its score.
 - `description` is the short human-readable finding text — core quotes it
   verbatim in the posted review comment.
+
+Return `[]` when there is nothing to report. Core retries once after an error, an
+empty reply or anything it cannot read as this array; if that fails too, it
+reports the review as incomplete.
 
 Core merges these findings into the unified review report, labelled with the
 dispatched skill's name so reviewers can see who contributed what.
@@ -117,5 +122,5 @@ current host. Core does not expand that surface.
 ## Follow-ups (not in v2.0)
 
 - A `metadata.platform_review_priority` integer key for deterministic tie-breaking.
-- A `circle:qa lint` check (Check 10) to validate platform plugins' frontmatter.
+- A `circle:qa lint` check to validate platform plugins' frontmatter.
 - A `retain_diff: false` declaration for privacy-conscious skills.
