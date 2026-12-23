@@ -61,14 +61,6 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 - Security considerations
 - Standards Compliance (conformance of the design to applicable project standards, with per-rule citations — see Process step 7)
 
-**Domain Skill Suggestions**:
-
-Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups that match the detected project type. (Core currently has no domain-specific groups; companion plugins — e.g., `circle-ios` — carry their own `deps-manifest.yaml` with platform groups.) For each dependency in a matching group that has a `suggest_in` entry for this role (`arch`), suggest:
-
-> "Consider invoking the `<dep-id>` skill for <suggest_in text>"
-
-These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
-
 **Platform skills (detected domain only)**: Only when the work is on the platform detected in Domain Detection, invoke the installed skills the host lists for that platform that match what the design touches (for example its concurrency, testing or UI-framework skill). Skip this when the skill is not installed, and never load another platform's skills. Name the skills you invoked in `architecture.md`, and quote the facts you rely on from them (minimum OS or runtime version, documented pitfalls).
 
 ### Business Strategy

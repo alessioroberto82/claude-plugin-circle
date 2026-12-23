@@ -51,14 +51,6 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 - Vulnerability analysis with P0-P3 severity
 - Remediation roadmap prioritized by severity
 
-**Domain Skill Suggestions**:
-
-Check `../../resources/deps-manifest.yaml` for domain-specific dependency groups that match the detected project type. For each dependency in a matching group that has a `suggest_in` entry for this role (`security`), suggest:
-
-> "Consider invoking the `<dep-id>` skill for <suggest_in text>"
-
-These are suggestions, not blocks — proceed with or without them. If a suggested integration is unavailable, offer it through the host plugin manager and wait for user confirmation.
-
 ### Business Strategy
 **Focus**: Regulatory compliance, data governance, vendor risk, security policies
 **Output filename**: `compliance-report.md`
