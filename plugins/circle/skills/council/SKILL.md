@@ -240,7 +240,7 @@ Write to `$BASE/output/council/council-{ISO-timestamp}.md`. **Validate** the res
 | All advisors fail | Abort: "Council could not complete — all advisor agents failed." |
 | One peer reviewer fails | Continue with available reviews; note the gap for the chairman |
 | Chairman fails | Retry once. On a second failure, output the advisor responses directly under "Council — Partial (chairman unavailable)" |
-| `config.yaml` missing | Use the current host session configuration |
+| `config.yaml` or its key missing | Use the default advisor model (see Host execution) |
 
 ---
 
