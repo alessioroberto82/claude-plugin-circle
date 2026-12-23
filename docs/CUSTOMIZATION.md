@@ -168,11 +168,18 @@ tdd:
 # Currently wired on the scope→arch hop only.
 handoff:
   digest: false           # Set to true to enable digest handoff
+
+# Where /circle:greenfield stops for you
+# three (default) = requirements, plan with security, result before publishing
+# every-phase = also a confirmation after each role
+# Failed gates and blocking questions always stop it.
+greenfield:
+  checkpoints: three
 ```
 
 See `plugins/circle/resources/templates/config-example.yaml` for a fuller example.
 
-Two things are not set in this file. Circle detects the domain (`software`, `business`, `personal`, or `general`) from the files in your project. `/circle:greenfield` asks which optional phases to include when you start a session; security is always included.
+Two things are not set in this file. Circle detects the domain (`software`, `business`, `personal`, or `general`) from the files in your project. `/circle:greenfield` proposes the optional phases at its requirements stop; security is always included.
 
 ---
 
@@ -245,7 +252,7 @@ To add a new role to the greenfield orchestrator:
 1. Edit `plugins/circle/skills/greenfield/SKILL.md`
 2. Add the role to the workflow sequence
 3. Add to the "Role Sequence Detail" table
-4. Add checkpoint handling in the execution phase
+4. Decide which of the three stops covers it, and add its gate if it has one
 
 ---
 
@@ -264,7 +271,7 @@ When work items are sharded (via `/circle:shard`), greenfield can implement inde
 1. Greenfield detects `shards/sessions/<session-id>/tasks/` with ≥2 task files
 2. Parses `Dependencies` from each task shard
 3. Builds a dependency graph (task-to-task deps only)
-4. Groups independent tasks into parallel waves (max 3 concurrent) and asks you to approve the plan
+4. Groups independent tasks into parallel waves (max 3 concurrent) and shows them at the plan stop
 5. Launches impl agents in isolated worktrees
 6. Merges completed worktrees into the feature branch via `git merge --no-ff`
 7. Pauses on merge conflicts for manual resolution

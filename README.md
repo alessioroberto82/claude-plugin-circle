@@ -59,11 +59,11 @@ The team principles live in [`plugins/circle/resources/soul.md`](plugins/circle/
 
 ## Orchestrators
 
-These run multi-step workflows, guiding you through each phase with decision points along the way.
+These run multi-step workflows and stop where a decision is yours.
 
 | Command | What it does |
 |---|---|
-| `/circle:greenfield` | Base workflow: init → scope → arch → security → impl → qa. Refine is conditional on scope; validate-prd is opt-in. UX is mandatory for a design link; otherwise optional. Facilitate, e2e and retro are optional. Setup can force refine and validation. |
+| `/circle:greenfield` | Runs the roles for you and stops at three points: requirements, plan with security, and result with evidence, before anything is published. It also stops at every failed gate. Base workflow: init → scope → arch → security → impl → qa. Refine is conditional on scope; validate-prd is opt-in. UX is mandatory for a design link; otherwise optional. Facilitate, e2e and retro are optional. `greenfield.checkpoints: every-phase` asks for confirmation after each role. |
 | `/circle:cycle` | Interactive cycle planning ceremony — 4-step Shape Up process from shaping review to cycle commitment |
 
 > **Shape Up**: Circle uses [Shape Up](https://basecamp.com/shapeup) for work planning — appetite-based sizing (☕ cappuccino, 🥪 sandwich, 🍲 hutspot) instead of story points, and 4-week cycles instead of sprints.
@@ -266,7 +266,7 @@ Circle keeps its own files out of your project repository. All outputs are store
 │   ├── refine/       # PRDs
 │   ├── facilitate/   # Cycle plans
 │   ├── docs/         # Generated docs
-│   ├── sessions/     # Per-session outputs of orchestrated workflows
+│   ├── sessions/     # Per-session outputs of orchestrated workflows (greenfield keeps them after completion)
 │   ├── council/      # Decision council verdicts (when saved)
 │   └── session-state.json
 ├── shards/           # Context shards
@@ -286,9 +286,9 @@ Circle delegates independent work through the current host when useful. The shar
 
 Built-in safety checks prevent the workflow from advancing when something isn't right:
 
-- **PRD Validation Gate** (opt-in): If PRD validation fails, the workflow loops back to the Refiner for fixes before architecture begins
+- **PRD Validation Gate** (opt-in): If PRD validation fails, the workflow stops, and goes back to the Refiner for fixes before architecture begins
 - **Security Block**: The greenfield orchestrator won't move to implementation if critical security issues are found
-- **QA Reject Gate**: If the Quality Guardian rejects the implementation, the workflow sends it back to the Implementer for fixes
+- **QA Reject Gate**: If the Quality Guardian rejects the implementation, the workflow stops, and with your go-ahead sends it back to the Implementer for fixes
 - **TDD Compliance**: The Quality Guardian verifies commit history follows the `test(red):` → `feat(green):` → `refactor:` pattern. Hard enforcement rejects the work; soft enforcement warns only
 - **Simplicity Assessment**: Before coding, the Implementer evaluates the architecture for overcomplication — flagging unnecessary infrastructure, excessive dependencies, and components not traced to MVP stories. Advisory check; the developer decides whether to simplify
 - **Coherence & Scope Drift**: The Quality Guardian verifies that implemented features are traced to the PRD when one exists, otherwise scope requirements (scope drift detection) and that the system works as an integrated whole (consistent patterns, no circular dependencies)

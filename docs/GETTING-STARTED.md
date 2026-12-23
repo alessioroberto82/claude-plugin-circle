@@ -93,11 +93,19 @@ After the architecture is designed, invoke the Implementer to start building:
 
 ### If you want the full workflow
 
-The greenfield command runs the entire process from start to finish, with you making decisions at each step:
+The greenfield command runs the entire process from start to finish and stops for your decisions:
 
 ```
 /circle:greenfield
 ```
+
+It runs the roles itself and stops at three points:
+
+1. **Requirements**: what will be built, open decisions, optional phases and the design link, if there is one.
+2. **Plan**: architecture, security verdict and tasks, before any code is written.
+3. **Result**: the QA verdict with its evidence, and the exact commits, pull request and ticket comment. Nothing is published until you say which of these to do.
+
+It also stops when a gate fails or a role has a question it cannot go on without. To confirm every phase instead, set `greenfield.checkpoints: every-phase` in `config.yaml`. You can `pause` and `resume` at any time.
 
 The base workflow is init → Scope Clarifier (requirements) → Architecture Owner (architecture) → Security Guardian (security audit) → Implementer (simplicity assessment + implementation with TDD) → Quality Guardian (testing + TDD compliance + coherence & scope drift check). Scope decides whether Refiner (product plan) is needed; PRD Validator (quality check) is opt-in. Experience Designer (design) runs before architecture and is mandatory when the item has a design link. Otherwise UX, Facilitator (cycle planning), E2E Author (end-to-end tests), and the retrospective are optional.
 
@@ -135,7 +143,7 @@ Circle keeps all its work in a folder on your computer, completely separate from
 
 All outputs are saved to: `~/.circle/projects/<your-project>/output/`
 
-Each role saves their work in their own subfolder (e.g., `scope/`, `arch/`, `impl/`).
+Each role saves their work in their own subfolder (e.g., `scope/`, `arch/`, `impl/`). A `/circle:greenfield` session has its own copy of these subfolders in `sessions/<session-id>/`, which stays after the session is completed.
 
 ## Tips
 

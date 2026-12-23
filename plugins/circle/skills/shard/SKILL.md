@@ -21,17 +21,11 @@ When the Implementer works on TASK-001, it doesn't need to load the entire PRD. 
 
 ## Input
 
-Automatically detect documents to shard in `~/.circle/projects/{project}/output/`. For product requirements, use the PRD when one exists, otherwise the scope requirements document; a PRD is not required.
+Detect the documents to shard: architecture (`arch/architecture.md`) and, for product requirements, the PRD when one exists (`refine/PRD-*.md`), otherwise the scope requirements document (`scope/requirements.md`); a PRD is not required.
 
-**Session-aware discovery**: If invoked within an orchestrated session (session ID is known from conversation context), look for documents under `sessions/{SESSION_ID}/` first:
+Look in the output folder the caller gives; otherwise, in an orchestrated session (session ID known) whose entry in `session-state.json` has an `output_dir`, in `$BASE/output/{output_dir}/`; otherwise in `$BASE/output/`. Use that one location only: never fill a gap with another session's or the shared documents.
 
-| Source | Session-scoped path | Legacy path (standalone) |
-|---|---|---|
-| PRD | `sessions/{SESSION_ID}/refine/PRD-*.md` | `refine/PRD-*.md` |
-| Architecture | `sessions/{SESSION_ID}/arch/architecture.md` | `arch/architecture.md` |
-| Requirements | `sessions/{SESSION_ID}/scope/requirements.md` | `scope/requirements.md` |
-
-If no documents found in either location: "No documents to shard. Run `circle:refine` or `circle:scope` first."
+If no documents are there: "No documents to shard. Run `circle:refine` or `circle:scope` first."
 
 ## Process
 
