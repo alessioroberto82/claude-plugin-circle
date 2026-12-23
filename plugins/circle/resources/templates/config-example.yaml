@@ -33,6 +33,11 @@ agents:
     extra_instructions: |
       Follow project coding standards and existing conventions.
 
+# Test evidence (circle:qa). Text evidence is always produced; this controls screenshots.
+test_evidence:
+  visual: suggest   # suggest = ask once when the interface changes; on = always then; off = never
+  max_captures: 5   # images per ticket
+
 # PR review (circle:pr-review)
 pr_review:
   agent_a:
