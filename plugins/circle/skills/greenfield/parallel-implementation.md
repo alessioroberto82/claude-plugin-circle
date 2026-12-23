@@ -75,6 +75,7 @@ When either condition fails, fall back to sequential impl (current behavior, no 
       ```
    f. If a task was not merged (`BLOCKED`, tests failed or not run, or no readable `RESULT:` line): stop and show the user, per task, the question or failure and the worktree. Relaunch the task with the user's answer added to its prompt, in the same worktree when the host allows it, and continue from step b; or the user finishes and merges it by hand.
    g. Start the next wave only when every task in this one is merged
+   h. After the last wave, run the full suite once on the feature branch, to find a regression between tasks before QA. If it fails, run impl on the feature branch to fix it, naming the failing tests; impl ends with its own full run
 
 3. After all waves complete: impl is complete; go on with step 4 of Running the steps
 

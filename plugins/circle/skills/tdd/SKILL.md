@@ -76,7 +76,9 @@ A full green run stays valid while the code is exactly what it tested; committin
    ```bash
    {test_command}
    ```
-3. If tests fail: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
+3. If tests fail:
+   - They are what this unit must fix (a QA rejection or a bug report names them, or the caller says so): they are the red. Confirm that they fail for that reason, skip to Step 2, and name them in the `feat(green):` commit.
+   - Any other failure: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
 4. Record baseline test count and pass count
 5. Only when the work is on the platform detected in Domain Detection: invoke the installed skills the host lists for that platform's testing framework and for the other parts the unit touches (for example concurrency or UI framework). Skip this when the skill is not installed, and never load another platform's skills.
 

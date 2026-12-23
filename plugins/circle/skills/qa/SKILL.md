@@ -307,7 +307,7 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
       ```
       `<base>` is the PR's base branch, otherwise the repository's default branch.
    2. For each implementation unit, verify the commit pattern:
-      - `test(red):` commit exists (required)
+      - `test(red):` commit exists (required). For a fix whose red is a test that already existed and failed, the `feat(green):` commit names that test instead; check that an earlier commit holds it
       - `feat(green):` commit follows (required)
       - `refactor:` commit follows (optional — skip allowed)
    3. Add TDD Compliance section to the test report:

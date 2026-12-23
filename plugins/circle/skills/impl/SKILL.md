@@ -146,7 +146,7 @@ When the request names a task ID (e.g. `TASK-001`):
 
    **e) Lean writing rule**: If the host lists the `ponytail` skill, apply it as the rule for writing the code of the green step (step 5) and of step 6: the smallest change that fully solves the unit, an existing symbol or standard-library feature before new code, no dependency for a few lines. The Standards Baseline (4d) and the TDD commit order (step 5) win over it: ponytail never replaces writing the failing test first. If the host does not list `ponytail`, continue; step 7b records that. Do not offer or install it mid-run (`circle:init` offers optional integrations).
 
-   **f) Test baseline**: When the project has a test suite, run all of it once before writing code. Skip the run when an earlier full green run tested exactly this code (nothing changed since, beyond committing it). Record the command, commit and result in the notes, and pass them to each TDD cycle. If tests already fail, name them: with TDD, the first cycle stops on them; without TDD, go on, but step 7 still needs them to pass.
+   **f) Test baseline**: When the project has a test suite, run all of it once before writing code. Skip the run when an earlier full green run tested exactly this code (nothing changed since, beyond committing it). Record the command, commit and result in the notes, and pass them to each TDD cycle. If tests already fail, name them and say which this work must fix (a QA rejection or a bug names them): with TDD, those are the red of their cycle, and the first cycle stops on any other; without TDD, go on, but step 7 still needs them to pass.
 
 5. **Check TDD configuration**:
    Read `~/.circle/projects/{project}/config.yaml` for `tdd` settings.
