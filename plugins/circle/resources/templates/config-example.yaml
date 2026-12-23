@@ -5,13 +5,6 @@
 # Domain override (software, business, personal, or general)
 # domain: software
 
-# Greenfield phase defaults (refine is resolved after scope)
-greenfield_defaults:
-  refine: auto
-  ux: true
-  facilitate: false
-  validate_prd: false
-
 # Guardrails
 guardrails:
   self_check: true
@@ -44,10 +37,17 @@ agents:
 pr_review:
   agent_a:
     model: sonnet   # standards/bugs reviewer; `inherit` = current session model
+    # effort: high  # low, medium, high, xhigh or max; unset = none passed
   agent_b:
     model: sonnet   # security reviewer; `inherit` = current session model
+    # effort: high
   platform_review:
     enabled: true   # set false to disable platform-review dispatch
+  # Files reviewed at the lower 75 threshold, added to root AGENTS.md and CLAUDE.md.
+  # Paths or globs relative to the repository root.
+  # foundational_files:
+  #   - docs/ARCHITECTURE.md
+  #   - "config/**/*.yaml"
 
 # Decision council (circle:council)
 council:
