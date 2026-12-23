@@ -40,7 +40,7 @@ When they run:
 
 ## Package
 
-Write it to `$BASE/output/evidence/<id>/`. `<id>` is the ticket ID, otherwise the session ID, otherwise the branch name with every character outside `A-Z a-z 0-9 . _ -` replaced by `-`; it is never empty, `.` or `..`.
+Write it to `$BASE/output/evidence/<id>/`. `<id>` is the session ID in an orchestrated session, so that a second run on the same ticket keeps its own package; otherwise the ticket ID, otherwise the branch name with every character outside `A-Z a-z 0-9 . _ -` replaced by `-`; it is never empty, `.` or `..`.
 
 `report.md`:
 

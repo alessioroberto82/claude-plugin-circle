@@ -146,7 +146,9 @@ When the request names a task ID (e.g. `TASK-001`):
 
    **e) Lean writing rule**: If the host lists the `ponytail` skill, apply it as the rule for writing the code of the green step (step 5) and of step 6: the smallest change that fully solves the unit, an existing symbol or standard-library feature before new code, no dependency for a few lines. The Standards Baseline (4d) and the TDD commit order (step 5) win over it: ponytail never replaces writing the failing test first. If the host does not list `ponytail`, continue; step 7b records that. Do not offer or install it mid-run (`circle:init` offers optional integrations).
 
-   **f) Test baseline**: When the project has a test suite, run all of it once before writing code. Skip the run when an earlier full green run tested exactly this code (nothing changed since, beyond committing it). Record the command, commit and result in the notes, and pass them to each TDD cycle. If tests already fail, name them and say which this work must fix (a QA rejection or a bug names them): with TDD, those are the red of their cycle, and the first cycle stops on any other; without TDD, go on, but step 7 still needs them to pass.
+   **f) Starting point**: Before writing code, record in the notes `**Start**: <hash>` from `git rev-parse --verify HEAD` (`none` without commits) and the files already changed or untracked. Steps 7b and 8 measure from it, because TDD commits as it goes. Later runs of the same work keep that line, and first remove `## PR description (draft)` from the notes: step 10 writes it again, so that unfinished notes never look finished. When this work already has commits but no `**Start**`, or its base branch was merged in since, use `git merge-base HEAD origin/<base branch>` instead (the local branch without a remote). For `none`, use `$(git hash-object -t tree /dev/null)`.
+
+   **g) Test baseline**: When the project has a test suite, run all of it once before writing code. Skip the run when an earlier full green run tested exactly this code (nothing changed since, beyond committing it). Record the command, commit and result in the notes, and pass them to each TDD cycle. If tests already fail, name them and say which this work must fix (a QA rejection or a bug names them): with TDD, those are the red of their cycle, and the first cycle stops on any other; without TDD, go on, but step 7 still needs them to pass.
 
 5. **Check TDD configuration**:
    Read `~/.circle/projects/{project}/config.yaml` for `tdd` settings.
@@ -170,9 +172,9 @@ When the request names a task ID (e.g. `TASK-001`):
    - Write clear, maintainable code
    - Add tests alongside implementation, and run those for what you changed (`circle:tdd`, Which tests to run)
 
-7. **Tests**: Before handoff, the full suite passes on the final code. Make the changes steps 7b to 9 call for first, then run it once; the reuse rule of step 4f applies here too. On a failure, fix the cause, re-run only the tests that failed, then the full suite once. If code changes after that, the run no longer counts. If the tests cannot run (missing device, credentials, build), say so; do not report them as passing.
+7. **Tests**: Before handoff, the full suite passes on the final code. Make the changes steps 7b to 9 call for first, then run it once; the reuse rule of step 4g applies here too. On a failure, fix the cause, re-run only the tests that failed, then the full suite once. If code changes after that, the run no longer counts. If the tests cannot run (missing device, credentials, build), say so; do not report them as passing.
 
-7b. **Lean Check**: Before handoff, run `git diff --stat` for your changes and write a `## Lean Check` section in the implementation notes (step 10) with:
+7b. **Lean Check**: Before handoff, run `git diff --stat <start>` with the `**Start**` hash of step 4f, which includes what is already committed, and count the new untracked files too (`git ls-files --others --exclude-standard`, then `wc -l`). Leave out the files that were already changed at the start, unless you changed them too. Write a `## Lean Check` section in the implementation notes (step 10) with:
    1. Lines added and removed per file.
    2. One line of justification for each new file, abstraction or dependency. If you cannot justify it, remove it.
    3. Every `shortcut:` marker left in the code, each with its limit.
@@ -180,7 +182,7 @@ When the request names a task ID (e.g. `TASK-001`):
 
    If ponytail was not available, write exactly one line: `Lean Check: ponytail not available — Reuse Survey only.` and do not block. If a Standards Compliance rule forbids `shortcut:` comments, write the limit in the notes instead of in the code.
 
-8. **Standards Compliance (handoff gate)**: Before handoff, run the full **Standards Compliance Protocol** in `../../resources/guardrails.md` against your diff. Produce the `## Standards Compliance` table (each applicable standard → ✅/⚠️/❌ with `file:line` evidence and a per-rule citation), applying the Compound-Rules clause (check each sub-requirement under a heading separately). Do NOT declare the work done or hand off while any ⚠️/❌ is undisclosed — surface it as a tension with the preferred alternative and its cost. A compiling build or a passing test is NOT evidence of standards compliance.
+8. **Standards Compliance (handoff gate)**: Before handoff, run the full **Standards Compliance Protocol** in `../../resources/guardrails.md` against your diff since `**Start**`, new files included. Produce the `## Standards Compliance` table (each applicable standard → ✅/⚠️/❌ with `file:line` evidence and a per-rule citation), applying the Compound-Rules clause (check each sub-requirement under a heading separately). Do NOT declare the work done or hand off while any ⚠️/❌ is undisclosed — surface it as a tension with the preferred alternative and its cost. A compiling build or a passing test is NOT evidence of standards compliance.
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. (This is the requirement-traceability check; the coding-standards check is step 8.)
 
