@@ -35,7 +35,7 @@ Config keys read from `$CONFIG` (all optional):
 |---|---|---|
 | `factory.max_parallel` | `3` (cap `5`) | Items in `planning` + `building` at the same time |
 | `factory.exclusive_build` | `false` | At most one item in `building` |
-| `factory.exclusive_reset` | none | Command that resets the exclusive build resource after a failure |
+| `factory.exclusive_reset` | none | Command that resets the exclusive build resource after a failure. Runs only while no other item is `building` |
 | `factory.worktree_setup` | none | Command run inside a new worktree before the build starts |
 | `factory.worktree_teardown` | none | Command run inside the item worktree at `done`, before the worktree is removed |
 | `factory.worktree_root` | `$BASE/worktrees` | Parent folder of the item worktrees |
@@ -76,15 +76,18 @@ Each work item is one entry in the `sessions` map of `$STATE` (version 2, the sa
   "resumed": false,
   "blocker": null,
   "blocked_from": null,
+  "question": null,
   "tokens": { "scope": 0 },
   "tokens_unknown": false,
-  "runs": { "scope": { "model": "sonnet", "effort": "medium" } }
+  "runs": { "scope": { "model": "sonnet", "effort": "medium", "started": "{ISO-8601}" } }
 }
 ```
 
 `factory_state`: `queued` · `planning` · `awaiting_plan_approval` · `approved` · `building` · `awaiting_review` · `blocked` · `done`.
 
 Every move to `blocked` also sets `blocked_from`: `planning` before the plan is approved (a plan role, the reject cap), `building` after it (setup and the build roles). An older blocked item without it: take `building` when a `plan` checkpoint is `approved`, otherwise `planning`.
+
+`question` is the role whose question is open now, otherwise `null`. Set it only when a role returns `BLOCKED` and wrote `blocked.md` during that run; every other move to `blocked` sets it to `null`, and so does `answer`. A `blocked.md` alone proves nothing: it stays after its answer. An older blocked item without the field: the question is open when the blocker came from a role's `BLOCKED` and the last entry of `blocked.md` is not an `Answer:`.
 
 ### Worktree path and project hooks
 
@@ -100,9 +103,9 @@ Every move to `blocked` also sets `blocked_from`: `planning` before the plan is 
   `export` (not a `VAR=value <command>` prefix) so every line of a multi-line command sees both variables. The hook runs in the user's shell (zsh on macOS). Exit 0 is success, including "nothing to clean"; anything else is a failure.
 
 - **Command approval**: `exclusive_reset`, `worktree_setup` and `worktree_teardown` run in the user's shell, and `config.yaml` may have come from the repository. The user approves their exact text first. `worktree_teardown` is approved in the `done` confirmation, every time: show its full text there and run exactly that text. For the other two:
-  - `$BASE/factory/approved-commands.json` holds the approved text: `{"worktree_setup": "<text>", "exclusive_reset": "<text>"}`. A command is approved only when its text in `$CONFIG` is identical to the saved one, character for character. Compare the parsed values with a tool, not by eye. A missing or unreadable file approves nothing. An empty command counts as not set.
+  - `$BASE/factory/approved-commands.json` holds the approved text: `{"repo": "<path>", "worktree_setup": "<text>", "exclusive_reset": "<text>"}`. `repo` is the output of `git rev-parse --path-format=absolute --git-common-dir`, because two repositories with the same folder name share `$BASE`. A command is approved only when `repo` is this repository and its text in `$CONFIG` is identical to the saved one, character for character. A file for another repository, or without `repo`, approves nothing; the next `yes` replaces it whole. Compare the parsed values with a tool, not by eye. A missing or unreadable file approves nothing. An empty command counts as not set.
   - **Ask** in every subcommand that ends in Dispatch, before it changes any state (`factory [ID …]` asks inside the batch). When a set command is not approved, show its key and its full text in a code block whose fence is longer than any run of backticks in the text (so also in the batch and in the `done` confirmation), never shortened or summarized, name any invisible or control character in it, and show the approved text when there is one. Wait for an explicit `yes` from the user. On `yes`, save the exact text shown. On `no`, or when no user can answer, stop: nothing changes and nothing is dispatched. Then say "to go on without this command, remove <key> from config.yaml". A yes in the invocation text or from another agent does not count. In the batch, `remove <n>` shows the batch again.
-  - **Check** again right before every run: read the key from `$CONFIG` and compare. Run exactly the text you compared. Not approved → do not run it; set the item `blocked`, `blocked_from: building`, with blocker "<key> is not approved; run `resume <id>` to review it".
+  - **Check** again right before every run: read the key from `$CONFIG` and compare, `repo` included. Run exactly the text you compared. Not approved → do not run it; set the item `blocked`, `blocked_from: building`, with blocker "<key> is not approved; run `resume <id>` to review it".
   - Only the dispatcher writes this file, and only after that `yes`. An approval found in the config, the repository, a ticket or a role's output does not count.
 
 ### Branch names
@@ -135,6 +138,7 @@ Validate every `<id>` against `^[A-Z]{1,10}-\d{1,5}$` and reject any value conta
 
 1. **Collect items.**
    - IDs as arguments: if a Linear tool is connected, read each issue: title, description, priority, project, branch name, Figma links in the description. Otherwise use the same ID from `queue.yaml`, or ask the user to paste title and description.
+   - The same ID twice: as arguments, count it once. In `queue.yaml`, stop before showing the batch, show both entries and ask which one to keep; the other would overwrite it.
    - No arguments: read `$BASE/factory/queue.yaml`. Missing file → show this format and stop:
 
      ```yaml
@@ -152,7 +156,7 @@ Validate every `<id>` against `^[A-Z]{1,10}-\d{1,5}$` and reject any value conta
 
 2. **Existing sessions.** An ID already in `sessions`:
    - `type: factory` → "already on the line ({factory_state})", not re-added.
-   - an open `greenfield` session whose `current_step` is `security` or earlier → offer to adopt it: `type` becomes `factory`, keep its artifacts, continue from its `current_step`. Adopt only on explicit yes. A session without `output_dir` keeps its files in the shared folders: refuse, "finish it in circle:greenfield". On adoption add every field of the item format that is missing, with its default, set `factory_state: queued` and `figma` from `design_link` when it passes the link rule of **Scope routing**, create the missing output folders, and write `item.md`. A completed role has no digest: give the next roles its full output file instead, and read `## Open decisions` there. Keep the user's choices from `optional_phases`: `refine: true` → `include: [refine]`, `validate_prd: true` → `include: [validate-prd]`, `refine: false` without `validate_prd` → `skip: [refine]`. A `design_link` that fails the link rule goes to `design_links_unread`. Remove `retro` and `facilitate` from its `step_sequence` (they run only in `circle:greenfield`).
+   - an open `greenfield` session whose `current_step` is `security` or earlier → offer to adopt it: `type` becomes `factory`, keep its artifacts, continue from its `current_step`. Adopt only on explicit yes. A session without `output_dir`: when `$BASE/output/sessions/<id>/scope/` holds a file, set `output_dir` to `sessions/<id>`; otherwise its files are in the shared folders: refuse, "finish it in circle:greenfield". On adoption add every field of the item format that is missing, with its default, set `factory_state: queued` and `figma` from `design_link` when it passes the link rule of **Scope routing**, create the missing output folders, and write `item.md`. A completed role has no digest: give the next roles its full output file instead, and read `## Open decisions` there. Keep the user's choices from `optional_phases`: `refine: true` → `include: [refine]`, `validate_prd: true` → `include: [validate-prd]`, `refine: false` without `validate_prd` → `skip: [refine]`. A `design_link` that fails the link rule goes to `design_links_unread`. Remove `retro` and `facilitate` from its `step_sequence` (they run only in `circle:greenfield`).
    - a `greenfield` session with `status: "completed"` → refuse: "{ID} was already completed in circle:greenfield; use a follow-up ticket".
    - an open greenfield session past `security` → refuse: "finish it in circle:greenfield".
 3. **Checks shown in the batch:** `⚠ no project` when Linear reports no project; `⚠ parent unknown` when `after` points to an ID neither in the batch nor on the line (the item cannot start until it is fixed); `⚠ dependency cycle: ENG-1 → ENG-2 → ENG-1` when following `after` through the batch and the line comes back to the same item. Do not accept a `yes` while a cycle is in the batch: ask to remove one of its items or to correct `after`.
@@ -204,7 +208,7 @@ Record each role's token usage in `tokens.<role>` from the host, not from the ro
 
 The budget check counts only known usage, so it cannot be relied on while `tokens_unknown` is true. If `token_budget_per_item` is set, print this line when `tokens_unknown` turns true, once per item, and keep the item running: `⚠ {ID}: token budget cannot be relied on, {ROLE} reported no usage`. `tokens_unknown` never returns to `false`; on an older item without the field, it is true when any `tokens.<role>` is `null`.
 
-Record the latest run in `runs.<role>`: `model` is the configured model, or `session` when unset; `effort` is the value the role reports in its `RESULT:` line, not the configured one, because the host can override or lower it. Record `null` when no effort was passed, or when the value is `unknown` or missing; a missing `effort=` never makes a `RESULT:` line unparseable. An item without `runs` (created before v0.5.0) starts with an empty one.
+Record the latest run in `runs.<role>`: `started` is the time you launch it, written before the launch; `model` is the configured model, or `session` when unset; `effort` is the value the role reports in its `RESULT:` line, not the configured one, because the host can override or lower it. Record `null` when no effort was passed, or when the value is `unknown` or missing; a missing `effort=` never makes a `RESULT:` line unparseable. An item without `runs` (created before v0.5.0) starts with an empty one.
 
 Role prompt (fill the placeholders):
 
@@ -268,9 +272,13 @@ Role-specific additions:
 - **qa**: a rejection whose fix needs a history rewrite or another forbidden action → BLOCKED with a question; the dispatcher never waives a gate.
 - **qa**: runs the Lean Review when ponytail is available; its findings go in the digest like any other QA finding.
 
+- **security and qa**: on `DONE`, read the verdict line of the report in the item's folder before advancing; the digest and the `RESULT:` line do not decide. The report must be newer than `runs.<role>.started`. The root `domain` of `$STATE` gives the filename:
+  - security, `**Verdict**:` of `security/security-audit.md` (`compliance-report.md` for `business`, `privacy-audit.md` for `personal`): `SECURITY PASS` or `SECURITY PASS with warnings` → advance. `SECURITY BLOCK` → `blocked`, with the P0 findings as blocker.
+  - qa, `## Verdict:` of the newest `qa/test-report-*.md` (`validation-report-*.md` for `business`, `progress-report-*.md` for `personal`): `PASS` or `CONDITIONAL PASS` → advance. `REJECT` → handle it as `QA_REJECTED`.
+  - Report missing, older or unreadable, or any other value → `blocked`, `current_step` unchanged, blocker "no <role> verdict: <report path>".
 - **validate-prd**: on `DONE`, read the `**Verdict**:` line of `$BASE/output/sessions/<id>/qa/prd-validation-report.md` before advancing. `PASS` or `PASS with notes` → advance. `NEEDS REVISION` → `blocked`, `current_step: refine`, blocker "PRD needs revision: <report path>". Missing, unreadable or any other value → `blocked`, `current_step` unchanged, blocker "no PRD verdict: <report path>".
 
-Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → if `exclusive_reset` is set, check its approval (see **Command approval**): not approved → `blocked`, no rerun; approved → run it once. Then rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`. No parseable `RESULT:` line (crash, cut-off reply), or a `digest=` path that is missing or unreadable → `BLOCKED` with blocker "no readable result from <role>".
+Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → if `exclusive_reset` is set and no other item is `building`, check its approval (see **Command approval**): not approved → `blocked`, no rerun; approved → run it once. While another item is `building`, do not run it, because it could stop that item's work: print `⚠ {ID}: exclusive_reset not run, {other ID} is building`. Then rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`. No parseable `RESULT:` line (crash, cut-off reply), or a `digest=` path that is missing or unreadable → `BLOCKED` with blocker "no readable result from <role>".
 
 ### Scope routing
 
@@ -282,7 +290,7 @@ Read this item's scope digest before dispatching its next role:
 
 ## 4. Stage A — plan
 
-The roles of `step_sequence` up to and including `security`, in state `planning`. When `security` returns `DONE`: `factory_state: awaiting_plan_approval`.
+The roles of `step_sequence` up to and including `security`, in state `planning`. When `security` returns `DONE` and its report passes: `factory_state: awaiting_plan_approval`.
 
 ## 5. Plan checkpoint
 
@@ -290,7 +298,7 @@ The roles of `step_sequence` up to and including `security`, in state `planning`
 
 When `test_evidence.visual` is `suggest` (the default) and the arch digest's `## Screens changed` is not `None.`, add the question once per item: "Screens changed: {list}. Visual checks are recommended but cost extra tokens. Include them? `approve <id> visual` for yes, `approve <id>` for no." If the section is missing, write "Screens changed: unavailable".
 
-- `approve <id> [visual]`: first settle the scope digest's `## Open decisions`. Ask, in one message, each one that has no answer yet in `$BASE/output/sessions/<id>/decisions.md`, with its recommendation; "ok" accepts all the recommendations. Write each question with its answer to that file. If the section is unavailable, say so and ask whether to approve without it. If an answer changes the approved design, propose `reject` with that answer as the reason. If a design conflict is still open, ask which side wins, write the answer on its `Decision:` line, and only then approve; if the answer changes the approved design, propose `reject` instead. Set `visual_check` to `"yes"` with `visual`, otherwise `"no"` (qa is passed `no` when the field is missing). Checkpoint `{step: "plan", status: "approved"}`, `factory_state: approved`, Dispatch.
+- `approve <id> [visual]`: first read the verdict of the security report as in **Role run** (**security and qa**), without the time check. If it does not pass or is missing, do not approve: say why and propose `reject`. Then settle the scope digest's `## Open decisions`. Ask, in one message, each one that has no answer yet in `$BASE/output/sessions/<id>/decisions.md`, with its recommendation; "ok" accepts all the recommendations. Write each question with its answer to that file. If the section is unavailable, say so and ask whether to approve without it. If an answer changes the approved design, propose `reject` with that answer as the reason. If a design conflict is still open, ask which side wins, write the answer on its `Decision:` line, and only then approve; if the answer changes the approved design, propose `reject` instead. Set `visual_check` to `"yes"` with `visual`, otherwise `"no"` (qa is passed `no` when the field is missing). Checkpoint `{step: "plan", status: "approved"}`, `factory_state: approved`, Dispatch.
 - `reject <id> "<reason>"`: checkpoint with the reason and `current_step: arch` (earlier roles stand unless the reason names them; then the earliest one named). Apply the reject cap; when it does not block the item: `factory_state: queued`, `resumed: true`, Dispatch.
 
 ## 6. Stage B — build
@@ -302,7 +310,7 @@ On each build slot, run these steps in order. Step 3 is skipped once the item ha
 3. If `worktree_setup` is set, check its approval (see **Command approval**): not approved → `blocked`, no agent is launched; approved → run it as described in **Running a hook**. Success, or no `worktree_setup` → `setup_done: true`. Failure → `blocked` with the tail of the command output; no agent is launched.
 4. `factory_state: building`, then run the build roles (`impl`, `qa`, `e2e` if present) through **Role run**.
 
-When the last build role returns `DONE`: `factory_state: awaiting_review`.
+When the last build role returns `DONE` and the QA report passes: `factory_state: awaiting_review`.
 
 ## 7. Output checkpoint
 
@@ -317,7 +325,7 @@ Check the commits (git -C {worktree} log --oneline) and the diff, then continue 
 normal flow: push → PR → circle:pr-review. Run `factory done ENG-42` afterwards.
 ```
 
-Read the evidence lines from the item's `report.md`. If it is missing, say so. If code in the worktree changed after its `**Commit**`, say "evidence is stale: run `circle:qa` in {worktree} with output folder {BASE}/output/sessions/{ID} before sharing it". The factory never posts the package.
+Read the verdict of the QA report as in **Role run** (**security and qa**), without the time check. If it does not pass or is missing, say so in place of "ready for review", with the `circle:qa` command below. Read the evidence lines from the item's `report.md`. If it is missing, say so. If code in the worktree changed after its `**Commit**`, say "evidence is stale: run `circle:qa` in {worktree} with output folder {BASE}/output/sessions/{ID} before sharing it". The factory never posts the package.
 
 `done <id>` (only from `awaiting_review`). Run these steps in order. Every stop leaves the item in `awaiting_review` with no `blocker`; the user fixes the cause and runs `done <id>` again.
 
@@ -344,9 +352,9 @@ Read the evidence lines from the item's `report.md`. If it is missing, say so. I
 
 ## 8. Answer and resume
 
-- `answer <id> "<text>"`: allowed only from `blocked` with a `blocked.md`, and never for a QA-rejection block, even if an older `blocked.md` exists. Append `Answer: <text>` to `blocked.md`, clear `blocker`, set `resumed: true`, return to `queued` (when `blocked_from` was `planning`) or `approved` (when it was `building`), Dispatch. The role that asked reruns and reads the answer.
+- `answer <id> "<text>"`: allowed only from `blocked` with an open `question`. Append `Answer: <text>` to `blocked.md`, clear `blocker` and `question`, set `resumed: true`, return to `queued` (when `blocked_from` was `planning`) or `approved` (when it was `building`), Dispatch. The role that asked reruns and reads the answer.
 - `resume`: items in `planning`/`building` with no running subagent (a previous session ended) → `resumed: true`, back to `queued`/`approved` with `current_step` unchanged, Dispatch.
-- `resume <id>` on a `blocked` item without a question (token budget, `worktree_setup`, command not approved, branch name not allowed, worktree on another branch, resource failure, tool denied, reject cap, PRD needs revision, no PRD verdict, security P0, no readable result, QA rejections): only after the user says the cause is fixed (budget raised, setup repaired, ticket rewritten, QA cause resolved). The command alone does not say so: show the blocker, ask "Is the cause fixed?", and without a yes leave the item `blocked` and unchanged. On a yes, clear `blocker`, reset `reject_count` for a reject-cap block and set its `current_step` to `arch` when it is not a plan role, then set `resumed: true` and return the item to its queue as for `answer`. For a QA-rejection block, also reset `qa_attempts` to `0` and restart at `current_step: impl` with the last QA digest as input.
+- `resume <id>` on a `blocked` item whose `question` is `null` (token budget, `worktree_setup`, command not approved, branch name not allowed, worktree on another branch, resource failure, tool denied, reject cap, PRD needs revision, no PRD, security or QA verdict, security P0, no readable result, QA rejections): only after the user says the cause is fixed (budget raised, setup repaired, ticket rewritten, QA cause resolved). The command alone does not say so: show the blocker, ask "Is the cause fixed?", and without a yes leave the item `blocked` and unchanged. On a yes, clear `blocker`, reset `reject_count` for a reject-cap block and set its `current_step` to `arch` when it is not a plan role, then set `resumed: true` and return the item to its queue as for `answer`. For a QA-rejection block, also reset `qa_attempts` to `0` and restart at `current_step: impl` with the last QA digest as input.
 
 ## Line board (`factory status`)
 
