@@ -294,8 +294,9 @@ Flag: an automatic or host-specific install instruction = P1
    When TDD is enabled:
    1. Inspect commit history on current branch:
       ```bash
-      git log --oneline main..HEAD
+      git log --oneline <base>..HEAD
       ```
+      `<base>` is the PR's base branch, otherwise the repository's default branch.
    2. For each implementation unit, verify the commit pattern:
       - `test(red):` commit exists (required)
       - `feat(green):` commit follows (required)
