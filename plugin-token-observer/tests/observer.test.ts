@@ -39,3 +39,22 @@ test('marks partial counts and preserves the turn completion result', async ($, 
   const result = await $.turn.complete({ turnId: 't', reason: 'answer', answer: 'ok', durationMs: 0, isAborted: false })
   expect(result.text).toBe('original')
 })
+
+test('splits tokens per model for main and subagents, and reports elapsed time', async ($, on) => {
+  on('turn.step', async function* ($, e) {
+    return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage: { input_tokens: e.index + 1, output_tokens: 2, cache_read_input_tokens: 3, cache_creation_input_tokens: 4, model: e.model } }
+  })
+  const before = await $.command.run({ command: 'token-observer', args: '' })
+  expect(before.text).toContain('Time since first recorded request=unavailable')
+  const requests = [['model-a', undefined], ['model-b', undefined], ['model-a', undefined], ['model-b', 'agent-1']]
+  for (const [index, [model, agentId]] of requests.entries()) {
+    const stream = $.turn.step({ turnId: 't', index, model, messageCount: 1, agentId })
+    let step = await stream.next()
+    while (step.done !== true) step = await stream.next()
+  }
+  const { text } = await $.command.run({ command: 'token-observer', args: '' })
+  expect(text).toContain('Main model model-a: requests=2 input_tokens=4 output_tokens=4 cache_read_input_tokens=6 cache_creation_input_tokens=8')
+  expect(text).toContain('Main model model-b: requests=1 input_tokens=2 output_tokens=2 cache_read_input_tokens=3 cache_creation_input_tokens=4')
+  expect(text).toContain('Subagents model model-b: requests=1 input_tokens=4 output_tokens=2 cache_read_input_tokens=3 cache_creation_input_tokens=4')
+  expect(/Time since first recorded request=\d+s/.test(text)).toBe(true)
+})
