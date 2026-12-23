@@ -171,7 +171,15 @@ Launch every newly assigned item **in a single message** so they run in parallel
 
 ## 3. Role run (both stages)
 
-One subagent per role. Use `agents.<role>.model` when set, otherwise the session model. When `agents.<role>.effort` is set, pass it as the `effort` parameter of the same Agent call, never to a fork (a fork ignores it); when unset, pass no `effort`. Before launching, if `token_budget_per_item` is set and the item's token total is above it, do not launch: set `blocked` with blocker "token budget". Record each role's reported token usage in `tokens.<role>`; when the host reports none, record `null`, never `0`, and set the item's `tokens_unknown: true`.
+One subagent per role. Use `agents.<role>.model` when set, otherwise the session model. When `agents.<role>.effort` is set, pass it as the `effort` parameter of the same Agent call, never to a fork (a fork ignores it); when unset, pass no `effort`. Before launching, if `token_budget_per_item` is set and the item's token total is above it, do not launch: set `blocked` with blocker "token budget".
+
+Record each role's token usage in `tokens.<role>` from the host, not from the role: a subagent cannot see its own total. Start every Agent call's `description` with `{ROLE} {ID}` (e.g. `scope ENG-42`), so the completion maps back to its item and role. Take the first source that gives a number:
+
+1. The `<usage>` block of the agent's completion: `<subagent_tokens>N</subagent_tokens>` in the `<task-notification>` of a background agent. It can arrive after the role's report and its `RESULT:` line; wait for it before you launch the item's next role or run the budget check.
+2. A numeric `tokens=` on the `RESULT:` line, when the completion has no `<usage>`.
+3. Otherwise `null`, never `0`, and set the item's `tokens_unknown: true`.
+
+`tokens.<role>` is the sum over that role's runs, so a rerun (impl after a QA rejection, a plan role after a reject) adds to it. Read `<usage>` from the notification that carries the Agent call's `<tool-use-id>`; a short "agent that sent this report has finished" notice has no usage and is not the completion. Count the first such notification per task id and ignore repeats.
 
 The budget check counts only known usage, so it cannot be relied on while `tokens_unknown` is true. If `token_budget_per_item` is set, print this line when `tokens_unknown` turns true, once per item, and keep the item running: `⚠ {ID}: token budget cannot be relied on, {ROLE} reported no usage`. `tokens_unknown` never returns to `false`; on an older item without the field, it is true when any `tokens.<role>` is `null`.
 

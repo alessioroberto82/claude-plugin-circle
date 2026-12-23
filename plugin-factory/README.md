@@ -89,7 +89,7 @@ When `effort` is unset, the factory passes none and [Claude Code decides](https:
 
 `CLAUDE_CODE_EFFORT_LEVEL` wins over everything, including `agents.<role>.effort`. When a model does not support the level you set, Claude Code uses the nearest lower one it supports.
 
-Each item records `runs.<role>` next to `tokens.<role>` in `session-state.json`: the configured model (`session` when unset) and, when `effort` is set, the effort the role reported while running (`null` otherwise), so you can compare cost per pair.
+Each item records `runs.<role>` next to `tokens.<role>` in `session-state.json`: the configured model (`session` when unset) and, when `effort` is set, the effort the role reported while running (`null` otherwise), so you can compare cost per pair. `tokens.<role>` comes from Claude Code's usage report for the role's subagent (`subagent_tokens` in its completion notification), summed over reruns of that role. `token_budget_per_item` compares the sum of an item's known `tokens.<role>` with the budget before each launch; unset means no cap.
 
 When to turn on `exclusive_build`:
 
