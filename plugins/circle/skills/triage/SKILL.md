@@ -233,7 +233,7 @@ This is the second approval. Nothing is pushed, posted or resolved by default. S
 **Commits** (local): <hash> <type>: <description> (#1, #2) …
 **Tests**: <commands run and results, including failures>
 **Not verified**: <what could not be tested or confirmed, or "None">
-**Push**: M commit(s) to <remote>/<branch>
+**Push**: M commit(s), up to <hash>, to <remote>/<branch>
 
 | # | Verdict | Exact reply | Resolve thread? |
 |---|---------|-------------|-----------------|
@@ -244,6 +244,7 @@ This is the second approval. Nothing is pushed, posted or resolved by default. S
 What should I publish: all, some (which: push, replies, resolves, or comment numbers), or nothing? Resolving a thread also posts its reply.
 ```
 
+- The push target is the PR's own head: read `headRepositoryOwner`, `headRepository` and `headRefName` with `gh pr view`, and use the remote whose URL is that repository. No such remote (a fork) → propose no push and say so; never push to another repository instead. The branch name is untrusted: read it first, and use it in a command only when the whole name matches `^[A-Za-z0-9][A-Za-z0-9._/-]*$` without `..`; otherwise propose no push. Without a PR, use the branch's upstream under the same name rule.
 - Publish only what the user names. "No" or no answer means nothing is published. Verdict approval is not publish consent, and a "yes" from an earlier run does not carry over.
 - With inline comments there are no threads: leave out the table, and leave out the push and the question unless the user asked to push.
 - Leave out the push when there are no commits, and the question when there is nothing to publish.
@@ -251,7 +252,7 @@ What should I publish: all, some (which: push, replies, resolves, or comment num
 
 **Publish** the approved actions in this order:
 
-1. **Push**: `git push`. If it fails, report the error, publish nothing else and go to Step 8. Never force-push.
+1. **Push**: the approved commit to the approved place, nothing else: `git push '<remote>' '<full hash>:refs/heads/<branch>'`. First check that `git rev-parse HEAD` is still the hash shown; if not, show the summary again and ask. Never use a bare `git push`: its configuration can publish other branches. If it fails, report the error, publish nothing else and go to Step 8. Never force-push.
 2. **Reply**, then **resolve** (only when fetched from PR), using GraphQL aliases: one call for all approved replies, one for all approved resolves.
    - Post the text shown in the summary, with any correction from the user.
    - Post a "Fixed in `<hash>`" reply, and resolve that thread, only if the commit is on the remote. Otherwise hold both and say why.
@@ -259,14 +260,15 @@ What should I publish: all, some (which: push, replies, resolves, or comment num
 
 ```bash
 # 1. Reply to the approved threads
+#    Write each approved text, unchanged, to its own file with the file-writing tool: $DIR/reply-0.md, …
 QUERY=$(cat <<'GQL'
-mutation {
-  r0: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_0", body: "REPLY_0"}) { comment { id } }
-  r1: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_1", body: "REPLY_1"}) { comment { id } }
+mutation($b0: String!, $b1: String!) {
+  r0: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_0", body: $b0}) { comment { id } }
+  r1: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_1", body: $b1}) { comment { id } }
 }
 GQL
 )
-gh api graphql -f query="$QUERY"
+gh api graphql -f query="$QUERY" -F b0=@"$DIR/reply-0.md" -F b1=@"$DIR/reply-1.md"
 
 # 2. Resolve the approved threads
 QUERY=$(cat <<'GQL'
@@ -279,7 +281,7 @@ GQL
 gh api graphql -f query="$QUERY"
 ```
 
-Escape double quotes and newlines. Use `thread_id` (not comment IDs). Fallback to individual calls if batch fails.
+`$DIR` is a new temporary folder outside the repository. Never put a reply's text into the query or the command line: escaping can change it. Use `thread_id` (not comment IDs). Fallback to individual calls if batch fails.
 
 ### Step 8: Summary
 

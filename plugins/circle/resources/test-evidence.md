@@ -63,7 +63,7 @@ Write it to `$BASE/output/evidence/<id>/`. `<id>` is the ticket ID, otherwise th
 {capture and design image side by side, differences; only when done}
 ```
 
-Unless the verdict is REJECT, also write the texts to paste: `pr.md` for a pull request and `comment.md` for an issue tracker. Both hold a `### How it was tested` heading, one line with commit, environment and test data, and a table of scenario, expected, outcome and proof, `Not run` rows included. `comment.md` stands on its own for a reader who has not seen the code.
+On REJECT, delete the `pr.md` and `comment.md` an earlier run left in the package, so that nobody pastes them. Otherwise also write the texts to paste: `pr.md` for a pull request and `comment.md` for an issue tracker. Both hold a `### How it was tested` heading, one line with commit, environment and test data, and a table of scenario, expected, outcome and proof, `Not run` rows included. `comment.md` stands on its own for a reader who has not seen the code.
 
 Name images `{NN}-{scenario ID}-{what it shows}`, next to the texts.
 
@@ -71,7 +71,7 @@ Before saving, check texts, logs, commands and images for tokens, passwords, ema
 
 ## When the code changes afterwards
 
-The package is stale when a code file differs from what was tested: it changed since `**Commit**` (`git diff --name-only <hash>` plus untracked files) and is not listed under `**Uncommitted**`, or it is listed there and was modified after `report.md` was written. It is also stale when that commit no longer exists. Files that building or testing generates (caches, build output) do not count, and are never committed.
+The package is stale when a code file differs from what was tested: it changed since `**Commit**` (`git diff --name-only <hash>` plus untracked files) and is not listed under `**Uncommitted**`, or it is listed there and was modified after `report.md` was written, or has been deleted since. List a file that was already deleted when tested as `{path} (deleted)`. It is also stale when that commit no longer exists. Files that building or testing generates (caches, build output) do not count, and are never committed.
 
 A stale package is not shared: qa repeats the scenarios the change affects, replaces their rows and images, and updates `**Commit**`. Rows not repeated keep their own commit.
 

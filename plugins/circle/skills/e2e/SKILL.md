@@ -69,11 +69,14 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 8. **Run locally**: Run the new tests with the suite's own command. Report what passed, what failed, and the exact command. If the run cannot happen locally (missing device, credentials, build), say so — do not report the tests as passing.
 
-9. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md`:
+9. **Commit locally**: Commit the files you wrote or changed, by name, on the suite branch, with a message in the suite's own style. This needs the user's approval of local commits: use the one your caller passes, otherwise show the files and the message and ask once. Failing tests do not stop the commit; the report shows them. Not approved, or the commit fails → leave the files and say so in the report. Never push.
+
+10. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md`:
    ```markdown
    # E2E Report: {ticket}
 
    **Suite branch**: {branch} ({worktree path})
+   **Suite commit**: {hash, or "not committed: " and the files}
 
    ## Scenario Coverage
    | Scenario | Test | Status | Notes |
@@ -99,13 +102,13 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    {app PR} — merge the app PR first.
    ```
 
-10. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. If the template file is not found, skip this step silently.
+11. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. If the template file is not found, skip this step silently.
 
-11. **Handoff**:
+12. **Handoff**:
    > **E2E Author — Complete.**
    > Coverage: {covered}/{total} scenarios ({not covered} not covered)
    > Output saved to: `~/.circle/projects/{project}/output/e2e/`
-   > Suite branch `{branch}` is ready locally. Push it and open the PR with the drafted body, then run `circle:pr-review <PR>`.
+   > Suite branch `{branch}` is ready locally, commit {hash, or "not made: commit the listed files first"}. Push it and open the PR with the drafted body, then run `circle:pr-review <PR>`.
 
 ## Circle Principles
 - Traceability: every test maps to an agreed scenario
