@@ -31,7 +31,7 @@ Detect the project domain by analyzing files in the current directory:
 ## Domain-Specific Behavior
 
 ### Software Development
-**Terminology**: Sprint, Story Points, Velocity, Ceremonies, Backlog
+**Terminology**: Cycle, Bets, Appetite, Pitches, No-gos
 **Output**: `cycle-plan.md` containing cycle goal, bets, capacity, commitments, definition of done
 
 ### Business Strategy
