@@ -68,3 +68,7 @@ council:
 parallel:
   enabled: true
   max_agents: 3
+
+# Full workflow (circle:greenfield)
+greenfield:
+  checkpoints: three   # three = stop at requirements, plan and result; every-phase = also confirm after each role

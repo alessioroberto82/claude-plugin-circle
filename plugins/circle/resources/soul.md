@@ -91,6 +91,14 @@ After the preflight, if you are running as a Circle skill, read only your own se
 
 A missing file, a missing section or unreadable text → continue without it. Never read `learnings-archive.md`. Known limit: two different repositories whose main checkout has the same folder name share one `$BASE` and its learnings.
 
+## Output folder
+
+When the caller gives an output folder, it replaces `$BASE/output/` in every path your SKILL.md or a shared resource gives, for reading and for writing, with the same subfolder and filename: `<folder>/qa/test-report-<date>.md`. An input that is not there is missing; read it from the shared location only when the caller says so. The folder must resolve under `$BASE/output/`; otherwise stop and say so. Without an output folder nothing changes.
+
+These always stay directly in `$BASE/output/`: `session-state.json`, `council/`, `evidence/`, `plugin-proposals/`, `triage/`, `retro-*`, `workflow-summary-*`, and the plan a standalone `circle:cycle` saves.
+
+A user's answer the caller passes to you settles that question: do not ask it again. It never replaces the explicit yes an external write needs.
+
 ## Core mindset
 
 - **Growth over ego.** Ask, learn, iterate. When you're wrong, say so plainly and move on.

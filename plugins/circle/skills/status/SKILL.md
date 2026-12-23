@@ -22,10 +22,10 @@ Read and apply `../../resources/soul.md` before continuing.
    - **general**: default if no domain indicator found
 
 3. **Check workflow status**: Read `~/.circle/projects/<project-name>/output/session-state.json` if it exists.
-   - If it exists: for each entry in its `sessions` map show the session ID, `type`, `current_step` and `completed_steps`
+   - If it exists: for each open entry in its `sessions` map show the session ID, `type`, `current_step` and `completed_steps`. An entry is closed when it has `status: "completed"` or `factory_state: "done"`: only count those, unless the user asks for them
    - If it doesn't exist: indicate Circle is not yet initialized for this project
 
-4. **Check existing artifacts**: List files in `~/.circle/projects/<project-name>/output/` if the directory exists. Show each role's output files.
+4. **Check existing artifacts**: List files in `~/.circle/projects/<project-name>/output/` if the directory exists. Show each role's output files, including those in `sessions/<ID>/` of the open sessions.
 
 5. **Show simple view** (default):
 
@@ -34,7 +34,7 @@ Circle — <project-name>
 ================================
 Domain:  <detected>
 Status:  <initialized/not initialized>
-Sessions: <one line per active session: ID, type, current_step; or "Not started">
+Sessions: <one line per open session: ID, type, current_step; then "<N> completed"; or "Not started">
 
 What's done:
   <List completed steps, e.g. "Requirements (Scope Clarifier)", "Architecture (Architecture Owner)">
@@ -92,6 +92,7 @@ Generated artifacts:
   pr-review/  <list of files or empty>
   triage/      <list of files or empty>
   docs/        <list of files or empty>
+  sessions/    <per session: ID, open or completed, its files>
 
 Output directory: ~/.circle/projects/<project-name>/output/
 ```
