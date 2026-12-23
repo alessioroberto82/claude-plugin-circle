@@ -253,7 +253,7 @@ To add a new role to the greenfield orchestrator:
 
 Circle uses the model, tools, permissions, and delegation mechanism provided by the current host session. Skills must not require Claude- or Codex-specific model routing.
 
-PR review's two reviewers and the council's advisors default to `sonnet`; change this with `pr_review.agent_a.model`, `pr_review.agent_b.model` and `council.advisors.model` (`inherit` = session model). See [how to check which model ran](MODEL-ROUTING-VERIFICATION.md) for these and the companion plugins' settings.
+PR review's two reviewers and the council's five advisors default to `sonnet`, and the council's critic to `opus`; change this with `pr_review.agent_a.model`, `pr_review.agent_b.model`, `council.advisors.model` and `council.critics.model` (`inherit` = session model). `council.critics.count` sets the number of critics (default 1, up to 5). See [how to check which model ran](MODEL-ROUTING-VERIFICATION.md) for these and the companion plugins' settings.
 
 ## 8. Parallel Implementation
 
