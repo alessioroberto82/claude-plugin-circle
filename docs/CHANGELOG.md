@@ -43,6 +43,10 @@
 - **`factory`**: design conflicts are settled at plan approval, and only `ux` opens the design link. An item planned earlier with a design link but no `## Design spec` stops at `impl` until `ux` runs again.
 - **`factory`**: warns when token use is unknown instead of counting zero.
 
+### Fixed
+
+- **`factory`**: takes each role's tokens from Claude Code's usage report for its agent and adds up reruns, so the budget and the board can count them (#109). A rerun without a number keeps the total already counted and marks it incomplete.
+
 ## circle-ios v1.5.0 — Simulator captures
 
 ### Added
