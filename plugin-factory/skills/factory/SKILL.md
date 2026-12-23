@@ -135,7 +135,8 @@ Validate every `<id>` against `^[A-Z]{1,10}-\d{1,5}$` and reject any value conta
 2. **Existing sessions.** An ID already in `sessions`:
    - `type: factory` → "already on the line ({factory_state})", not re-added.
    - an open `greenfield` session whose `current_step` is `security` or earlier → offer to adopt it: `type` becomes `factory`, keep its artifacts, continue from its `current_step`. Adopt only on explicit yes. Remove `retro` from its `step_sequence` (the retrospective runs only in `circle:greenfield`).
-   - a greenfield session past `security` → refuse: "finish it in circle:greenfield".
+   - a `greenfield` session with `status: "completed"` → refuse: "{ID} was already completed in circle:greenfield; use a follow-up ticket".
+   - an open greenfield session past `security` → refuse: "finish it in circle:greenfield".
 3. **Checks shown in the batch:** `⚠ no project` when Linear reports no project; `⚠ parent unknown` when `after` points to an ID neither in the batch nor on the line (the item cannot start until it is fixed).
 4. **Show the batch**. Compute each item's plan with the rules of step 5 (`figma` from `queue.yaml` or the Linear description, `include`, `skip`, `e2e`) without writing any state, with `refine?` immediately after `scope` when refine is neither forced nor skipped, and wait for an explicit `yes`:
 
