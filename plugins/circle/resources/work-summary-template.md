@@ -9,7 +9,7 @@ Output this block at the end of every skill session, just before the handoff mes
 - **Key decisions**: {choices made and why — alternatives considered, trade-offs evaluated}
 - **Approach**: {how the problem was tackled — methodology, analysis performed, tools used}
 - **Outcome**: {concrete result — counts, metrics, status changes, quality achieved}
-- **Initiative**: {what was self-directed — risks identified proactively, complexity navigated, blockers resolved}
+- **Noticed, not done**: {other work, risks or problems seen outside the request, or `none`}
 ```
 
 ## Guidance
@@ -18,5 +18,5 @@ Output this block at the end of every skill session, just before the handoff mes
 - Include numbers: file counts, issue counts, test results, coverage changes
 - Name the project and files touched — assessment matching needs this context
 - Describe decisions in terms of what was chosen AND what was rejected
-- For initiative: highlight where you went beyond the literal request — identified risks, simplified an over-engineered approach, connected dots across requirements
-- Keep each field to 1-2 sentences — dense and factual, not narrative
+- For noticed, not done: one line per item, with where it is. Do not do that work; the user decides
+- Keep every other field to 1-2 sentences — dense and factual, not narrative

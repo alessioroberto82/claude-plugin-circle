@@ -55,16 +55,30 @@ Accept parameter: `<unit-of-work>` — a description of what to implement. Can b
 
 If no parameter: ask the user what to implement.
 
+## Which tests to run
+
+Inside a cycle, run the tests of the unit and those that depend on the changed code:
+- the new or changed test and the rest of its test file or suite;
+- the tests of code that uses what you changed: search for its callers and importers, or use the runner's own selection of related tests or packages.
+
+Run the full suite instead when you cannot tell a safe subset: the runner cannot select tests, or the change touches something with no traceable users (shared configuration, schema, build setup, global state, dynamic wiring).
+
+Check in the output that the tests you meant to run did run. A run that executed no tests proves nothing.
+
+A full green run stays valid while the code is exactly what it tested; committing that code does not change it. Reuse its result instead of repeating it.
+
 ## Process
 
 ### Step 0: Pre-flight
 
 1. Detect domain and test command (see table above)
-2. Run the test suite once to establish baseline:
+2. Get the baseline from the full suite: use the result the caller gives, or a full green run that is still valid (above); otherwise run it once:
    ```bash
    {test_command}
    ```
-3. If tests fail: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
+3. If tests fail:
+   - They are what this unit must fix (a QA rejection or a bug report names them, or the caller says so): they are the red. Confirm that they fail for that reason, skip to Step 2, and name them in the `feat(green):` commit.
+   - Any other failure: STOP — "Existing tests are failing. Fix them before starting a new TDD cycle."
 4. Record baseline test count and pass count
 5. Only when the work is on the platform detected in Domain Detection: invoke the installed skills the host lists for that platform's testing framework and for the other parts the unit touches (for example concurrency or UI framework). Skip this when the skill is not installed, and never load another platform's skills.
 
@@ -75,10 +89,7 @@ If no parameter: ask the user what to implement.
    - Be specific: test one behavior, not a vague integration
    - Be minimal: only assert what the requirement demands
    - Follow existing test patterns in the codebase
-3. **Run the test suite**:
-   ```bash
-   {test_command}
-   ```
+3. **Run the new test** (see Which tests to run)
 4. **Verify the new test FAILS**:
    - If it **fails**: Good. This is red. Proceed.
    - If it **passes**: STOP.
@@ -104,11 +115,8 @@ If no parameter: ask the user what to implement.
    - No "while I'm here" improvements
    - No premature abstractions
    - The ugliest working code is fine — refactor comes next
-2. **Run the test suite**:
-   ```bash
-   {test_command}
-   ```
-3. **Verify ALL tests pass** (not just the new one):
+2. **Run the selected tests** (see Which tests to run)
+3. **Verify ALL of them pass** (not just the new one):
    - If **all pass**: Good. This is green. Proceed.
    - If **new test passes but others fail**: You introduced a regression. Fix it without adding new tests.
    - If **new test still fails**: Keep iterating on the implementation. Do NOT add new tests.
@@ -129,10 +137,7 @@ If no parameter: ask the user what to implement.
    - Does the code follow existing codebase patterns?
    - Is there dead code to remove?
 2. **If no refactoring needed**: Skip this step. Document: "No refactoring needed — code is clean."
-3. **If refactoring**: Make the changes, then:
-   ```bash
-   {test_command}
-   ```
+3. **If refactoring**: Make the changes, then run the selected tests again:
    - If **all tests still pass**: Good. Commit.
    - If **any test fails**: Revert the refactor and try a different approach. Tests must never break in this phase.
 4. **Commit** (only if changes were made):
@@ -146,7 +151,11 @@ If no parameter: ask the user what to implement.
 
 ### Step 4: Cycle Report
 
-After completing the cycle, present:
+When the user runs `circle:tdd` alone, run the full suite once before the report, unless the last full green run is still valid. If it fails, the cycle broke something elsewhere: fix it, re-run only the tests that failed, then the full suite once. When a caller runs the cycle, the caller does this at its handoff.
+
+Commit such a fix as `feat(green):` of the unit that caused it. The existing test that failed is its red.
+
+Then present:
 
 ```
 TDD Cycle Complete
@@ -160,17 +169,19 @@ Domain: <detected domain>
 | GREEN    | ✓      | def5678 | <impl files>  |
 | REFACTOR | ✓/skip | ghi9012 | <files>       |
 
-Tests: {total} run, {passed} passed, {failed} failed
-Baseline: {baseline_count} → Current: {current_count} (+{new_tests} new)
+Tests ({full suite | selected: which}): {total} run, {passed} passed, {failed} failed
+Baseline: {baseline_count} (+{new_tests} new)
 ```
 
 ### Step 5: Next Cycle or Handoff
+
+When a caller such as `circle:impl` runs the cycle, show no menu: return to it, and it goes on with the next unit. When the user runs `circle:tdd` alone:
 
 > TDD cycle complete for: <unit of work>
 >
 > Options:
 > - Start another cycle: provide the next unit of work
-> - Return to Implementer: type `done`
+> - Stop here: type `done`
 > - Run QA: `circle:qa` to verify implementation and TDD compliance
 
 ## Commit Conventions
@@ -193,7 +204,7 @@ These prefixes are used by `qa` to verify TDD compliance. Do NOT deviate from th
 - **Never** add new tests in the green phase
 - **Never** break tests in the refactor phase
 - **Never** skip the red phase — if the test passes immediately, investigate
-- **Always** run the full test suite, not just the new test
+- **Always** run the tests that depend on the changed code, not just the new test
 - **Always** commit after each phase with the correct prefix
 - **Always** stage only the relevant files per phase (tests in red, implementation in green)
 
