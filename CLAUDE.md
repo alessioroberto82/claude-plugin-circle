@@ -23,6 +23,7 @@ plugins/circle/skills/*/SKILL.md               # Shared Agent Skills
 plugin-ios/                            # iOS companion (Claude and Codex)
 plugin-factory/                        # Claude-only parallel factory companion
 plugin-token-observer/                 # Claude-only token usage observer
+evals/                                 # Fixtures for comparing skill versions or models by hand
 ```
 
 ## Rules

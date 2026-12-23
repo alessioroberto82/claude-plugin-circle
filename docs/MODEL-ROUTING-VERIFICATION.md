@@ -8,7 +8,7 @@ Project settings go in `~/.circle/projects/<project>/config.yaml`.
 
 | Where | Setting | Default |
 |---|---|---|
-| PR review | `pr_review.agent_a.model`, `pr_review.agent_b.model` | `sonnet` |
+| PR review | `pr_review.agent_a` and `pr_review.agent_b`: `model`, `effort` | `sonnet`; no effort passed |
 | Council advisors | `council.advisors.model`, `council.advisors.effort` | `sonnet`; no effort passed |
 | Council critics | `council.critics.model`, `council.critics.effort` | `opus`; no effort passed (the chairman uses the session model) |
 | `circle-factory` roles | `agents.<role>.model`, `agents.<role>.effort` | session model; no effort passed |

@@ -1,5 +1,64 @@
 # Changelog
 
+## v3.9.0 — Three stops, clear gates, shareable test evidence
+
+### Changed defaults
+
+- **`greenfield`**: runs the roles itself and stops three times: requirements, plan with security, result before publishing. It still stops at every failed gate and blocking question. Set `greenfield.checkpoints: every-phase` to confirm after each role as before.
+- **`greenfield`**: accepting the plan also approves local commits on the branch it names. Pushing, opening a PR and commenting need a separate yes to a numbered list.
+- **`council`**: 7 agents instead of 11. One critic, `opus` by default, replaces the five peer reviewers. `council.critics.count` accepts 1 to 5. `council.advisors.model` no longer covers the reviewers: set `council.critics.model` too if you used `inherit`.
+- **`pr-review`**: foundational files are the root AGENTS.md and CLAUDE.md, plus those in `pr_review.foundational_files`.
+- **`impl`, `tdd`**: the full suite runs at the start and at the handoff. Inside a cycle only the tests that depend on the change run. `qa` always runs its own full suite.
+
+### Added
+
+- **`qa`**: a test evidence package in `output/evidence/<ticket>/`, with text ready for a PR, Linear or Jira. Screenshots are recommended, never required: `test_evidence.visual` is `suggest` (default), `on` or `off`.
+- **`ux`, `impl`, `qa`**: a confirmed design link decides the look. `ux` reads it once and writes a spec that the others use. Conflicts with the requirements are shown to the user, not decided.
+- **`pr-review`**: each finding is checked against the diff and its source before it is posted. A reviewer that fails is retried once; after that the review says what was not checked. `effort` is optional for each reviewer.
+- **`triage`**: two approvals (fixes, then publishing), project rules and tests for the fixes, and a check on repeated rounds.
+- **`impl`**: reads the security report before coding, stops on SECURITY BLOCK, warns when there is no report. Accepts bet IDs.
+- **`impl`, `qa`**: a TDD opt-out given by the user for one piece of work is recorded and respected. Tests are still required.
+- **`evals/`**: fixtures to compare two versions or two models by hand.
+
+### Fixed
+
+- **`greenfield`**: gates read one verdict line. A report without a verdict, or with FAIL, no longer passes. After a second failure the user decides.
+- **`greenfield`**: each session keeps its files in its own folder, so two open sessions do not overwrite each other. The folder stays after completion.
+- **Parallel implementation**: each task gets its inputs and merges only when done with passing tests. The full suite runs after the last wave.
+- **`cycle`, `facilitate`**: the cycle plan survives cleanup, and bets are sized in one table.
+- **`qa`**: one verdict vocabulary and one traceability table.
+- **Work summary**: lists other work noticed and not done, instead of rewarding work beyond the request.
+- **Prompt audit**: 17 fixes to instructions that contradicted each other or looked for data that no longer exists.
+- **User docs**: match the current skills; configuration keys that nothing reads are gone.
+
+## circle-factory v0.6.0 — Evidence at review, resume after QA
+
+### Added
+
+- **`factory`**: `approve <id> visual` accepts the visual checks for an item. The final review shows each item's test evidence.
+- **`factory`**: items blocked by QA can be resumed.
+
+### Changed
+
+- **`factory`**: design conflicts are settled at plan approval, and only `ux` opens the design link. An item planned earlier with a design link but no `## Design spec` stops at `impl` until `ux` runs again.
+- **`factory`**: warns when token use is unknown instead of counting zero.
+
+## circle-ios v1.5.0 — Simulator captures
+
+### Added
+
+- **README**: an example of simulator captures for test evidence, to copy into `config.yaml`.
+
+### Changed
+
+- **`ios-review`**: evidence levels replace the point bonuses, and the skill says what decides its model and effort.
+
+## circle-token-observer v0.2.0 — Tokens per model
+
+### Added
+
+- Tokens per model and time since the first request.
+
 ## v3.8.3 — Clearer PRD verdicts, one simplicity question
 
 ### Changed
