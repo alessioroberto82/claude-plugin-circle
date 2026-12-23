@@ -77,7 +77,7 @@ These run multi-step workflows and stop where a decision is yours.
 | `/circle:tdd` | Enforces strict red-green-refactor TDD cycle. Write a failing test, make it pass, refactor. Used standalone or as sub-workflow of the Implementer |
 | `/circle:shard` | Splits large documents into smaller pieces (called "shards") so roles can work with just the part they need |
 | `/circle:skills-discovery` | Discovers and installs third-party skills with security-gated validation |
-| `/circle:council` | Pressure-tests a hard decision through 5 analytical lenses, blind peer review, and a chairman verdict — for trade-offs with 2+ viable options |
+| `/circle:council` | Pressure-tests a hard decision through 5 analytical lenses, blind critique, and a chairman verdict — for trade-offs with 2+ viable options |
 | `/circle` or `circle:status` | Shows project status: what phase you're in, what's been done, and what roles are available. Pass `detailed` for version info and dependency status. |
 
 > **Token** = the unit of text that AI models process. Fewer tokens means faster responses and lower cost.
