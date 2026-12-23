@@ -96,18 +96,25 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 2. **Read architecture and requirements**: Understand what to build and how
 
-3. **Simplicity Assessment**: Before writing any code, evaluate the design for overcomplication:
+3. **Simplicity Assessment**: Before writing any code, evaluate the design for overcomplication. Run the three checks first, then ask at most one question:
 
    Read the architecture (`arch/architecture.md`) and the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`), then assess:
 
-   **a) Scope check**: Does the design contain components, services, or modules not directly required by Must Have work items? If yes, list them and ask the user:
-   > "These components are in the architecture but not traced to MVP work items: {list}. Proceed with full design, or simplify?"
+   **a) Scope check**: Does the design contain components, services, or modules not directly required by Must Have work items? If yes, list them.
 
-   **b) Technology check**: Does the design introduce infrastructure (containers, orchestration, message queues, caching layers, managed services) not strictly necessary for an MVP? If yes, propose the simplest alternative:
-   > "The architecture specifies {technology}. For MVP, {simpler alternative} would suffice. Proceed with original, or simplify?"
+   **b) Technology check**: Does the design introduce infrastructure (containers, orchestration, message queues, caching layers, managed services) not strictly necessary for an MVP? If yes, name the simplest alternative for each.
 
-   **c) Dependency check**: Count external dependencies introduced by the design. If more than what's strictly needed for MVP requirements, flag:
-   > "The design introduces {N} external dependencies. {list of potentially unnecessary ones} could be deferred post-MVP. Proceed, or simplify?"
+   **c) Dependency check**: Count external dependencies introduced by the design. If there are more than the MVP requirements strictly need, list the ones that could be deferred post-MVP.
+
+   If the checks find nothing, say so in one line and continue without asking. Otherwise ask one question that covers every finding:
+   > "The design could be simpler in {N} places:
+   > - Not traced to MVP work items: {components}
+   > - Simpler alternative available: {technology} → {alternative}
+   > - Could be deferred post-MVP: {dependencies}
+   >
+   > Proceed with the full design, simplify all of these, or only some (which)?"
+
+   Leave out the lines that have no finding.
 
    This assessment is **advisory** — the user decides whether to proceed or simplify. If the user chooses to simplify, note the simplifications in the implementation notes.
 

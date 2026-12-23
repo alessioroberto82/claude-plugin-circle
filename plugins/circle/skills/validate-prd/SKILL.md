@@ -58,8 +58,10 @@ If PRD is missing after applying the discovery rules above: "PRD not found. Run 
 
    **Check 2 — Requirements Coverage**
    If `requirements.md` exists, extract all functional requirements (FR-*) and verify each has at least one corresponding work item in the PRD.
+   Classify each uncovered requirement. It is **essential** when the PRD's Vision or one of its Goals cannot be met without it, when the requirements call it mandatory, or when it covers a legal, security or data-safety obligation. Otherwise it is **minor**. If the documents do not settle it, treat it as essential and say what is unclear.
    - PASS: Every FR-* is addressed by a work item
-   - PARTIAL: Some requirements lack work items (list which)
+   - PARTIAL: Only minor requirements lack work items (list each with the reason it is minor)
+   - FAIL: One or more essential requirements lack work items (list each with the reason it is essential)
    - SKIP: No requirements.md available
 
    **Check 3 — Traceability**
@@ -90,8 +92,8 @@ If PRD is missing after applying the discovery rules above: "PRD not found. Run 
    **Check 8 — Overall Quality**
    Weighted assessment across all checks:
    - Any check 1-4 = FAIL → **NEEDS REVISION** (blocker)
-   - All checks 1-4 = PASS, with warnings on 5-7 → **PASS with notes**
-   - All checks PASS → **PASS**
+   - No FAIL, but check 2 = PARTIAL or any check 5-7 = WARN → **PASS with notes**
+   - Everything else (all PASS, or check 2 = SKIP) → **PASS**
 
 4. **Generate validation report**:
 
@@ -107,7 +109,7 @@ If PRD is missing after applying the discovery rules above: "PRD not found. Run 
    | # | Check | Verdict | Details |
    |---|---|---|---|
    | 1 | Completeness | {PASS/FAIL} | {details} |
-   | 2 | Requirements Coverage | {PASS/PARTIAL/SKIP} | {details} |
+   | 2 | Requirements Coverage | {PASS/PARTIAL/FAIL/SKIP} | {details} |
    | 3 | Traceability | {PASS/FAIL} | {details} |
    | 4 | Measurability | {PASS/FAIL} | {details} |
    | 5 | Density | {PASS/WARN} | {details} |
@@ -120,12 +122,12 @@ If PRD is missing after applying the discovery rules above: "PRD not found. Run 
    {Or "None — no blocking issues found."}
 
    ## Suggestions (optional improvements)
-   {List each WARN with: what could be improved and why}
+   {List each WARN, and each minor requirement from a PARTIAL, with: what could be improved and why}
    {Or "None."}
 
    ## Next Steps
    {If NEEDS REVISION}: Fix blockers above, then re-run `circle:validate-prd`
-   {If PASS}: Proceed to `circle:arch` for architecture design.
+   {If PASS or PASS with notes}: Proceed to `circle:arch` for architecture design.
    ```
 
 5. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/prd-validation-report.md`
