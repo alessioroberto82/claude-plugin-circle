@@ -25,7 +25,7 @@ When either condition fails, fall back to sequential impl (current behavior, no 
 
 ### Execution Protocol
 
-1. Display the wave plan to the user:
+1. Run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) once with the user, then display the wave plan:
    ```
    Parallel implementation plan:
    Wave 1 (parallel, max {max_agents}): TASK-001, TASK-002, TASK-003
@@ -36,10 +36,28 @@ When either condition fails, fall back to sequential impl (current behavior, no 
 2. For each wave:
    a. Launch `min(wave_size, parallel.max_agents)` delegates in one wave:
       - Request worktree isolation through the host's supported mechanism
-      - Each with prompt: `circle:impl TASK-xxx`
-      - Each uses the current host session configuration.
+      - Each uses the current host session configuration
+      - Each gets this prompt, with absolute paths and every placeholder filled:
+        ```text
+        circle:impl TASK-xxx
+        BASE: {BASE}
+        Session: {SESSION_ID}
+        Task shard: {exact path of the TASK-xxx file in BASE/shards/sessions/{SESSION_ID}/tasks/}
+        Architecture: {BASE}/output/arch/architecture.md
+        Security report: {BASE}/output/security/{filename from Gate 1}
+        Write the notes to: {BASE}/output/impl/implementation-notes-TASK-xxx-{date}.md
+        Simplicity Assessment, already answered by the user: {answer, or "no findings"}
+
+        Work only in your worktree and commit there. Do not push, open a PR or write to
+        external services. No user is present: when you would ask something, do not guess;
+        stop and report BLOCKED with the question.
+
+        Final line, exactly one of:
+          RESULT: DONE tests=<command: n passed, n failed>
+          RESULT: BLOCKED <question or reason> tests=<command: n passed, n failed | not run>
+        ```
    b. Wait for all agents in the wave to complete
-   c. For each completed agent, merge into the feature branch:
+   c. Merge into the feature branch only the tasks that report `DONE` with tests run and none failed:
       ```
       git merge <worktree-branch> --no-ff -m "merge: TASK-xxx implementation"
       ```
@@ -53,7 +71,8 @@ When either condition fails, fall back to sequential impl (current behavior, no 
 
       Resolve conflicts manually, then type 'next' to continue merging.
       ```
-   f. After all merges in wave complete, advance to next wave
+   f. If a task was not merged (`BLOCKED`, tests failed or not run, or no readable `RESULT:` line): stop and show the user, per task, the question or failure and the worktree. Relaunch the task with the user's answer added to its prompt, in the same worktree when the host allows it, and continue from step b; or the user finishes and merges it by hand.
+   g. Start the next wave only when every task in this one is merged
 
 3. After all waves complete: advance to QA step
 
@@ -100,7 +119,7 @@ When parallel impl is active, add `parallel` to the session entry in `sessions[S
 | Scenario | Behavior |
 |----------|----------|
 | Merge conflict | Pause workflow, show conflict files, wait for user resolution |
-| Agent failure | Log failure, continue other agents in wave, report at wave end |
+| Agent failure, `BLOCKED` or tests not passing | Do not merge it; let the other agents finish; stop at wave end and show the user |
 | All agents in wave fail | Pause workflow, suggest manual intervention |
 
 ---

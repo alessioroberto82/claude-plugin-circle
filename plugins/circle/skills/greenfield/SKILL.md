@@ -181,7 +181,7 @@ The optional phase values are placeholders; persist the actual selections and re
 Also update the root `updated` field in `session-state.json`.
 
 **Session fields** (created when first needed, never pre-created; sessions started before they existed have none and need no migration — a missing `gate_events` is an empty list):
-- `gate_events`: append-only list written by Gate 1 and Gate 2 (Quality Gates), one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
+- `gate_events`: append-only list written by Gate 1 and Gate 2 (Quality Gates), one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. A missing or unclear verdict is not a decision and adds no entry. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
 - `run_key`: `{SESSION_ID}-{created as YYYYMMDDTHHMMSS}-{6 random hex}`, allocated once by the Retro step. It is valid only if it matches `^[A-Za-z0-9-]+-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$` AND starts with `{SESSION_ID}-`; otherwise treat it as absent and allocate a new one. It is an identifier, not a secret, and never used for authorization.
 - `design_link`: the `https` design link found by scope that the user confirmed (Scope checkpoint routing). When present, `skip` at `ux` is refused.
 - `retro`: `{status: pending|written|write_failed|skipped, report_path: "retro-{run_key}.md", proposals: []}`. `report_path` is relative to `$BASE/output/`. `proposals`: entries defined in `retrospective.md`.
@@ -216,7 +216,7 @@ After completion, type one of:
 
 ### Role Sequence Detail
 
-Output paths below are relative to `$BASE/output/`, where each role saves (see the role's SKILL.md). E2E alone writes inside the session directory:
+Output paths below are relative to `$BASE/output/`, where each role saves. Filenames are those of the software domain; for other domains use the ones in the role's SKILL.md. E2E alone writes inside the session directory:
 
 | Step | Role | Purpose | Input | Output |
 |---|---|---|---|---|
@@ -227,7 +227,7 @@ Output paths below are relative to `$BASE/output/`, where each role saves (see t
 | 5 | **Architecture Owner** | Design architecture | PRD when one exists, otherwise scope requirements; UX if available | `arch/architecture.md` |
 | 6 | **Security Guardian** | Security audit | Architecture | `security/security-audit.md` |
 | 7* | **Facilitator** | Cycle planning | PRD when one exists, otherwise scope requirements; Architecture | `facilitate/cycle-plan-{date}.md` |
-| 8 | **Implementer** | Implement | Architecture; PRD when one exists, otherwise scope requirements | Code in repo + `impl/implementation-notes-{date}.md` |
+| 8 | **Implementer** | Implement | Architecture; PRD when one exists, otherwise scope requirements | Code in repo + `impl/implementation-notes-*.md` (one per task when sharded) |
 | 9 | **Quality Guardian** | Test & validate | Requirements + Code | `qa/test-report-{date}.md` |
 | 10* | **E2E Author** | Automate acceptance scenarios in the E2E suite | Scenarios + QA report | `sessions/{SESSION_ID}/e2e/e2e-report-{date}.md` + tests in the suite worktree |
 | 11* | **Facilitator (retrospective)** | Retrospective from session-owned evidence | Session entry + session-owned artifacts + gate_events | `retro-{run_key}.md` |
@@ -244,10 +244,10 @@ Greenfield runs the retrospective itself (see `retrospective.md`); the user does
 
 At `retro`, follow `retrospective.md` instead of steps 1–3.
 
-1. Verify the expected output file (Role Sequence table) exists under `$BASE/output/` and was modified after the session's last checkpoint timestamp (an older file belongs to an earlier run)
+1. Verify the expected output file (Role Sequence table) exists under `$BASE/output/` and was modified after the session's last checkpoint timestamp and after the last `gate_events` entry of this step's gate (an older file belongs to an earlier run or was already judged)
 2. If missing or older: "Output not found at {path}. Run `circle:{name}`, then type 'next' again." Do not advance. Every 'next' re-runs this check; there is no override (optional phases use 'skip').
 3. If found at `scope`, and the session has an `optional_phases.refine` key, apply **Scope checkpoint routing** below before advancing.
-4. If found: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
+4. If found, apply the step's gate (Quality Gates) when it has one. If the gate passes, or there is none: update the session entry in `sessions[SESSION_ID]` (checkpoint, current_step, completed_steps, artifacts), advance to next step
 
 **`skip`**:
 - Only allowed for optional phases (refine, ux, facilitate, validate-prd, e2e, retro)
@@ -352,7 +352,7 @@ Completed:
 After the validate-prd step:
 1. If `validate_prd` is `false` in `sessions[SESSION_ID].optional_phases` (step was skipped): skip this gate entirely and advance to the next step.
 2. Read `$BASE/output/qa/prd-validation-report.md`
-3. If verdict is "NEEDS REVISION":
+3. If verdict is "NEEDS REVISION", add the checkpoint `{step: "validate-prd", timestamp, status: "needs_revision"}`, then show:
    ```
    PRD VALIDATION GATE FAILED
    The PRD Validator found blocking issues.
@@ -361,7 +361,7 @@ After the validate-prd step:
 
    Fix the issues with circle:refine, then re-run circle:validate-prd.
    ```
-4. Update `sessions[SESSION_ID]` with `current_step: "refine"` and add a checkpoint entry, then loop back to the refine step
+4. Unless the Round limit applies, set `current_step: "refine"` and loop back to the refine step
 5. If PASS or PASS with notes: advance to next step (ux or arch)
 
 ### Gate 1: Security P0 Block
@@ -374,8 +374,9 @@ After the security review step:
    - any other / unknown → `security-audit.md` (fallback)
 
    This must match the filename written by the `security` skill (see `../security/SKILL.md` Domain-Specific Behavior).
-2. Read `$BASE/output/security/{filename}`
-3. If the document contains "P0" severity issues:
+2. Read the `**Verdict**:` line of `$BASE/output/security/{filename}`. Only this line decides; the text "P0" elsewhere in the report does not.
+3. `SECURITY PASS` or `SECURITY PASS with warnings`: append `{gate: "security", attempt, decision: "pass", at}` to `sessions[SESSION_ID].gate_events` (Session fields), then advance.
+4. `SECURITY BLOCK`: append `{gate: "security", attempt, decision: "p0_block", at}`, do not advance to the Implementer, and show:
    ```
    SECURITY GATE FAILED
    P0 critical issues found in security audit.
@@ -383,11 +384,18 @@ After the security review step:
 
    Review: ~/.circle/projects/{project}/output/security/{filename}
 
-   Resolve the issues, then type 'next' to re-run security review.
+   Resolve the issues, re-run circle:security, then type 'next'.
    ```
-   Before showing this message, append `{gate: "security", attempt, decision: "p0_block", at}` to `sessions[SESSION_ID].gate_events` (Session fields).
-4. Do NOT advance to the Implementer until P0 issues are resolved
-5. If there is no P0: append `{gate: "security", attempt, decision: "pass", at}` to `gate_events`, then advance
+   Then apply the Round limit.
+5. Anything else (no verdict line, an unfilled template line, another value): log nothing, do not advance, and show:
+   ```
+   SECURITY GATE: NO CLEAR VERDICT
+   {The report has no verdict line. | The verdict line reads "{text}".}
+
+   Review: ~/.circle/projects/{project}/output/security/{filename}
+
+   Re-run circle:security, then type 'next'.
+   ```
 
 ### Gate 2: QA Reject Block
 
@@ -398,9 +406,10 @@ After the Quality Guardian's final verification:
    - `personal` → `progress-report`
    - any other / unknown → `test-report` (fallback)
 
-   This must match the prefix written by the `qa` skill (see `../qa/SKILL.md` Domain-Specific Behavior). The skill writes `{prefix}-{date}.md`.
-2. Locate the most recent report under `$BASE/output/qa/{prefix}-*.md` (highest mtime, or fall back to lexicographic sort on `{date}` since the skill uses ISO-style date stamps).
-3. If verdict is "REJECT":
+   This must match the prefix written by the `qa` skill (see `../qa/SKILL.md` Verification Mode). The skill writes `{prefix}-{date}.md`.
+2. Locate the most recent report under `$BASE/output/qa/{prefix}-*.md` (highest mtime, or fall back to lexicographic sort on `{date}` since the skill uses ISO-style date stamps) and read its `## Verdict:` line.
+3. `PASS` or `CONDITIONAL PASS`: append `{gate: "qa", attempt, decision: "accept", at}` to `gate_events`, then advance.
+4. `REJECT`: append `{gate: "qa", attempt, decision: "reject", at}` and show:
    ```
    QA GATE FAILED
    The Quality Guardian has rejected the implementation.
@@ -409,9 +418,25 @@ After the Quality Guardian's final verification:
 
    Fix the issues with circle:impl, then re-run QA.
    ```
-   Before showing this message, append `{gate: "qa", attempt, decision: "reject", at}` to `sessions[SESSION_ID].gate_events` (Session fields).
-4. Loop back to Implementer step
-5. If the verdict is not REJECT: append `{gate: "qa", attempt, decision: "accept", at}` to `gate_events`, then advance
+   Unless the Round limit applies, loop back to the Implementer step.
+5. Anything else (no verdict line, an unfilled template line, another value such as FAIL): log nothing, stay at qa, and show:
+   ```
+   QA GATE: NO CLEAR VERDICT
+   {The report has no verdict line. | The verdict line reads "{text}".}
+
+   Review: ~/.circle/projects/{project}/output/qa/{report-filename}
+
+   Re-run circle:qa, then type 'next'.
+   ```
+
+### Round limit
+
+After each failure, count that gate's failures since it last passed: `p0_block` or `reject` entries in `gate_events`; for PRD validation, checkpoints with `status: "needs_revision"`. From the second failure on, keep `current_step` at the gate's step and show the user:
+- what remains: the blocking findings of the latest report;
+- what was tried: the changes made since the previous failure;
+- the options: another round with the user's guidance, back to an earlier step to change the design or reduce the scope, or pause.
+
+Wait for the answer, and ask again on resume. No option passes the gate: security and QA advance only on a new report with a passing verdict. PRD validation is optional, so there the user may also `skip`.
 
 ---
 
@@ -451,7 +476,7 @@ When all steps are completed:
    - [ ] Commit changes
    - [ ] If the E2E step ran: push the E2E suite branch and open its PR with the drafted body (merge the app PR first)
    - [ ] Push: if `no-mistakes` is installed (check with `command -v no-mistakes`), push via `git push no-mistakes <branch>` to run the pre-PR validation gate (review/test/lint/docs); otherwise `git push origin <branch>`
-   - [ ] Create a pull request with the body from the impl notes' `## PR description (draft)`, after the user approves it (with `no-mistakes`, the gate opens a clean PR for you once every check is green)
+   - [ ] Create a pull request with the body from the impl notes' `## PR description (draft)` (several notes files: merge their drafts into one), after the user approves it (with `no-mistakes`, the gate opens a clean PR for you once every check is green)
    - [ ] Run `circle:pr-review <PR>` for multi-agent review with AGENTS.md or CLAUDE.md compliance
    - [ ] Merge to main branch
    - [ ] Update Linear cycle

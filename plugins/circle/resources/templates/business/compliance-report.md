@@ -9,6 +9,8 @@
 
 ## Executive Summary
 
+**Verdict**: [SECURITY BLOCK / SECURITY PASS with warnings / SECURITY PASS]
+
 **Compliance Status**:
 - GDPR: ⚠️ Partially Compliant / ✅ Compliant / ❌ Non-Compliant
 - CCPA: ⚠️ Partially Compliant / ✅ Compliant / ❌ Non-Compliant
@@ -17,9 +19,8 @@
 **Risk Level**: 🔴 High / 🟡 Medium / 🟢 Low
 
 **Key Findings**:
-- [Finding 1]
-- [Finding 2]
-- [Finding 3]
+- [P0/P1]: [One line per P0 and P1 finding]
+- [Other findings]
 
 **Recommendation**: [Action needed]
 

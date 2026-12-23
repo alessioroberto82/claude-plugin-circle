@@ -10,9 +10,12 @@
 
 ## Executive Summary
 
+**Verdict**: [SECURITY BLOCK / SECURITY PASS with warnings / SECURITY PASS]
+
 **Overall Privacy Score**: X/10 ([High/Moderate/Low] risk)
 
 **Key Findings**:
+- [P0/P1]: [One line per P0 and P1 finding]
 - X accounts with weak or reused passwords
 - Y accounts exposed in data breaches
 - Digital footprint: [High/Medium/Low]

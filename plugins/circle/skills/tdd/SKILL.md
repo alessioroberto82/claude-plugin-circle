@@ -51,7 +51,7 @@ Accept parameter: `<unit-of-work>` — a description of what to implement. Can b
 - A work item: "Enable users to..."
 - A feature: "Add password validation to the login form"
 - A bugfix: "Fix null pointer when user has no profile"
-- A task shard: `TASK-001` (loaded from `~/.circle/projects/{project}/shards/tasks/`)
+- A task shard: `TASK-001` (`TASK-001.md` or `TASK-001-{slug}.md`, loaded from the path the caller gives; otherwise, in an orchestrated session, from `~/.circle/projects/{project}/shards/sessions/{SESSION_ID}/tasks/`; otherwise from `~/.circle/projects/{project}/shards/tasks/`)
 
 If no parameter: ask the user what to implement.
 
