@@ -35,6 +35,7 @@ Read from `~/.circle/projects/{project}/output/`:
 - Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - Architecture: `arch/architecture.md`
 - Implementation notes: every `impl/implementation-notes-*.md` of the work under verification; sharded work has one file per task. A missing `## Lean Check` section in these notes is a P2 finding (impl step 7b writes it).
+- Design spec: `## Design spec` and `## Design conflicts` in `ux/ux-design.md`, when present. It belongs to this work only when its `**Source**` is the design link the caller gives or one listed under `## Design references` in the scope document; otherwise ignore it.
 - If requirements missing: "Requirements needed for test planning. Run `circle:scope` first."
 - **Upstream for self-verification**: `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 
@@ -244,9 +245,11 @@ Flag: an automatic or host-specific install instruction = P1
 
 ### Verification Mode (after implementation)
 
+When the change is code, read `../../resources/test-evidence.md` first and settle whether visual checks run, so that no question comes up midway.
+
 1. **Run existing tests**: Execute the test suite and capture results. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
 
-2. **Verify against requirements**: Check each acceptance criterion
+2. **Verify against requirements**: Turn each acceptance criterion into a scenario (`test-evidence.md`) and check it, reusing the results of step 1
 
    **2b. Lean Review (optional)**: Before the verdict is written, check whether the host lists the `ponytail` skill.
    - Listed: run its review skill on the implementation diff. Each "Must fix" finding enters the QA findings with the severity qa assigns by its own rules. "Should fix", "Nice to have" and the "Lean: -N lines" line go into the report as information; they never block or reject.
@@ -313,7 +316,7 @@ Flag: an automatic or host-specific install instruction = P1
    **A) Scope Drift Detection:**
    - Map all Must Have work items from the requirements source (when using scope, cover its functional requirements and acceptance criteria)
    - Scan implemented code for routes, endpoints, services, modules, and configurations
-   - For each implemented component, trace it back to a requirements work item
+   - For each implemented component, trace it back to a requirements work item, or to the design spec for what only concerns its look
    - Produce a traceability table in the test report:
      ```markdown
      ## Scope Drift Analysis
@@ -350,9 +353,15 @@ Flag: an automatic or host-specific install instruction = P1
    - Circular dependency → P0
    - Review point neither covered nor declined, stale description, open unverified claim → P1
 
+   **6b. Design and visual check**:
+   - **Design spec present**: always compare the changed code with it. A missing component or state, or wrong visible text, is P1; any other difference in look is P2. Where a design conflict has a decision, check against the decision. Code that settles a conflict nobody decided is P1. Do not open the design link.
+   - **Visual checks on for this run**: do them as `test-evidence.md` describes, unless a P0 is already open: the code will change, so mark them `Not run: open P0`. A real defect they show is a finding like any other. A check that was not done is not a finding and does not change the verdict.
+
 7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/requirements.md` or `refine/PRD.md`.
 
-8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal). All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6, where any P0 means REJECT.
+8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal). All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6b, where any P0 means REJECT.
+
+   **8b. Evidence package**: When the change is code, write the package described in `test-evidence.md`.
 
 9. **MCP Integration** (if available):
    - **Linear**: Link test results to issues, comment on verification outcomes
@@ -365,8 +374,10 @@ Flag: an automatic or host-specific install instruction = P1
    > **Quality Guardian — Complete.**
    > Verdict: **{PASS/CONDITIONAL PASS/REJECT}**
    > Output saved to: `~/.circle/projects/{project}/output/qa/`
+   > {If the change is code: "Evidence: `{evidence folder}`. {Visual check line of the report}."}
    > {If REJECT: "P0 issues must be resolved. Run `circle:impl` to fix."}
    > {If PASS: "Ready for merge. Commit, push, and create a PR. Then run `circle:pr-review <PR>` for multi-agent review with AGENTS.md or CLAUDE.md compliance."}
+   > {If not REJECT, the change is code and no caller handles publishing: "The evidence text is ready to paste. Name a PR or an issue to have it posted there after your yes."}
 
 ## Circle Principles
 - Data over opinions: run tests, measure coverage, report facts

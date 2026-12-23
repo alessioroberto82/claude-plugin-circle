@@ -32,9 +32,10 @@ You automate what was agreed, nothing more. Every test traces to an acceptance s
 
 ## Input Prerequisites
 
-Read from `~/.circle/projects/{project}/output/`, also inside a greenfield session: only your own report goes under `sessions/{SESSION_ID}/`. When your caller names other input paths, use those:
+Read from `~/.circle/projects/{project}/output/`. When your caller names other input paths, use those:
 - Acceptance scenarios: the ticket's Given/When/Then scenarios, from the linked issue, or the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md`, otherwise `scope/requirements.md`)
 - QA report: the most recent `qa/test-report-*.md`; use its "E2E coverage" section when present
+- Evidence: `report.md` in the work's folder under `evidence/`, when present; use its scenario IDs
 - If no scenarios are found: "No acceptance scenarios found. Add them to the ticket or run `circle:scope` first."
 
 Also check for project config: `~/.circle/projects/{project}/config.yaml`
@@ -68,7 +69,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 8. **Run locally**: Run the new tests with the suite's own command. Report what passed, what failed, and the exact command. If the run cannot happen locally (missing device, credentials, build), say so — do not report the tests as passing.
 
-9. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md` (inside a greenfield session: `sessions/{SESSION_ID}/e2e/`):
+9. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md`:
    ```markdown
    # E2E Report: {ticket}
 
@@ -77,7 +78,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    ## Scenario Coverage
    | Scenario | Test | Status | Notes |
    |---|---|---|---|
-   | {title} | {file::test} | Covered / Not covered / Failing | {reason} |
+   | {ID and title} | {file::test} | Covered / Not covered / Failing | {reason} |
 
    ## Reuse Survey
    {REUSE / EXTEND / NEW per unit}
