@@ -103,6 +103,31 @@ NAMES
   run "$SH" "$r" "$T/home/.circle/projects/given1" >/dev/null; [ ! -e "$(P given1)" ] || bad "$SH: migration ran for given BASE"
   mkdir -p "$T/h2"; mkrepo "$T/w/nocfg"
   out=$(cd "$T/w/nocfg" && HOME=$T/h2 PATH=$STUB:$PATH "$SH" "$T/pre.sh" 2>&1); expect "no config dir" "$out" "$T/h2/.circle/projects/nocfg|nocfg"
+  # 8. conflicting legacy copies: non-zero status, nothing created
+  mkdir -p "$T/home/.claude/circle/projects/clash" "$T/home/.codex/circle/projects/clash"
+  echo a > "$T/home/.claude/circle/projects/clash/f"; echo b > "$T/home/.codex/circle/projects/clash/f"
+  mkrepo "$T/w/clash"
+  (cd "$T/w/clash" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) && bad "$SH: legacy conflict returned success"
+  [ ! -e "$(P clash)" ] || bad "$SH: legacy conflict created BASE"
+  (cd "$T/w/mig" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/pre.body" >/dev/null 2>&1) || bad "$SH: normal run returned a failure"
+  # 9. custom project name known only to a legacy config: found, migrated; ignored once the new folder exists
+  mkdir -p "$T/home/.claude/circle/projects/oldname"
+  printf 'project:\n  repo: o/renamed\n' > "$T/home/.claude/circle/projects/oldname/config.yaml"
+  mkrepo "$T/w/renamed"; $G -C "$T/w/renamed" config remote.origin.url git@github.com:o/renamed.git
+  mkdir -p "$(P renamed)"; expect "legacy name, new folder exists" "$(run "$SH" "$T/w/renamed")" "$(P renamed)|renamed"
+  rmdir "$(P renamed)"; expect "legacy custom name" "$(run "$SH" "$T/w/renamed")" "$(P oldname)|oldname"
+  [ -f "$(P oldname)/config.yaml" ] || bad "$SH: legacy custom name not migrated"
+  expect "legacy custom name, second run" "$(run "$SH" "$T/w/renamed")" "$(P oldname)|oldname"
+  # 10. a legacy name owned by another repository in the new root is not used
+  mkdir -p "$(P taken)" "$T/home/.claude/circle/projects/taken"
+  printf 'project:\n  repo: org2/api\n' > "$(P taken)/config.yaml"
+  printf 'project:\n  repo: org1/api\n' > "$T/home/.claude/circle/projects/taken/config.yaml"
+  mkrepo "$T/w/backend"; $G -C "$T/w/backend" config remote.origin.url git@github.com:org1/api.git
+  expect "legacy name taken" "$(run "$SH" "$T/w/backend")" "$(P backend)|backend"
+  # 11. the ios-review save line after a conflict creates nothing
+  { cat "$T/pre.body"; grep 'mkdir -p "$BASE/output/ios-review"' "$ROOT/plugin-ios/skills/ios-review/SKILL.md"; } > "$T/ios.sh"
+  (cd "$T/w/clash" && HOME=$T/home PATH=$STUB:$PATH "$SH" "$T/ios.sh" >/dev/null 2>&1)
+  [ ! -e "$(P clash)" ] || bad "$SH: ios-review created BASE after a conflict"
   echo "shell $SH done"
 done
 [ $FAIL -eq 0 ] && echo "PASS" || { echo "$FAIL failure(s)"; exit 1; }
