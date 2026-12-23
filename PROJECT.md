@@ -4,7 +4,7 @@ Holacracy-based Agent Skills plugin for Claude Code and Codex with distributed r
 
 ## Overview
 
-Circle is a pure Markdown plugin that provides a circle of AI roles to help build software — from initial idea through to working code. The core plugin ships 21 shared Agent Skills: 10 holacracy roles and 11 utilities, including the status dashboard.
+Circle's core is a pure Markdown plugin that provides a circle of AI roles to help build software — from initial idea through to working code. The core plugin ships 21 shared Agent Skills: 10 holacracy roles and 11 utilities, including the status dashboard.
 
 The core is domain-agnostic: platform-specific review capabilities are packaged as companion plugins that register via a frontmatter extensibility contract. The companion plugin `circle-ios` ships alongside core in this repository and supplies iOS/Swift review via the same monorepo marketplace listing. See [`plugins/circle/resources/extensibility.md`](plugins/circle/resources/extensibility.md) for the contract.
 
@@ -20,7 +20,8 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 | Plugin system | Claude Code and Codex | Manifests in `plugins/circle/.claude-plugin/` and `plugins/circle/.codex-plugin/` |
 | Marketplace | Claude and Codex | Listings in `.claude-plugin/` and `.agents/plugins/` |
 | Version control | Git | GitHub-hosted at `alessioroberto82/claude-plugin-circle` |
-| CI/CD | None | No build step, no tests, no CI pipeline |
+| CI/CD | GitHub Actions | `.github/workflows/release-circle.yml` publishes a Circle release when a `vX.Y.Z` tag is pushed. Nothing runs on pull requests |
+| Checks | Run by hand | `claude plugin validate` for the plugins and marketplace, `scripts/check-project-resolver.sh` for the shared project resolver |
 
 ## Structure
 
@@ -32,6 +33,10 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 │   ├── .codex-plugin/     — Codex manifest
 │   ├── commands/          — Claude-only /circle alias
 │   ├── resources/         — Shared resources
+│   │   ├── extensibility.md — Platform-review extensibility contract
+│   │   ├── governance-protocol.md — Tension and new-role protocol
+│   │   ├── handoff-digest-template.md — Digest handoff format
+│   │   ├── skill-security-criteria.md — Third-party skill security criteria
 │   │   ├── soul.md        — Team principles (loaded by every role)
 │   │   ├── guardrails.md  — Guardrail definitions
 │   │   ├── deps-manifest.yaml — Core dependency registry (source of truth)
@@ -39,6 +44,7 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 │   │   └── templates/     — Output templates (docs/, software/, business/, personal/)
 │   └── skills/            — 21 shared Agent Skills
 │       ├── arch/          — Architecture Owner
+│       ├── council/       — Multi-perspective analysis of a hard decision
 │       ├── pr-review/     — Multi-agent PR review with platform-review dispatch
 │       ├── cycle/         — Cycle planning ceremony
 │       ├── docs/          — Documentation Steward
@@ -58,18 +64,29 @@ The plugin follows a zero-footprint principle: it never adds files to the user's
 │       ├── triage/        — PR comment triage
 │       ├── ux/            — Experience Designer
 │       └── validate-prd/  — PRD Validator
-├── plugin-ios/            — Companion plugin source (namespace: circle-ios)
-├── plugin-factory/        — Companion plugin source (namespace: circle-factory)
-│   ├── .claude-plugin/    — Companion manifest (plugin.json)
+├── plugin-ios/            — iOS companion for Claude and Codex (namespace: circle-ios)
+│   ├── .claude-plugin/    — Claude manifest
+│   ├── .codex-plugin/     — Codex manifest
 │   ├── resources/         — Companion-specific resources
-│   │   └── deps-manifest.yaml — iOS/Swift dependency registry
+│   │   ├── deps-manifest.yaml — iOS/Swift dependency registry
+│   │   └── project-resolver.md — Checked copy of the core project resolver
 │   └── skills/
 │       └── ios-review/    — iOS platform review (registers via metadata.platform_review)
+├── plugin-factory/        — Parallel factory companion, Claude only (namespace: circle-factory)
+│   ├── .claude-plugin/    — Claude manifest
+│   └── skills/
+│       └── factory/       — Runs several work items through the roles in parallel
+├── plugin-token-observer/ — Token usage observer, Claude only
+│   ├── .claude-plugin/    — Claude manifest
+│   ├── hooks/             — Hook registration (JavaScript)
+│   └── tests/             — Observer tests (TypeScript)
+├── scripts/               — Repository checks
+├── .github/workflows/     — Release workflow
 ├── docs/                  — Documentation
 │   ├── CHANGELOG.md       — Release history
 │   ├── CUSTOMIZATION.md   — Configuration guide
 │   ├── GETTING-STARTED.md — Onboarding guide
-│   ├── extensibility.md   — Platform-review extensibility contract
+│   ├── CODEX.md           — Codex guide
 │   ├── adr/               — Architecture Decision Records
 │   └── plans/             — Design documents
 └── CLAUDE.md              — Project coding standards
@@ -95,7 +112,7 @@ What would you explicitly not change about the current approach?
 
 ## Decisions
 
-- **Pure Markdown, no build**: The plugin is entirely Markdown files with YAML frontmatter. No compilation, no tests, no CI. [USER]: Why was this approach chosen over a code-based plugin?
+- **Pure Markdown core, no build**: The core plugin is Markdown files with YAML frontmatter, YAML configuration and JSON manifests. No compilation. CI only publishes releases. [USER]: Why was this approach chosen over a code-based plugin?
 - **Holacracy model**: Roles follow holacracy principles — distributed authority, clear accountabilities, no job titles. [USER]: What drove the choice of holacracy over other team models?
 - **Zero repo footprint**: All outputs go to `~/.circle/projects/` — the plugin never writes to the user's repository. [USER]: What motivated this constraint?
 - **Shape Up planning**: Appetite-based sizing (cappuccino/sandwich/hutspot) and cycle-based planning instead of sprints and story points. [USER]: Why Shape Up over Scrum or Kanban?

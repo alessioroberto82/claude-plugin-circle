@@ -5,7 +5,7 @@
 Before handoff, verify your output covers upstream requirements. This closes the feedback loop between roles and catches gaps before they compound downstream.
 
 ### When to Run
-- **Default**: enabled for all work roles
+- **Default**: enabled for the roles in the table below
 - **Skip if**: project config has `guardrails.self_check: false`
 - **Skip if**: upstream artifact does not exist (graceful degradation — do not block the role)
 

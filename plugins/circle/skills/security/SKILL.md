@@ -124,21 +124,23 @@ These are suggestions, not blocks — proceed with or without them. If a suggest
 
 8. **Generate report**: Use the domain-appropriate template from `../../resources/templates/{domain}/{filename}`. Write to `~/.circle/projects/$PROJECT_NAME/output/security/{filename}` where `{filename}` is `security-audit.md` (software), `compliance-report.md` (business), or `privacy-audit.md` (personal)
 
-9. **MCP Integration** (if available):
+9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. Append the `## Traceability` section to the saved report. A component without threat analysis is a gap in the audit, not a finding: it does not change the severity counts or the gate decision below.
+
+10. **MCP Integration** (if available):
    - **Linear**: Link security findings to issues, create P0/P1 issues for critical findings
      **Approval gate (every Linear write):** before each create, update, link or comment, show the exact payload (title, team, project, description, or the link being made) and wait for an explicit "yes" from the user. On anything else, do not write; keep the draft in the output file.
    - **available session memory**: Search for past security patterns.
 
-10. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. This block is captured by available session memory for assessment tracking. If the template file is not found, skip this step silently.
+11. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. This block is captured by available session memory for assessment tracking. If the template file is not found, skip this step silently.
 
-11. **Security Gate Decision**:
+12. **Security Gate Decision**:
 
 Based on findings, determine the verdict:
 - If ANY **P0** finding → verdict is **SECURITY BLOCK**
 - If P1 but no P0 → verdict is **SECURITY PASS with warnings**
 - If only P2/P3 → verdict is **SECURITY PASS**
 
-12. **Handoff**:
+13. **Handoff**:
 
 **If SECURITY BLOCK:**
 > **Security Guardian — BLOCKED (P0 critical issues).**

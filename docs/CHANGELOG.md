@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.8.3 — Clearer PRD verdicts, one simplicity question
+
+### Changed
+
+- **`validate-prd`**: a requirement without a work item now has a defined effect on the verdict. A missing essential requirement blocks (NEEDS REVISION); a missing minor one gives PASS with notes. If it is unclear which it is, it blocks.
+- **`impl`**: the Simplicity Assessment asks one question that covers all its findings, instead of up to three. With no findings it does not ask.
+
+### Fixed
+
+- **`refine`, `ux`, `security`**: run the self-verification that `guardrails.md` already described for them, and add a Traceability section to their output. `guardrails.self_check: false` still turns it off.
+- **`PROJECT.md`**: release workflow, companions and file tree match the repository.
+
 ## v3.8.2 — PR review in Codex
 
 ### Fixed
