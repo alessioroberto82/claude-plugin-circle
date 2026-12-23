@@ -131,7 +131,7 @@ The table uses Claude Code's `/circle:` syntax. In Codex, mention the matching C
 
 ## Where does everything go?
 
-Circle keeps all its work in a folder on your computer, completely separate from your project files. Nothing gets added to your codebase unless you explicitly ask the Implementer to write code.
+Circle keeps all its work in a folder on your computer, completely separate from your project files. Your codebase changes only when you ask for code work, such as implementation, end-to-end tests or fixes for review comments.
 
 All outputs are saved to: `~/.circle/projects/<your-project>/output/`
 
@@ -140,8 +140,8 @@ Each role saves their work in their own subfolder (e.g., `scope/`, `arch/`, `imp
 ## Tips
 
 - **You can invoke any role at any time.** There's no strict order — use whoever makes sense for what you need right now.
-- **Roles access context within a session.** If the Scope Clarifier creates requirements, the Refiner can read them when you invoke it to create a product plan.
-- **Make Circle know your project.** Create a Knowledge Pack — a set of Markdown files in `docs/circle/` that describe your project's domain, architecture, build system, and integrations. Every role automatically loads the relevant files. See the [Customization Guide](CUSTOMIZATION.md) for details.
+- **Roles read each other's saved outputs.** If the Scope Clarifier creates requirements, the Refiner can read them when you invoke it to create a product plan.
+- **Make Circle know your project.** Create a Knowledge Pack — a set of Markdown files in `docs/circle/` that describe your project's domain, architecture, build system, and integrations. The roles you map in its `config.yaml` load the relevant files. See the [Customization Guide](CUSTOMIZATION.md) for details.
 - **You can customize how roles behave** per project. See the [Customization Guide](CUSTOMIZATION.md) for details.
 - **All dependencies are optional.** Circle works out of the box. Extra integrations (like Linear for issue tracking) add functionality but aren't required.
 

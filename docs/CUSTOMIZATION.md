@@ -30,7 +30,7 @@ If you just want to tweak how Circle works for your project, here are the most c
 
 ## 1. Project Knowledge Packs
 
-A Knowledge Pack makes Circle understand your project. It's a set of Markdown files committed to your repo that every Circle role can access. CLAUDE.md handles coding standards; the Knowledge Pack handles everything else — domain, architecture, build, integrations.
+A Knowledge Pack makes Circle understand your project. It's a set of Markdown files committed to your repo that Circle roles can read. CLAUDE.md handles coding standards; the Knowledge Pack handles everything else — domain, architecture, build, integrations.
 
 ### Step 1: Create knowledge files
 
@@ -64,14 +64,6 @@ For cross-platform projects sharing domain vocabulary, add a sync marker:
 Add `docs/circle/config.yaml` to your repo. This maps knowledge files to Circle roles:
 
 ```yaml
-project:
-  name: my-project
-  domain: software
-
-reading_order:
-  - CLAUDE.md
-  - soul.md
-
 agents:
   scope:
     context_files:
@@ -129,7 +121,7 @@ agents:
 
 ### Step 3: Activate
 
-Run `/circle:init`. It detects the config template at `docs/circle/config.yaml` and copies it to `~/.circle/projects/<project>/config.yaml`. Every Circle role now loads project knowledge automatically.
+Run `/circle:init`. It detects the config template at `docs/circle/config.yaml` and copies it to `~/.circle/projects/<project>/config.yaml`. Each mapped role now loads its project knowledge automatically. Scope, Refiner, Experience Designer, Architecture Owner, Security Guardian, Implementer, Quality Guardian, E2E Author and PR Review read `context_files`; the other roles ignore it.
 
 New team members: clone the repo → `/circle:init` → done.
 
@@ -149,17 +141,6 @@ This is a settings file that tells Circle roles how to behave differently for a 
 Create `~/.circle/projects/<project-name>/config.yaml`:
 
 ```yaml
-# What kind of project this is (software, business, personal, or general)
-# Detection: software (Package.swift, package.json, etc.), business (business-plan.md,
-# market-analysis.md, strategy.md), personal (goals.md, journal.md, habits/)
-domain: software
-
-# Which optional steps to include in the full workflow
-# Note: security is always mandatory and cannot be disabled
-greenfield_defaults:
-  ux: true           # Include UX design phase
-  facilitate: false   # Skip sprint planning
-
 # Instructions for specific roles
 agents:
   arch:
@@ -189,7 +170,9 @@ handoff:
   digest: false           # Set to true to enable digest handoff
 ```
 
-See `plugins/circle/resources/templates/config-example.yaml` for a full example with all available options.
+See `plugins/circle/resources/templates/config-example.yaml` for a fuller example.
+
+Two things are not set in this file. Circle detects the domain (`software`, `business`, `personal`, or `general`) from the files in your project. `/circle:greenfield` asks which optional phases to include when you start a session; security is always included.
 
 ---
 
@@ -270,16 +253,18 @@ To add a new role to the greenfield orchestrator:
 
 Circle uses the model, tools, permissions, and delegation mechanism provided by the current host session. Skills must not require Claude- or Codex-specific model routing.
 
+PR review's two reviewers and the council's advisors default to `sonnet`; change this with `pr_review.agent_a.model`, `pr_review.agent_b.model` and `council.advisors.model` (`inherit` = session model). See [how to check which model ran](MODEL-ROUTING-VERIFICATION.md) for these and the companion plugins' settings.
+
 ## 8. Parallel Implementation
 
 When work items are sharded (via `/circle:shard`), greenfield can implement independent tasks in parallel using git worktrees. This reduces wall-clock time for multi-task features.
 
 ### How It Works
 
-1. Greenfield detects `shards/tasks/` with ≥2 task files
+1. Greenfield detects `shards/sessions/<session-id>/tasks/` with ≥2 task files
 2. Parses `Dependencies` from each task shard
 3. Builds a dependency graph (task-to-task deps only)
-4. Groups independent tasks into parallel waves (max 3 concurrent)
+4. Groups independent tasks into parallel waves (max 3 concurrent) and asks you to approve the plan
 5. Launches impl agents in isolated worktrees
 6. Merges completed worktrees into the feature branch via `git merge --no-ff`
 7. Pauses on merge conflicts for manual resolution
@@ -295,8 +280,9 @@ parallel:
 ### When It Activates
 
 Parallel impl runs only when:
-- `shards/tasks/` exists with ≥2 task files
+- `shards/sessions/<session-id>/tasks/` exists with ≥2 task files
 - `parallel.enabled` is not `false` in config.yaml
+- The host supports isolated worktree delegation
 
 Otherwise, greenfield falls back to sequential implementation silently.
 
@@ -312,10 +298,3 @@ Roles can use integrations exposed by the current host but degrade gracefully wh
 - **Notion**: Connect the Notion plugin or MCP integration in the current host
 - **ponytail**: Optional integration. When the host lists it, impl writes with it and records a `## Lean Check`, qa runs an optional Lean Review, and facilitate counts `shortcut:` markers; without it everything runs as before
 - **Domain-specific tools**: Install the appropriate companion plugin; shared core skills never install them automatically
-
-Per-project Linear mapping in `config.yaml`:
-```yaml
-linear:
-  team: "My Team"
-  project: "My Project"
-```
