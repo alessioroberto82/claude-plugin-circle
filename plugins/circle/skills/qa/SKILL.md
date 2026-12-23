@@ -270,7 +270,7 @@ Flag: an automatic or host-specific install instruction = P1
    - Failed: {count}
    - Coverage: {percentage}
 
-   ## Verdict: PASS / FAIL / REJECT
+   ## Verdict: PASS / CONDITIONAL PASS / REJECT
 
    ## Details
    {Per-test results}
