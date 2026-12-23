@@ -13,7 +13,7 @@ Circle works for everyone on the team: product people, designers, analysts, deve
 ## Contents
 
 - [Soul](#soul) — the principles every role loads
-- [The Circle](#the-circle) — the 9 holacracy roles
+- [The Circle](#the-circle) — the 10 holacracy roles
 - [Review](#review) — PR review and triage commands
 - [Orchestrators](#orchestrators) — multi-step workflows
 - [Utilities](#utilities) — init, validate, shard, etc.
@@ -78,7 +78,7 @@ These run multi-step workflows, guiding you through each phase with decision poi
 | `/circle:shard` | Splits large documents into smaller pieces (called "shards") so roles can work with just the part they need |
 | `/circle:skills-discovery` | Discovers and installs third-party skills with security-gated validation |
 | `/circle:council` | Pressure-tests a hard decision through 5 analytical lenses, blind peer review, and a chairman verdict — for trade-offs with 2+ viable options |
-| `/circle` | Shows project status: what phase you're in, what's been done, and what roles are available. Pass `detailed` for version info and dependency status. |
+| `/circle` or `circle:status` | Shows project status: what phase you're in, what's been done, and what roles are available. Pass `detailed` for version info and dependency status. |
 
 > **Token** = the unit of text that AI models process. Fewer tokens means faster responses and lower cost.
 > **Context sharding** = breaking a large document into focused pieces so each role loads only what it needs.
@@ -185,7 +185,7 @@ All dependencies are **optional** — roles work without them and adapt when too
 
 | Dependency | Type | Group | What it adds |
 |---|---|---|---|
-| Linear | Plugin/MCP | Core | Issue tracking and cycle management for all roles |
+| Linear | Plugin/MCP | Core | Issue tracking and cycle management for most roles |
 | Notion | Plugin/MCP | Extras | Workspace documentation and knowledge management |
 | no-mistakes | Binary | Extras | Optional pre-push validation gate |
 | ponytail | Plugin | Extras | When the host lists it, impl writes with it and records a `## Lean Check`, qa runs an optional Lean Review, facilitate counts `shortcut:` markers; without it everything runs as before |
@@ -198,7 +198,7 @@ The integration manifest is at `plugins/circle/resources/deps-manifest.yaml`. Co
 
 ## Project Knowledge Packs
 
-**Make Circle understand your project.** A Knowledge Pack is a set of focused Markdown files in your repo that give every Circle role deep awareness of your project — its architecture, domain vocabulary, build system, and integrations. CLAUDE.md handles coding standards; the Knowledge Pack handles everything else.
+**Make Circle understand your project.** A Knowledge Pack is a set of focused Markdown files in your repo that give Circle roles deep awareness of your project — its architecture, domain vocabulary, build system, and integrations. CLAUDE.md handles coding standards; the Knowledge Pack handles everything else.
 
 ```
 your-repo/
@@ -237,7 +237,7 @@ Not every role needs every file. The config maps knowledge by concern:
 1. Create `docs/circle/` in your repo with the 5 knowledge files
 2. Add a `config.yaml` template with `agents.<role>.context_files` mappings
 3. Run `/circle:init` — it detects and activates the config
-4. Every Circle role now produces project-aware output
+4. Scope, Refiner, Experience Designer, Architecture Owner, Security Guardian, Implementer, Quality Guardian, E2E Author and PR Review now read the files mapped to them
 
 > **Using `docs/bmad/`?** Earlier versions of this guide named that folder, but `/circle:init` does not look there. Rename it to `docs/circle/` and update the paths in `config.yaml`, including any copy in `~/.circle/projects/<project>/`, because init does not overwrite an existing copy.
 
@@ -249,7 +249,7 @@ See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full Knowledge Pack c
 
 ### Zero Footprint
 
-Circle never adds files to your project repository. All outputs are stored in a separate directory on your machine:
+Circle keeps its own files out of your project repository. All outputs are stored in a separate directory on your machine:
 
 ```
 ~/.circle/projects/<project>/
@@ -266,11 +266,14 @@ Circle never adds files to your project repository. All outputs are stored in a 
 │   ├── refine/       # PRDs
 │   ├── facilitate/   # Cycle plans
 │   ├── docs/         # Generated docs
-│   └── council/      # Decision council verdicts (when saved)
+│   ├── sessions/     # Per-session outputs of orchestrated workflows
+│   ├── council/      # Decision council verdicts (when saved)
+│   └── session-state.json
 ├── shards/           # Context shards
 │   ├── requirements/
 │   ├── architecture/
-│   └── tasks/
+│   ├── tasks/
+│   └── sessions/     # Per-session shards
 ├── workspace/        # Temporary working files
 └── config.yaml       # Per-project overrides
 ```
@@ -286,7 +289,7 @@ Built-in safety checks prevent the workflow from advancing when something isn't 
 - **PRD Validation Gate** (opt-in): If PRD validation fails, the workflow loops back to the Refiner for fixes before architecture begins
 - **Security Block**: The greenfield orchestrator won't move to implementation if critical security issues are found
 - **QA Reject Gate**: If the Quality Guardian rejects the implementation, the workflow sends it back to the Implementer for fixes
-- **TDD Compliance**: The Quality Guardian verifies commit history follows the `test(red):` → `feat(green):` → `refactor:` pattern. Hard enforcement blocks merge; soft enforcement warns only
+- **TDD Compliance**: The Quality Guardian verifies commit history follows the `test(red):` → `feat(green):` → `refactor:` pattern. Hard enforcement rejects the work; soft enforcement warns only
 - **Simplicity Assessment**: Before coding, the Implementer evaluates the architecture for overcomplication — flagging unnecessary infrastructure, excessive dependencies, and components not traced to MVP stories. Advisory check; the developer decides whether to simplify
 - **Coherence & Scope Drift**: The Quality Guardian verifies that implemented features are traced to the PRD when one exists, otherwise scope requirements (scope drift detection) and that the system works as an integrated whole (consistent patterns, no circular dependencies)
 - **Completeness Check**: The orchestrator verifies output files exist before moving to the next step
@@ -297,7 +300,7 @@ Large documents (like a PRD or architecture spec) can be split into small, focus
 
 ```bash
 /circle:shard                    # Split documents into shards
-/circle:impl STORY-001          # Implement one story at a time
+/circle:impl TASK-001           # Implement one task at a time
 ```
 
 Each invocation loads only the relevant shard (~300 tokens instead of ~5,000), making roles faster and cheaper to run.
@@ -308,7 +311,7 @@ Roles connect to external services through MCP (Model Context Protocol) when ava
 
 | MCP Server | Used By | What it provides |
 |---|---|---|
-| Linear | All roles | Issue tracking, cycle management |
+| Linear | Most roles | Issue tracking, cycle management |
 | Platform-specific tools | Companion plugins (e.g., `circle-ios`) | Platform documentation and framework APIs — registered via the [extensibility contract](plugins/circle/resources/extensibility.md) |
 
 ## Customization
