@@ -159,6 +159,7 @@ agents:
 tdd:
   enabled: true           # Set to false to disable TDD workflow
   enforcement: hard       # hard = QA blocks on violation; soft = QA warns only
+# You can also turn TDD off for one piece of work when a role asks; the notes record it and tests are still required.
 
 # Handoff digest (Phase 2 — token reduction)
 # When true, each role writes a compact handoff-digest.md at handoff and

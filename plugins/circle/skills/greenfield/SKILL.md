@@ -58,7 +58,7 @@ Detect the project domain by analyzing files in the current directory:
 
 ## Setup
 
-`BASE` and `PROJECT_NAME` come from the Runtime preflight in soul.md; do not derive them here.
+`BASE` and `PROJECT_NAME` come from the Runtime preflight in soul.md; do not derive them here. If `$BASE/output/session-state.json` is missing, run steps 1 to 5 of `../init/SKILL.md` first, without asking.
 
 1. **Defensive v1 migration**: Read `$BASE/output/session-state.json` if it exists. If the `version` field is absent or `1`, run the v1 → v2 migration algorithm (see `../init/SKILL.md` step 4).
 
@@ -99,7 +99,7 @@ Detect the project domain by analyzing files in the current directory:
          "output_dir": "sessions/{SESSION_ID}",
          "current_step": "scope",
          "completed_steps": ["init"],
-         "optional_phases": {"refine": "auto", "validate_prd": false, "ux": false, "facilitate": false, "e2e": false, "retro": false},
+         "optional_phases": {"refine": "auto", "validate_prd": false, "ux": false, "facilitate": false, "e2e": false, "retro": false, "shard": false},
          "step_sequence": ["init", "scope", "arch", "security", "impl", "qa"],
          "artifacts": [],
          "sharding": {},
@@ -162,7 +162,7 @@ While a role runs under this workflow:
 
 ### Role Sequence Detail
 
-Output paths are relative to `OUT`. Filenames are those of the software domain; for other domains use the ones in the role's SKILL.md:
+Output paths are relative to `OUT`. Filenames are those of the software and general domains; for business and personal use the ones in the role's SKILL.md:
 
 | Step | Role | Purpose | Input | Output |
 |---|---|---|---|---|
@@ -222,18 +222,18 @@ Persist the accepted phases in `optional_phases` and `step_sequence`. Phases add
 - Security: the verdict, every P1, the report path.
 - Tasks: from the shards, the cycle plan or the architecture; with parallel implementation, the waves.
 - `## Design conflicts` of `ux/ux-design.md`: each needs the user's decision; write it on the conflict's `Decision:` line.
-- Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If no test runner is found or the domain is general, ask impl's TDD question (step 5) here too. If the user turns TDD off for this work, pass that answer to impl, which records it for qa.
+- Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If the project documents no test command and no runner is found, ask impl's TDD question (step 5) here too. If the user turns TDD off for this work, pass that answer to impl, which records it for qa.
 - Visual check: only when the change touches UI and `test_evidence.visual` is `suggest` (default). List the screens and ask whether to capture them; no answer counts as no. Store `visual_check` and pass it to qa. For a change without UI, pass `no` without asking. With `on` or `off`, qa follows the setting.
-- Local commits: the branch name (a new branch when the current one is the default branch), and that impl commits on it (TDD steps, task merges). Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
+- Local commits: the branch name (a new branch when the current one is the default branch; create it before impl starts), and that impl commits on it (TDD steps, task merges). Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
 
 ### Result stop
 
 **Prepare**:
 1. The evidence package is `$BASE/output/evidence/<id>/` (rules in `../../resources/test-evidence.md`). It is stale when the code differs from what qa tested: a commit after its `**Commit**` hash, or an uncommitted change made after the qa checkpoint. If stale, run qa again on the affected scenarios, with a new report, Gate 2 and a new checkpoint, before going on. Committing the tested code unchanged does not make it stale. If there is no package, say so at the stop.
-2. Write `$BASE/output/sessions/{SESSION_ID}/publication.md`: the commits to make (message and files), the PR title, and the PR body from impl's `## PR description (draft)` (several notes files of this session: merge their drafts) plus the package's `pr.md`; for a ticket, its `comment.md` and any drafts the roles left.
+2. Write `$BASE/output/sessions/{SESSION_ID}/publication.md`: the commits already on the branch, the commits still to make (message and files; none when impl committed everything), the PR title, and the PR body from impl's `## PR description (draft)` (several notes files of this session: merge their drafts) plus the package's `pr.md`; for a ticket, its `comment.md` and any drafts the roles left.
 
 **Show**: the QA verdict with open issues, what was not run or not verified, the scenario results, the package path; then the exact text of `publication.md` and the images. End with a numbered list of the possible actions, each with its destination:
-- commit: files and branch;
+- commit: files and branch, only when tested changes are not committed yet;
 - push: remote and branch. If `command -v no-mistakes` succeeds, use `git push no-mistakes <branch>`: it runs the pre-PR validation gate (review/test/lint/docs) and opens the PR once every check is green. Otherwise `git push origin <branch>`;
 - open the PR: repository and base branch (with `no-mistakes`: set the approved title and body on the PR it opened);
 - attach the evidence: which images, and where;
@@ -319,7 +319,7 @@ No verdict line, an unfilled template line or another value: log nothing, do not
 ### Failed gate
 
 Keep `current_step` at the gate's step, stop, and show the report path and its blocking findings. Offer:
-- fix and check again: the role that owns the fix (refine for PRD validation, arch for security, impl for qa) runs again with the findings, then the gate's role;
+- fix and check again: the role that owns the fix (refine for PRD validation, arch for security, impl for qa) runs again with the findings, then the gate's role. If the fix would change something the user decided at an earlier stop, say which decision and ask; on a yes, update it in the scope document first;
 - go back to an earlier step, to change the design or reduce the scope;
 - pause.
 
