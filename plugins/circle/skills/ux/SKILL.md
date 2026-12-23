@@ -67,7 +67,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 5. **Define interaction patterns**: How users interact with each element
 
-6. **Consider accessibility**: VoiceOver, Dynamic Type, color contrast
+6. **Consider accessibility**: the platform's screen reader, text scaling, color contrast
 
 7. **Generate UX design document**: Save to `~/.circle/projects/$PROJECT_NAME/output/ux/{filename}`
 
