@@ -34,7 +34,7 @@ Detect the project domain by analyzing files in the current directory:
 Read from `~/.circle/projects/{project}/output/`:
 - Requirements: the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`).
 - Architecture: `arch/architecture.md`
-- Implementation notes: `impl/implementation-notes-*.md`. A missing `## Lean Check` section in these notes is a P2 finding (impl step 7b writes it).
+- Implementation notes: every `impl/implementation-notes-*.md` of the work under verification; sharded work has one file per task. A missing `## Lean Check` section in these notes is a P2 finding (impl step 7b writes it).
 - If requirements missing: "Requirements needed for test planning. Run `circle:scope` first."
 - **Upstream for self-verification**: `scope/requirements.md` or `refine/PRD.md` (loaded before handoff if guardrails enabled)
 
@@ -262,7 +262,7 @@ Flag: an automatic or host-specific install instruction = P1
    - Failed: {count}
    - Coverage: {percentage}
 
-   ## Verdict: PASS / CONDITIONAL PASS / REJECT
+   ## Verdict: {PASS / CONDITIONAL PASS / REJECT}
 
    ## Details
    {Per-test results}
@@ -352,7 +352,7 @@ Flag: an automatic or host-specific install instruction = P1
 
 7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/requirements.md` or `refine/PRD.md`.
 
-8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal)
+8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal). All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6, where any P0 means REJECT.
 
 9. **MCP Integration** (if available):
    - **Linear**: Link test results to issues, comment on verification outcomes

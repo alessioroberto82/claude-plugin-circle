@@ -47,7 +47,7 @@ Detect the project domain by analyzing files in the current directory:
 
 ## Input Prerequisites
 
-Read design from `~/.circle/projects/{project}/output/`:
+Read design from `~/.circle/projects/{project}/output/`. A path the caller gives replaces the default path here and in the steps below.
 - Check for: `arch/architecture.md`
 - Also useful: `scope/requirements.md`, `refine/PRD.md`
 - If architecture missing: "Design missing. Run `circle:arch` first."
@@ -58,11 +58,22 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 - If `context_files` defined, read those for additional context
 - **Upstream for self-verification**: `arch/architecture.md` (loaded before handoff if guardrails enabled)
 
+### Security report
+
+Before coding, read the verdict and the P0 and P1 findings of the security report. Look at the path the caller gives; otherwise in `security/` inside the session or item folder the caller tells you to write to; otherwise in `output/security/`. The filename is `security-audit.md` (software, general), `compliance-report.md` (business) or `privacy-audit.md` (personal). Its `**Verdict**:` line decides:
+- `SECURITY BLOCK`: stop, always; no setting or answer overrides it. Show the report's path and date and the P0 findings: "Fix these, then re-run `circle:security`."
+- `SECURITY PASS with warnings`: continue, and record each P1 in the implementation notes (step 10) as fixed or open.
+- `SECURITY PASS`: continue.
+- Report missing, or its verdict missing or anything else: say which in one line, point to `circle:security`, and continue.
+
+### Bet
+
+When the request names a bet ID (e.g. `BET-001`), read from the most recent `output/facilitate/cycle-plan-*.md` (latest date, then highest number) the bet's row, its rabbit holes and its no-gos, plus the plan's general no-gos. The row is what to build; the no-gos are out of scope. If the plan or the bet is not found, say which one and ask for a description of the work.
+
 ## Progressive Disclosure (Context Sharding)
 
-If directory `~/.circle/projects/{project}/shards/tasks/` exists:
-- Read the task ID from the user's request (e.g. `TASK-001`).
-- Load ONLY the file: `~/.circle/projects/{project}/shards/tasks/{task-id}.md`
+When the request names a task ID (e.g. `TASK-001`):
+- Load ONLY its shard, named `{task-id}.md` or `{task-id}-{slug}.md`: at the path the caller gives; otherwise, in an orchestrated session (session ID known), in `~/.circle/projects/{project}/shards/sessions/{SESSION_ID}/tasks/`; otherwise in `~/.circle/projects/{project}/shards/tasks/`. If it is not there, say where you looked and ask.
 - Do NOT load: other tasks, full PRD, future work items
 - **Benefit**: loads only the shard for the current task
 - **Parallel execution**: When implementing independent tasks in parallel, request worktree isolation only if the current host supports it.
@@ -86,7 +97,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
    mkdir -p ~/.circle/projects/$PROJECT_NAME/output/impl
    ```
 
-2. **Read architecture and requirements**: Understand what to build and how
+2. **Read architecture, requirements and the security verdict**: Understand what to build and how, and stop on a security block (see Security report)
 
 3. **Simplicity Assessment**: Before writing any code, evaluate the design for overcomplication. Run the three checks first, then ask at most one question:
 
@@ -108,7 +119,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 
    Leave out the lines that have no finding.
 
-   This assessment is **advisory** — the user decides whether to proceed or simplify. If the user chooses to simplify, note the simplifications in the implementation notes.
+   This assessment is **advisory** — the user decides whether to proceed or simplify. If the user chooses to simplify, note the simplifications in the implementation notes. If the caller passes the user's answer, follow it and do not ask again.
 
 4. **Codebase Survey & Reuse Gate**: Before writing any implementation code, map the ground and decide reuse explicitly.
 
@@ -160,7 +171,7 @@ If directory `~/.circle/projects/{project}/shards/tasks/` exists:
 
 9. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `arch/architecture.md`. (This is the requirement-traceability check; the coding-standards check is step 8.)
 
-10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md` — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, the `## Lean Check` section from step 7b, and a `## PR description (draft)` that describes the final design. The draft is posted only after the user approves it; for an open PR, say which lines of its current body change.
+10. **Save implementation notes** to: `~/.circle/projects/$PROJECT_NAME/output/impl/implementation-notes-{date}.md`, or `implementation-notes-{ID}-{date}.md` when the work has a task or bet ID — include the `## Standards Compliance` table from step 8, the loaded rule files from step 4d, the `## Lean Check` section from step 7b, a `## Security P1` list (each P1 marked fixed or open) when the security report has any, and a `## PR description (draft)` that describes the final design. The draft is posted only after the user approves it; for an open PR, say which lines of its current body change.
 
 11. **MCP Integration** (if available):
     - **Domain-specific tools**: If domain-specific MCP tools are available (configured via deps-manifest.yaml), use them to look up framework documentation and platform best practices.

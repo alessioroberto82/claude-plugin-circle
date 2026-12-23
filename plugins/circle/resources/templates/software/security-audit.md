@@ -13,6 +13,8 @@
 **Critical Findings**: {count}
 **Verdict**: {SECURITY BLOCK / SECURITY PASS with warnings / SECURITY PASS}
 
+{Summary statement}
+
 ---
 
 <!-- SOFTWARE DOMAIN: Include STRIDE + OWASP sections -->
@@ -66,7 +68,7 @@
 |---|---|---|---|---|
 | {Vendor} | {Data types} | High/Medium/Low | Yes/No | {Notes} |
 
-<!-- ALL DOMAINS: Findings, Recommendations, Verdict -->
+<!-- ALL DOMAINS: Findings, Recommendations -->
 
 ---
 
@@ -90,9 +92,3 @@
 |---|---|---|---|---|
 | P0 | {Finding} | {Action} | {Role} | Immediate |
 | P1 | {Finding} | {Action} | {Role} | This cycle |
-
-## Verdict
-
-**{SECURITY BLOCK / SECURITY PASS with warnings / SECURITY PASS}**
-
-{Summary statement}
