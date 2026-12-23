@@ -55,7 +55,12 @@ The review runs `gh`, which needs network access, and saves its report in `~/.ci
 
 ## Model and effort
 
-Claude Code runs the review on the skill's own defaults, `sonnet` at `medium` effort. Codex ignores those settings and uses the session's model and reasoning effort: set them with `/model` before you start.
+No key in Circle's `config.yaml` sets these. The host decides:
+
+- **Claude Code** uses the skill's own settings, `sonnet` at `medium` effort, whatever you choose with `/model` or `/effort`. To change them, set environment variables before you start Claude Code. They also affect your other work:
+  - Model: `CLAUDE_CODE_SUBAGENT_MODEL=<model>` with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts [every subagent](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model) on that model (Claude Code 2.1.257 or later).
+  - Effort: `CLAUDE_CODE_EFFORT_LEVEL=<level>` sets the level for the whole session, subagents included.
+- **Codex** ignores the skill's settings and uses the session's model and reasoning effort: set them with `/model` before you start.
 
 ## How dispatch works
 
