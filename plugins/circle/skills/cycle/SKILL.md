@@ -28,7 +28,7 @@ shaping_review → appetite_sizing → cycle_commitment → quality_notes
 
 Read from `~/.circle/projects/{project}/output/`:
 - Requirements: the PRD when one exists, otherwise the scope requirements document. Lookup order: `sessions/*/refine/PRD-*.md` (session PRD), `refine/PRD-*.md` (legacy PRD), `sessions/*/scope/requirements*.md` (matching session scope requirements), then `scope/requirements*.md` (legacy scope requirements).
-- Previous cycle: `facilitate/cycle-plan-*.md`
+- Previous cycle: `facilitate/cycle-plan-*.md`, the one with the latest date, then the highest number (`cycle-plan-{date}-2.md` is newer than `cycle-plan-{date}.md`)
 
 If no requirements or pitch found: "No requirements or pitch found. Run `circle:scope` first, or describe your ideas directly."
 
@@ -139,22 +139,24 @@ Appetite Guide:
   🍲 Hutspot     — Many people, more than one cycle
 ```
 
-For each idea, ask:
-- "Appetite for IDEA-{NNN} ({title})? [cappuccino / sandwich / hutspot]"
-- "Any rabbit holes to avoid?"
-- "Any no-gos (things explicitly out of scope)?"
-
-After all ideas are sized, show a summary and let the user toggle selection (select/deselect which ideas become bets):
+Then propose values for every idea in one table, marked as a proposal:
 
 ```
-Sized Ideas:
-  [x] IDEA-001  ☕ Cappuccino  User authentication
-  [x] IDEA-002  🥪 Sandwich    Dashboard overview
-  [ ] IDEA-003  ☕ Cappuccino  Push notifications
-  [ ] IDEA-004  🍲 Hutspot     Dark mode
+Proposal, not a commitment. Correct anything in one reply, or type 'done' to accept.
 
-Type an IDEA-ID to toggle selection, or 'done' when ready.
+| Selected | ID       | Idea                | Appetite      | Rabbit holes                   | No-gos            |
+|----------|----------|---------------------|---------------|--------------------------------|-------------------|
+| [x]      | IDEA-001 | User authentication | ☕ Cappuccino | ?                              | SSO, OAuth        |
+| [x]      | IDEA-002 | Dashboard overview  | 🥪 Sandwich   | avoid custom charting library  | real-time updates |
+| [ ]      | IDEA-003 | Push notifications  | ?             | ?                              | ?                 |
+| [ ]      | IDEA-004 | Dark mode           | ?             | ?                              | ?                 |
+
+? = the requirements do not say. Please fill in: appetite, rabbit holes and no-gos for IDEA-003 and IDEA-004; rabbit holes for IDEA-001.
 ```
+
+- Derive each value from the requirements, pitches and shards. Where they give no basis, put `?` and list it under the table; never invent a value.
+- Propose a selection that follows the priorities and fits one cycle. Leave an idea without an appetite unselected.
+- Apply the user's corrections and save the values to `ceremony_data`. Ask again only if a selected idea still has no appetite. Any other `?` stays open and is recorded as `open`.
 
 **Overload warning** — if the selected bets exceed roughly 1 sandwich + 2 cappuccinos:
 
@@ -174,7 +176,7 @@ Step 3/4: Cycle Commitment | Session: {SESSION_ID}
 ```
 
 1. Propose a cycle goal (one sentence) based on selected bets
-2. Show final summary:
+2. Show final summary, including values still open:
 
 ```
 Cycle Goal: "{goal}"
@@ -182,6 +184,7 @@ Duration: 4 weeks
 
 Bets:
   BET-001  ☕ Cappuccino  User authentication
+    Rabbit holes: open
     No-gos: SSO, OAuth — plain email/password only
   BET-002  🥪 Sandwich    Dashboard overview
     Rabbit holes: avoid custom charting library
@@ -190,6 +193,8 @@ Bets:
 
 Commit to this cycle? [y/n/edit]
 ```
+
+Only an explicit `y` here commits. Accepting the table in Step 2 does not.
 
 If `y`:
 - Mark `ceremony_data.committed = true`
@@ -221,7 +226,10 @@ Optional step for recording:
 User types items or `done` to finish.
 
 On completion:
-1. Save cycle plan to `~/.circle/projects/{project}/output/sessions/{SESSION_ID}/facilitate/cycle-plan-{date}.md`
+1. **Save the cycle plan** to `$BASE/output/facilitate/cycle-plan-{date}.md` (create the directory if needed; it is outside the session directory, so it survives cleanup and the next cycle finds it):
+   - If that file already exists, do not overwrite it: add `-2`, then `-3` and so on, before `.md`.
+   - Use the cycle plan format in `../facilitate/SKILL.md` (Process step 3): one `## Bets` row per bet with its ID, title, appetite, rabbit holes and no-gos. Write `open` for an owner or value nobody gave.
+   - Read the file back and check that every committed bet is in it. Record its path in the session's `artifacts`; if this step is retried, reuse that file instead of writing a second plan.
 2. Update session entry: `sessions[SESSION_ID].ceremony_data.committed = true`
 3. **Generate workflow summary**: Save to `~/.circle/projects/{project}/output/workflow-summary-{SESSION_ID}.md` (outside session directory — persists after cleanup)
 4. **Cleanup session artifacts**:
@@ -229,13 +237,14 @@ On completion:
    - Delete `$BASE/output/sessions/{SESSION_ID}/` recursively
    - Delete `$BASE/shards/sessions/{SESSION_ID}/` recursively (if exists)
    - Remove session entry from `sessions` in `session-state.json`
-   - **If summary write fails**: abort cleanup, keep artifacts, warn user
+   - **If the plan or summary write fails**: skip the whole cleanup, keep the session entry and artifacts, tell the user which file is missing, and do not show the completion message
 5. Display:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Cycle Planning — COMPLETE | Session: {SESSION_ID}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Plan: {path of the saved cycle plan}
 Summary: ~/.circle/projects/{project}/output/workflow-summary-{SESSION_ID}.md
 Session artifacts cleaned up.
 
