@@ -104,7 +104,7 @@ Link a Linear issue? (paste ID like ENG-42, or press Enter to auto-generate)
 >
 ```
 
-**Session ID validation** (security P1 mitigation):
+**Session ID validation**:
 - If user provides an ID: validate against `/^[A-Z]{1,10}-\d{1,5}$/`. Also reject any ID containing `/`, `\`, or `..`. If invalid: "Invalid format. Expected a Linear ID like ENG-42, or press Enter to auto-generate."
 - If user provides an ID that already exists in `sessions`: "Session {id} already exists (type: {type}, step: {step}). Resume it with `circle:greenfield resume`, or press Enter to auto-generate a new ID."
 - If user presses Enter: auto-generate `{project}-{NNN}`. Scan existing session keys matching `{project}-\d+`, find max N, increment by 1 (zero-padded to 3 digits). Start at `001` if none exist. The `{project}` portion must be the validated `project` field from `session-state.json` (not re-derived from `$PWD`), ensuring it only contains `[a-z0-9-]`.
@@ -462,7 +462,7 @@ When all steps are completed:
    Include the Retro row only when `retro` is in `step_sequence`, and the Retro proposals table only when `retro.proposals` is non-empty. If the retro report was not written or its Proposals section could not be written, also print that table inline before cleanup.
 
 2. **Cleanup session artifacts**: After the summary is written successfully:
-   - **Validate the delete path** (security P2-3 mitigation): confirm the target path is under `$BASE/output/sessions/` and does not contain `..`
+   - **Validate the delete path**: confirm the target path is under `$BASE/output/sessions/` and does not contain `..`
    - Delete `$BASE/output/sessions/{SESSION_ID}/` recursively
    - Delete `$BASE/shards/sessions/{SESSION_ID}/` recursively (if exists)
    - Remove the session entry from `sessions` in `session-state.json`
