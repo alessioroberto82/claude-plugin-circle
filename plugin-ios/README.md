@@ -53,6 +53,23 @@ Swift LSP is a Claude Code plugin and has no Codex command here.
 
 The review runs `gh`, which needs network access, and saves its report in `~/.circle/`, outside the repository. Codex's default `workspace-write` sandbox has network access off and asks before writing outside the workspace, so approve those requests when they appear. If you decline the write, the review is shown but not saved.
 
+## Simulator captures for test evidence
+
+`circle:qa` can add screenshots to its test evidence when you accept visual checks. It takes the capture commands from your project's `~/.circle/projects/<project>/config.yaml`:
+
+```yaml
+agents:
+  qa:
+    extra_instructions: |
+      For visual checks, use the simulator <name or UDID> with the app built from the code under test:
+      - install and launch: xcrun simctl install <UDID> <path to .app>; xcrun simctl launch <UDID> <bundle ID>
+      - reach the screen: xcrun simctl openurl <UDID> <deep link>, or a UI test that stops on it
+      - capture: xcrun simctl io <UDID> screenshot <file>.png
+      - reduce: sips -Z 1000 <file>.png
+```
+
+With circle-factory and one simulator per item, name the simulator `circle-<item ID>`.
+
 ## Model and effort
 
 No key in Circle's `config.yaml` sets these. The host decides:

@@ -179,6 +179,25 @@ greenfield:
 
 See `plugins/circle/resources/templates/config-example.yaml` for a fuller example.
 
+### Test evidence
+
+After verifying a code change, the Quality Guardian writes a package to `~/.circle/projects/<project>/output/evidence/<ticket>/`: a report, a text for the PR (`pr.md`) and one for Linear or Jira (`comment.md`). Nothing is posted without your yes.
+
+Screenshots are optional and never change the verdict when they are not taken:
+
+```yaml
+test_evidence:
+  visual: suggest   # suggest (default) asks once when the interface changes; on always takes them then; off never does
+  max_captures: 5   # images per ticket
+
+agents:
+  qa:
+    extra_instructions: |
+      For visual checks, start the app with <your command> and capture with <your tool>.
+```
+
+Circle names no capture tool: without one in `config.yaml` or in an installed platform skill, the visual scenarios are reported as not run. For iOS, copy the example in the [circle-ios README](../plugin-ios/README.md#simulator-captures-for-test-evidence).
+
 Two things are not set in this file. Circle detects the domain (`software`, `business`, `personal`, or `general`) from the files in your project. `/circle:greenfield` proposes the optional phases at its requirements stop; security is always included.
 
 ---
