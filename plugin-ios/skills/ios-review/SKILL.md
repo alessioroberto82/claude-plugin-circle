@@ -361,25 +361,18 @@ Your final message is the §5 JSON array itself and nothing else: no summary, no
 
 ## Configuration
 
-The frontmatter defaults (`sonnet`, `medium`) apply only on hosts that support skill-level model selection, such as Claude Code. Codex ignores them: the review runs on the session's model and reasoning effort, so choose those before starting it.
+No key in Circle's `config.yaml` sets the model or effort of this review. The host decides:
 
-Where supported, model and effort are overridable per project:
+- **Claude Code**: this file's frontmatter (`sonnet`, `medium`), unless environment variables override it: `CLAUDE_CODE_SUBAGENT_MODEL` together with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` for the model, `CLAUDE_CODE_EFFORT_LEVEL` for the effort. `/model` and `/effort` do not change them.
+- **Codex**: the session's model and reasoning effort. The frontmatter is ignored, so choose them before starting the review.
+
+To turn off platform-review dispatch from core pr-review:
 
 ```yaml
 # ~/.circle/projects/{project}/config.yaml
-agents:
-  ios-review:
-    model: sonnet    # default
-    effort: medium   # default
-```
-
-When dispatched by core pr-review (platform-review mode — configured in core's `pr_review` block, not here):
-```yaml
 pr_review:
   platform_review:
-    model: sonnet    # default when the dispatched skill's frontmatter is silent
-    effort: medium   # default when the dispatched skill's frontmatter is silent
-    enabled: true    # set false to disable all platform-review dispatch
+    enabled: false   # default: true
 ```
 
 ## Circle Principles
