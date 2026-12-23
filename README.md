@@ -14,13 +14,13 @@ Circle works for everyone on the team: product people, designers, analysts, deve
 
 - [Soul](#soul) — the principles every role loads
 - [The Circle](#the-circle) — the 10 holacracy roles
-- [Review](#review) — PR review and triage commands
+- [Factory Companion](#factory-companion) — run several work items through the line in parallel
 - [Orchestrators](#orchestrators) — multi-step workflows
+- [Review](#review) — PR review and triage commands
 - [Utilities](#utilities) — init, validate, shard, etc.
 - [Setup](#setup) — install Circle
 - [Codex](#codex) — install and maintain the Codex plugin
 - [iOS Companion](#ios-companion) — how to use `circle-ios` for Swift/iOS PRs
-- [Factory Companion](#factory-companion) — run several work items through the line in parallel
 - [Dependencies](#dependencies) — optional MCPs and tools
 - [Project Knowledge Packs](#project-knowledge-packs) — make Circle understand your project
 - [Architecture](#architecture) — zero footprint, role isolation, quality gates, context sharding, MCP
@@ -50,12 +50,14 @@ The team principles live in [`plugins/circle/resources/soul.md`](plugins/circle/
 > **ADR** = Architecture Decision Record — a short document explaining why a technical decision was made.
 > **PRD** = Product Requirements Document — describes what a product should do and why.
 
-## Review
+## Factory Companion
 
-| Command | What it does |
-|---|---|
-| `/circle:pr-review` | Reviews a pull request using 2 parallel agents with confidence scoring, checking against your project's CLAUDE.md conventions |
-| `/circle:triage` | Triages incoming PR review comments — decides which to accept, reject, or clarify, then implements fixes |
+`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
+
+```bash
+claude plugin install circle-factory@circle
+/circle-factory:factory ENG-42 ENG-43
+```
 
 ## Orchestrators
 
@@ -67,6 +69,13 @@ These run multi-step workflows and stop where a decision is yours.
 | `/circle:cycle` | Interactive cycle planning ceremony — 4-step Shape Up process from shaping review to cycle commitment |
 
 > **Shape Up**: Circle uses [Shape Up](https://basecamp.com/shapeup) for work planning — appetite-based sizing (☕ cappuccino, 🥪 sandwich, 🍲 hutspot) instead of story points, and 4-week cycles instead of sprints.
+
+## Review
+
+| Command | What it does |
+|---|---|
+| `/circle:pr-review` | Reviews a pull request using 2 parallel agents with confidence scoring, checking against your project's CLAUDE.md conventions |
+| `/circle:triage` | Triages incoming PR review comments — decides which to accept, reject, or clarify, then implements fixes |
 
 ## Utilities
 
@@ -169,15 +178,6 @@ Full install commands are in [`plugin-ios/README.md`](plugin-ios/README.md) and 
 ### Building your own platform companion
 
 Any plugin can register as a platform-review target via the frontmatter contract in [`plugins/circle/resources/extensibility.md`](plugins/circle/resources/extensibility.md) — declare `metadata.platform_review: true` and a `platform_markers` glob list, and core's dispatcher picks it up on matching PRs.
-
-## Factory Companion
-
-`circle-factory` (Claude Code only) runs several work items through the Circle roles in parallel: a default plan stage (scope → arch → security; conditional refine, opt-in validate-prd, mandatory ux for design links) and a build stage (impl → qa → e2e) in one git worktree per item, with human checkpoints at intake, plan approval and output review. It commits only locally in the worktree and never pushes or opens PRs. See [`plugin-factory/README.md`](plugin-factory/README.md).
-
-```bash
-claude plugin install circle-factory@circle
-/circle-factory:factory ENG-42 ENG-43
-```
 
 ## Dependencies
 
