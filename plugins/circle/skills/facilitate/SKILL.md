@@ -121,12 +121,12 @@ Every observation cites an evidence row or gate event. Draw nothing from unavail
    4 weeks ({start} → {end})
 
    ## Bets
-   | ID | Pitch | Appetite | Owner | Rabbit Holes |
-   |----|-------|----------|-------|-------------|
-   | BET-001 | {Pitch title} | ☕/🥪/🍲 | {who} | {risks} |
+   | ID | Pitch | Appetite | Owner | Rabbit Holes | No-Gos |
+   |----|-------|----------|-------|--------------|--------|
+   | BET-001 | {Pitch title} | ☕/🥪/🍲 | {who} | {risks} | {excluded from this bet} |
 
    ## No-Gos
-   - {Explicitly excluded from this cycle}
+   - {Explicitly excluded from the whole cycle}
 
    ## Quality Notes
    - {Known bugs, tech debt, spikes for next cycle}
@@ -140,7 +140,7 @@ Every observation cites an evidence row or gate event. Draw nothing from unavail
 
    Software domain, optional: if the host lists the `ponytail` skill, ask its debt skill for the count of `shortcut:` markers and add `N markers, M with no trigger` to the Quality Notes tech-debt line. Take the count from its on-screen output; never ask it to write `PONYTAIL-DEBT.md`, which would put a file in the user's repository. If the host does not list ponytail, Quality Notes stays as above.
 
-4. **Save** to `~/.circle/projects/$PROJECT_NAME/output/facilitate/{filename}-{date}.md` where `{filename}` is `cycle-plan` (software), `quarterly-plan` (business), or `weekly-plan` (personal)
+4. **Save** to `~/.circle/projects/$PROJECT_NAME/output/facilitate/{filename}-{date}.md` where `{filename}` is `cycle-plan` (software), `quarterly-plan` (business), or `weekly-plan` (personal). If that file already exists, do not overwrite it: add `-2`, then `-3` and so on, before `.md`. The current plan is the one with the latest date, then the highest number.
 
 5. **MCP Integration** (if available):
    - **Linear**: Create cycle, assign bets as issues (interactive)
