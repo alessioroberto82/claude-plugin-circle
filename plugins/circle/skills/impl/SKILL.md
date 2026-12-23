@@ -153,9 +153,10 @@ When the request names a task ID (e.g. `TASK-001`):
    - If `tdd.enabled: false`: skip to step 6 (test as you go).
    - If the user turned TDD off for this work, in an answer the caller passes or already recorded in the notes of this same work: do not ask again, go to step 6.
    - Otherwise (TDD is enabled by default): check if TDD applies:
-     - If non-software domain (general): prompt the user:
+     - If the project documents a test command, or a runner is detected, TDD applies whatever the domain.
+     - Otherwise, in the general domain: prompt the user:
        > "TDD is enabled but this project may not require it. Disable TDD for this session? [y/n]"
-     - If software domain but no test framework detected: prompt the user:
+     - Otherwise, in the software domain: prompt the user:
        > "TDD is enabled but no test runner was detected. Disable TDD for this session, or set up tests first? [disable/setup]"
      - If TDD applies: implement each unit of work via `circle:tdd` sub-workflow.
        For each feature, work item, or bugfix: invoke the TDD cycle (red → green → refactor).

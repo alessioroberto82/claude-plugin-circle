@@ -29,7 +29,9 @@ Detect the project type by checking for marker files in the current directory:
 | **java** | `pom.xml`, `build.gradle` | `mvn compile` / `gradle build` | `mvn test` / `gradle test` |
 | **general** | Default if no marker found | — | — |
 
-If no test runner is detected:
+A test command the project documents (AGENTS.md, CLAUDE.md, README, `config.yaml`) wins over the table and counts as a test runner, also when no marker is found.
+
+If there is none and no test runner is detected:
 
 > No test framework detected in this project. TDD requires a test runner.
 >

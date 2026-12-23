@@ -360,7 +360,7 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
 
 7. **Self-Verification**: Unless `guardrails.self_check` is `false`, follow the self-verification protocol in `../../resources/guardrails.md` with the `## Traceability` table of step 2 as its table: confirm that every acceptance criterion of the requirements has a row, do not write a second table, and add the protocol's handoff notes for ⚠️ and ❌ rows.
 
-8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal). All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6b, where any P0 means REJECT.
+8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal); general uses `test-report`. If that name exists from an earlier round, add `-2`, `-3` and so on: earlier verdicts stay readable. All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6b, where any P0 means REJECT.
 
    **8b. Evidence package**: When the change is code, write the package described in `test-evidence.md`.
 

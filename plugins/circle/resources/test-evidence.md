@@ -71,7 +71,7 @@ Before saving, check texts, logs, commands and images for tokens, passwords, ema
 
 ## When the code changes afterwards
 
-The package is stale when a code file differs from what was tested: it changed since `**Commit**` (`git diff --name-only <hash>` plus untracked files) and is not listed under `**Uncommitted**`, or it is listed there and was modified after `report.md` was written. It is also stale when that commit no longer exists.
+The package is stale when a code file differs from what was tested: it changed since `**Commit**` (`git diff --name-only <hash>` plus untracked files) and is not listed under `**Uncommitted**`, or it is listed there and was modified after `report.md` was written. It is also stale when that commit no longer exists. Files that building or testing generates (caches, build output) do not count, and are never committed.
 
 A stale package is not shared: qa repeats the scenarios the change affects, replaces their rows and images, and updates `**Commit**`. Rows not repeated keep their own commit.
 
