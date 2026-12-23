@@ -57,7 +57,12 @@ pr_review:
 # Decision council (circle:council)
 council:
   advisors:
-    model: sonnet   # 5 advisors + 5 peer reviewers; the chairman uses the session model; `inherit` = session model
+    model: sonnet     # 5 advisors; `inherit` = current session model
+    # effort: medium  # low, medium, high, xhigh or max; unset = none passed
+  critics:            # review the advisors' answers; the chairman uses the session model
+    count: 1          # 1 to 5; each extra critic gets its own focus
+    model: opus       # `inherit` = current session model
+    # effort: high
 
 # Parallel implementation of independent sharded tasks
 parallel:

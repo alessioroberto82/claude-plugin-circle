@@ -9,7 +9,8 @@ Project settings go in `~/.circle/projects/<project>/config.yaml`.
 | Where | Setting | Default |
 |---|---|---|
 | PR review | `pr_review.agent_a.model`, `pr_review.agent_b.model` | `sonnet` |
-| Council advisors and peer reviewers | `council.advisors.model` | `sonnet` (the chairman uses the session model) |
+| Council advisors | `council.advisors.model`, `council.advisors.effort` | `sonnet`; no effort passed |
+| Council critics | `council.critics.model`, `council.critics.effort` | `opus`; no effort passed (the chairman uses the session model) |
 | `circle-factory` roles | `agents.<role>.model`, `agents.<role>.effort` | session model; no effort passed |
 | `circle-ios` review | `model` and `effort` in the `ios-review` skill's frontmatter | `sonnet`, `medium` |
 
@@ -18,7 +19,7 @@ Project settings go in `~/.circle/projects/<project>/config.yaml`.
 ## Where the result shows
 
 - **PR review**: the `Reviewers:` line of the review names the model of Agent A and Agent B. `session` means `inherit`, or a configured model the host could not select.
-- **Council**: the verdict does not name a model. If the configured model is not available, the run says once that advisors use the session model.
+- **Council**: the verdict does not name a model. If a configured model is not available, the run says once which agents (advisors, critics or both) use the session model.
 - **Factory** (Claude Code only): `sessions.<item>.runs.<role>` in `~/.circle/projects/<project>/output/session-state.json`. `model` is the configured model (`session` when unset), not a measurement. `effort` is what the role reported while running, or `null`.
 - **iOS review** (run on its own): the `Model: {model}/{effort}` line, as reported by the host; `session` when the host does not report it.
 
@@ -26,7 +27,7 @@ To confirm the model itself, run your host's usage command (`/cost` in Claude Co
 
 ## Codex
 
-Codex does not offer `sonnet`. A configured model the host cannot select is ignored without error, and the agents run on the session model. `ios-review` frontmatter settings are ignored too: choose the model and reasoning effort for the session before you start.
+Codex does not offer `sonnet` or `opus`. A configured model the host cannot select is ignored without error, and the agents run on the session model. `ios-review` frontmatter settings are ignored too: choose the model and reasoning effort for the session before you start.
 
 ## Privacy
 
