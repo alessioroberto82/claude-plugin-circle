@@ -93,7 +93,7 @@ Read available project context to ground the council. **Stop reading once cumula
 Read in this order, skipping anything missing:
 
 1. **`AGENTS.md` and `CLAUDE.md`** at the project root, when present. Extract hard constraints, conventions, and forbidden patterns.
-2. **Role artifacts** — read, where present (roles save under `$BASE/output/{role}/`):
+2. **Role artifacts** — read, where present (roles save under `$BASE/output/{role}/`; in an open greenfield session, under `$BASE/output/{output_dir}/{role}/`, with `output_dir` from its entry in `session-state.json`: then read only there):
    - `$BASE/output/scope/requirements.md`
    - `$BASE/output/refine/PRD-*.md` (most recent by name)
    - `$BASE/output/arch/architecture.md`
@@ -113,6 +113,9 @@ Active session artifacts:
 - Requirements: {1-line summary or "not found"}
 - PRD: {1-line summary or "not found"}
 - Architecture: {1-line summary or "not found"}
+
+Files named by the user:
+- {path}: {what matters for this decision}
 --- End Project Context ---
 ```
 
@@ -249,7 +252,7 @@ Print the chairman verdict **in-chat** (primary output). Do not write a file unl
 
 Save the verdict to disk if **either**:
 - the user explicitly asks to save it, **or**
-- the council was convened within an active greenfield session (a `$BASE/output/sessions/` directory exists with an active session) — auto-save for the audit trail.
+- the council was convened within an open greenfield session (an entry of `session-state.json` with `type: greenfield`, without `status: "completed"`) — auto-save for the audit trail.
 
 When saving:
 ```bash
@@ -268,8 +271,9 @@ Write to `$BASE/output/council/council-{ISO-timestamp}.md`. **Validate** the res
 | A context file is missing | Skip silently; proceed with what's available |
 | One or more advisors fail, not all | Continue with the answers received, keeping their letters; tell the chairman "Note: {lens} advisor did not respond" |
 | All advisors fail | Abort: "Council could not complete — all advisor agents failed." |
-| Some critics fail | Continue with available reviews; tell the chairman how many are missing and their focus |
-| All critics fail (or the only one) | Continue without reviews; the verdict carries the "Not reviewed" line (Step 6) |
+| A critic fails | Retry it once, then apply the next two rows |
+| Some critics still fail | Continue with available reviews; tell the chairman how many are missing and their focus |
+| All critics (or the only one) still fail | Continue without reviews; the verdict carries the "Not reviewed" line (Step 6) |
 | A delegated chairman fails | Retry once. On a second failure, output the advisor responses directly under "Council — Partial (chairman unavailable)" |
 | `config.yaml` or its key missing | Use the defaults (see Host execution) |
 
