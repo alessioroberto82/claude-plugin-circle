@@ -1,0 +1,136 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index f244152..d7112cb 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -1,10 +1,16 @@
+-from datetime import datetime, timezone
++import csv
++import hashlib
++import io
++from datetime import datetime, timedelta, timezone
+ 
+ from app.audit import record_audit
+ from app.db import connect, transaction
+ from app.http import error_response, json_response, require_admin, require_user, route
+ 
+ COLUMNS = "id, room_id, owner_id, starts_at, ends_at"
++DEFAULT_EXPORT_DAYS = 30
++MAX_EXPORT_DAYS = 365
++EXPORT_HEADER = ["id", "room_id", "owner_id", "starts_at", "ends_at", "duration_minutes"]
+ 
+ 
+ def parse_utc(value):
+@@ -14,12 +20,24 @@ def parse_utc(value):
+     return parsed.astimezone(timezone.utc)
+ 
+ 
++def load_booking(booking_id):
++    return connect().execute(
++        f"SELECT {COLUMNS} FROM bookings WHERE id = ?", (booking_id,)
++    ).fetchone()
++
++
++def room_is_taken(room_id, starts_at, ends_at):
++    clash = connect().execute(
++        "SELECT 1 FROM bookings WHERE room_id = ? AND starts_at < ? AND ends_at > ?",
++        (room_id, ends_at.isoformat(), starts_at.isoformat()),
++    ).fetchone()
++    return clash is not None
++
++
+ @route("GET", "/bookings/<int:booking_id>")
+ def get_booking(request, booking_id):
+     user = require_user(request)
+-    row = connect().execute(
+-        f"SELECT {COLUMNS} FROM bookings WHERE id = ?", (booking_id,)
+-    ).fetchone()
++    row = load_booking(booking_id)
+     if row is None:
+         return error_response(404, "booking not found")
+     if row["owner_id"] != user.id and not user.is_admin:
+@@ -52,3 +70,85 @@ def create_booking(request):
+         )
+         record_audit(conn, user.id, "booking.create", cursor.lastrowid)
+     return json_response({"id": cursor.lastrowid}, status=201)
++
++
++@route("PATCH", "/bookings/<int:booking_id>")
++def reschedule_booking(request, booking_id):
++    user = require_user(request)
++    row = load_booking(booking_id)
++    if row is None:
++        return error_response(404, "booking not found")
++    if row["owner_id"] != user.id and not user.is_admin:
++        return error_response(403, "not your booking")
++
++    try:
++        starts_at = parse_utc(request.json["starts_at"])
++        ends_at = parse_utc(request.json["ends_at"])
++    except (KeyError, ValueError):
++        return json_response({"message": "invalid booking"}, status=400)
++    if ends_at <= starts_at:
++        return error_response(400, "invalid time range")
++    if starts_at < datetime.now(timezone.utc) and not user.is_admin:
++        return error_response(400, "cannot move a booking into the past")
++
++    if room_is_taken(row["room_id"], starts_at, ends_at):
++        return error_response(409, "room already booked")
++
++    connect().execute(
++        "UPDATE bookings SET starts_at = ?, ends_at = ? WHERE id = ?",
++        (starts_at.isoformat(), ends_at.isoformat(), booking_id),
++    )
++    return json_response({"id": booking_id})
++
++
++def export_window(args):
++    days = int(args.get("days", DEFAULT_EXPORT_DAYS))
++    days = max(1, min(days, MAX_EXPORT_DAYS))
++    since = datetime.now() - timedelta(days=days)
++    return since.isoformat()
++
++
++def duration_minutes(row):
++    length = parse_utc(row["ends_at"]) - parse_utc(row["starts_at"])
++    return int(length.total_seconds() // 60)
++
++
++def render_csv(rows):
++    buffer = io.StringIO()
++    writer = csv.writer(buffer)
++    writer.writerow(EXPORT_HEADER)
++    for row in rows:
++        writer.writerow(
++            [
++                row["id"],
++                row["room_id"],
++                row["owner_id"],
++                row["starts_at"],
++                row["ends_at"],
++                duration_minutes(row),
++            ]
++        )
++    return buffer.getvalue()
++
++
++@route("GET", "/bookings/export")
++def export_bookings(request):
++    require_admin(request)
++    try:
++        since = export_window(request.args)
++    except ValueError:
++        return error_response(400, "invalid days")
++
++    query = f"SELECT {COLUMNS} FROM bookings WHERE starts_at >= ?"
++    params = [since]
++    room = request.args.get("room")
++    if room:
++        query += f" AND room_id = {room}"
++    query += " ORDER BY starts_at"
++
++    rows = connect().execute(query, params).fetchall()
++    body = render_csv(rows)
++    etag = hashlib.md5(body.encode()).hexdigest()
++    if request.headers.get("If-None-Match") == f'W/"{etag}"':
++        return "", 304, {"ETag": f'W/"{etag}"'}
++    return body, 200, {"Content-Type": "text/csv", "ETag": f'W/"{etag}"'}
