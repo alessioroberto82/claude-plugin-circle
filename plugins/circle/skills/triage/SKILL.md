@@ -201,12 +201,12 @@ When `circle:triage` is run again, previously unclear threads with new replies w
 
 ### Step 4: Implement Fixes
 
-**Load project instructions**: Before implementing, read `~/.circle/projects/<project>/config.yaml`. If `extra_instructions.triage` exists, treat each entry as a mandatory rule for all fixes in this step. These rules take precedence over default behavior (e.g., which design tokens to use, which skills to invoke first).
+**Load project instructions**: Before implementing, read `~/.circle/projects/<project>/config.yaml`. If `agents.triage.extra_instructions` exists (or the older key `extra_instructions.triage`), treat each entry as a mandatory rule for all fixes in this step. These rules take precedence over default behavior (e.g., which design tokens to use, which skills to invoke first).
 
 For each accepted comment:
 
 1. **Read the file** (full context around the change site)
-2. **Implement the fix** — minimal, targeted changes addressing the reviewer's concern. Apply all `extra_instructions.triage` rules during implementation.
+2. **Implement the fix** — minimal, targeted changes addressing the reviewer's concern. Apply those rules during implementation.
 3. **Verify correctness** using domain-appropriate commands:
 
 | Domain | Build Check | Test Command |
