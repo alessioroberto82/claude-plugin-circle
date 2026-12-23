@@ -116,6 +116,10 @@ If no actionable comments: stop and report.
 
 ### Step 2: Read and Analyze Each Comment
 
+First check for project config: `~/.circle/projects/<project>/config.yaml`
+- If `global_rules` exists, each entry is a project rule. It overrides Circle defaults, skills, and existing patterns, because it is the user's own configuration — apply them to the verdicts and to all fixes.
+- If `agents.triage.extra_instructions` exists (or the older key `extra_instructions.triage`), each entry is a mandatory rule for all fixes in Step 4. It overrides default behavior (e.g., which design tokens to use, which skills to invoke first).
+
 For **every** comment, in order:
 
 1. **Read the referenced file** at the specified lines (include ±20 lines of context)
@@ -133,7 +137,7 @@ For **every** comment, in order:
 
 ### Step 3: Present the Analysis
 
-Present a verdict table and **wait for user approval** before making any changes:
+This is the first of two approvals. Present a verdict table and **wait for user approval** before making any changes:
 
 ```
 ## Review Analysis
@@ -147,67 +151,21 @@ Present a verdict table and **wait for user approval** before making any changes
 
 The user may approve all verdicts, override specific ones, or ask for more detail.
 
-**Scope of this approval**: approving the verdict table authorizes analysis and local implementation only (Step 4, local commits in Step 5). It does **not** authorize publishing anything — replying to or resolving GitHub threads (Step 3a/3b), or pushing (Step 5a). Publishing is gated separately and defaults to **off** — see the Publishing Gate below.
+**Scope of this approval**: it covers the fixes (Step 4) and local commits (Step 5), and the message says so. It does **not** cover pushing, replying or resolving: Step 7 asks for that separately.
 
-### Publishing Gate (default: do not publish)
-
-By default, do **not** reply to, resolve, or push anything without the user's explicit, separate consent for that specific action. Verdict approval and commit-plan approval are not publish consent.
-
-Before Step 3a, Step 3b, or Step 5a, stop and ask explicitly, e.g.:
-
-> "Ready to post replies and resolve N thread(s) on GitHub, and push M commit(s)? (yes / no / which ones)"
-
-Proceed with publishing only if the user says yes (fully or for a subset). If the user declines or doesn't answer, skip publishing entirely and report what was prepared but not sent (see Step 7). This gate applies every run — do not remember a prior "yes" as standing consent for future runs.
-
-Exception: if the user's original request already explicitly asked for publishing (e.g. "triage and push", "resolve the accepted ones and push"), that stated intent counts as consent for the actions named — skip the extra prompt for those, but still confirm before amend-equivalent or force operations if any is being considered (should not normally arise here).
-
-### Step 3a: Reply and Resolve Rejected Comments
-
-After user approval **and explicit publish consent** (see Publishing Gate), for **rejected** comments (only when fetched from PR):
-
-Batch all replies using GraphQL aliases, then batch all resolves — two API calls total:
+**Record the round** (only when fetched from PR): once the verdicts are approved, count the earlier rounds on this PR, then append the line `Triage round: OWNER/REPO#NUMBER on <date>` to `$BASE/output/triage/learnings-<date>.md`, creating the file if needed. This run's round is the count plus one.
 
 ```bash
-# 1. Reply to all rejected threads
-QUERY=$(cat <<'GQL'
-mutation {
-  r0: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_0", body: "REPLY_0"}) { comment { id } }
-  r1: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_1", body: "REPLY_1"}) { comment { id } }
-}
-GQL
-)
-gh api graphql -f query="$QUERY"
-
-# 2. Resolve all rejected threads
-QUERY=$(cat <<'GQL'
-mutation {
-  t0: resolveReviewThread(input: {threadId: "THREAD_ID_0"}) { thread { id } }
-  t1: resolveReviewThread(input: {threadId: "THREAD_ID_1"}) { thread { id } }
-}
-GQL
-)
-gh api graphql -f query="$QUERY"
+cat "$BASE"/output/triage/learnings-*.md 2>/dev/null | grep -ciF "Triage round: $OWNER/$REPO#$PR_NUMBER on "
 ```
 
-Reply bodies should concisely explain the rejection rationale. Escape double quotes and newlines. Use `thread_id` (not comment IDs). Fallback to individual calls if batch fails.
-
-### Step 3b: Post Clarification Questions for Unclear Comments
-
-After explicit publish consent (see Publishing Gate), for **unclear** comments (only when fetched from PR):
-
-Batch reply to all unclear threads (tag the author, list questions). **Do NOT resolve** — threads stay open for response.
-
-When `circle:triage` is run again, previously unclear threads with new replies will reappear. Re-evaluate with full thread context.
-
 ### Step 4: Implement Fixes
-
-**Load project instructions**: Before implementing, read `~/.circle/projects/<project>/config.yaml`. If `agents.triage.extra_instructions` exists (or the older key `extra_instructions.triage`), treat each entry as a mandatory rule for all fixes in this step. These rules take precedence over default behavior (e.g., which design tokens to use, which skills to invoke first).
 
 For each accepted comment:
 
 1. **Read the file** (full context around the change site)
-2. **Implement the fix** — minimal, targeted changes addressing the reviewer's concern. Apply those rules during implementation.
-3. **Verify correctness** using domain-appropriate commands:
+2. **Implement the fix** — minimal, targeted changes addressing the reviewer's concern, following the project rules from Step 2.
+3. **Verify**: run the build check and the tests for the changed code, where the project allows running a subset. For a risky or hard-to-reproduce fix, check as much as it needs. Domain commands:
 
 | Domain | Build Check | Test Command |
 |--------|------------|-------------|
@@ -223,24 +181,14 @@ For each accepted comment:
 4. If a comment reveals a pattern problem (same issue in multiple places), fix all occurrences
 5. Keep changes minimal — don't refactor beyond what the comment requires
 
+After the last fix, run the full test suite once, before committing. If a fix broke a test, correct it and re-run. Report failures the fixes did not cause; do not fix them here. If a test cannot run, record which one and why for "Not verified".
+
 ### Step 5: Group and Commit
 
 After all fixes:
 
 1. **Group changes** by logical unit — related comments that touch the same concern belong together
-2. **Present commit plan** and wait for approval:
-
-```
-Proposed commits (in order):
-
-1. <type>: <description> (addresses comments #X, #Y)
-   Files: <file list>
-
-2. <type>: <description> (addresses comment #Z)
-   Files: <file list>
-```
-
-3. For each approved group:
+2. Commit each group locally; the verdict approval covers this and Step 7 shows the result:
    - Stage only relevant files: `git add <file1> <file2> ...`
    - **Never** use `git add -A` or `git add .`
    - Commit using HEREDOC:
@@ -253,15 +201,6 @@ Proposed commits (in order):
    - Record the hash immediately: `git rev-parse HEAD`
 
 Use conventional commit types: `fix:` (bug), `refactor:` (improvement), `test:` (test fix), `docs:` (documentation).
-
-### Step 5a: Push and Resolve Accepted Comments
-
-After all commits, and only after explicit publish consent (see Publishing Gate):
-
-1. **Push**: `git push` — if it fails, report the error and stop (never force-push)
-2. **Reply and resolve** all accepted threads using batched GraphQL (reply first, then resolve):
-   - Reply body: "Fixed in `<hash>` — <description of fix>"
-   - Use `thread_id` from Step 0
 
 ### Step 6: Distill Learnings
 
@@ -280,43 +219,94 @@ Extract actionable learnings from the review:
 
 3. **Derive project name**: Use `PROJECT_NAME` from the Runtime preflight in `../../resources/soul.md` (shared resolver, config match included) as `<project>`.
 
-4. **Save learnings** to `~/.circle/projects/<project>/output/triage/learnings-<date>.md`. Create the directory if it doesn't exist.
+4. **Save learnings** to `~/.circle/projects/<project>/output/triage/learnings-<date>.md`. Create the directory if it doesn't exist. If the file exists, append to it: its `Triage round:` lines are the round count.
 
 5. Before saving, skip learnings already recorded in an earlier `output/triage/learnings-*.md` of this project. Triage writes only that report: it never edits `$BASE/learnings.md` (only greenfield's retro writes it, after the user approves), AGENTS.md or CLAUDE.md.
 
-### Step 7: Summary
+### Step 7: Approve and Publish
 
-If the user gave publish consent (fully or partially), report what was actually published:
+This is the second approval. Nothing is pushed, posted or resolved by default. Show one summary, then ask:
+
+```
+## Ready to publish (nothing sent yet)
+
+**Commits** (local): <hash> <type>: <description> (#1, #2) …
+**Tests**: <commands run and results, including failures>
+**Not verified**: <what could not be tested or confirmed, or "None">
+**Push**: M commit(s) to <remote>/<branch>
+
+| # | Verdict | Exact reply | Resolve thread? |
+|---|---------|-------------|-----------------|
+| 1 | Accept | Fixed in `<hash>` — <description of fix> | yes |
+| 2 | Reject | <concise reason> | yes |
+| 3 | Unclear | @user <questions> | no, stays open for the answer |
+
+What should I publish: all, some (which: push, replies, resolves, or comment numbers), or nothing? Resolving a thread also posts its reply.
+```
+
+- Publish only what the user names. "No" or no answer means nothing is published. Verdict approval is not publish consent, and a "yes" from an earlier run does not carry over.
+- With inline comments there are no threads: leave out the table, and leave out the push and the question unless the user asked to push.
+- Leave out the push when there are no commits, and the question when there is nothing to publish.
+- **Exception**: if the user's original request already asked for publishing (e.g. "triage and push", "resolve the accepted ones and push"), that counts as consent for the actions named. Show the summary, do those without asking, and ask only about the rest. If a test fails, ask before pushing. This consent never covers amending or force operations.
+
+**Publish** the approved actions in this order:
+
+1. **Push**: `git push`. If it fails, report the error, publish nothing else and go to Step 8. Never force-push.
+2. **Reply**, then **resolve** (only when fetched from PR), using GraphQL aliases: one call for all approved replies, one for all approved resolves.
+   - Post the text shown in the summary, with any correction from the user.
+   - Post a "Fixed in `<hash>`" reply, and resolve that thread, only if the commit is on the remote. Otherwise hold both and say why.
+   - Resolve only accepted and rejected threads whose reply was posted. **Do NOT resolve** unclear threads: they stay open, and reappear with their new replies when `circle:triage` is run again.
+
+```bash
+# 1. Reply to the approved threads
+QUERY=$(cat <<'GQL'
+mutation {
+  r0: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_0", body: "REPLY_0"}) { comment { id } }
+  r1: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "THREAD_ID_1", body: "REPLY_1"}) { comment { id } }
+}
+GQL
+)
+gh api graphql -f query="$QUERY"
+
+# 2. Resolve the approved threads
+QUERY=$(cat <<'GQL'
+mutation {
+  t0: resolveReviewThread(input: {threadId: "THREAD_ID_0"}) { thread { id } }
+  t1: resolveReviewThread(input: {threadId: "THREAD_ID_1"}) { thread { id } }
+}
+GQL
+)
+gh api graphql -f query="$QUERY"
+```
+
+Escape double quotes and newlines. Use `thread_id` (not comment IDs). Fallback to individual calls if batch fails.
+
+### Step 8: Summary
+
+Report what was actually published and what was held back. If nothing was, title it "Review Complete (not published)".
 
 ```
 ## Review Complete
 
 **Comments**: N total — X accepted, Y rejected, Z unclear
-**Commits**: M created (local)
-**Published**: pushed=<yes/no>, threads resolved=R (X accepted + Y rejected), replies posted=P
+**Commits**: M created locally, pushed=<yes/no>
+**Tests**: <commands run and results>
+**Published**: replies posted=P, threads resolved=R
+**Held back**: <push, replies and resolves prepared but not sent, or "None">
+**Not verified**: <what could not be tested or confirmed, or "None">
 
 | Commit | Description | Comments Addressed |
 |--------|-------------|--------------------|
 | <hash> | <type>: <desc> | #1, #2 |
 
-**Rejected comments** (replied + resolved):
+**Rejected comments**:
 - #Y: [brief reason]
 
-**Unclear comments** (questions posted, awaiting response):
-- #Z: @author — [summary of what was asked]
+**Unclear comments**:
+- #Z: @author — [question, posted or held back]
 ```
 
-If the user declined or did not give publish consent, report instead what is ready but withheld:
-
-```
-## Review Complete (not published)
-
-**Comments**: N total — X accepted, Y rejected, Z unclear
-**Commits**: M created locally, NOT pushed
-**Pending publish**: R reply/resolve action(s) on GitHub prepared but not sent
-
-Run `circle:triage` again and confirm publishing, or push/reply manually, when ready.
-```
+If something was held back, add: "Say what to publish, or push and reply manually, when ready."
 
 ## Work Summary
 
@@ -326,16 +316,23 @@ Before the handoff message, read `../../resources/work-summary-template.md` and 
 
 After completing the triage:
 
+**Round 1, or no PR**:
+
 > Triage complete. If the PR needs another review cycle after fixes, run `circle:pr-review` to verify.
 >
 > If there were unclear comments, re-run `circle:triage` after reviewers respond to process the clarifications.
+
+**Round 2 or later on the same PR**: do not suggest another review. List what is still open (unclear comments, held-back actions, failing tests, "Not verified" items), or say nothing is, and ask:
+
+> This was triage round {K} on this PR. Still open: {list}. Do you want another review round, or stop here?
+
+Start another review or triage round only if the user says so.
 
 ## Rules
 
 - **Always** read the actual code before judging a comment — never assume
 - **Always** present the analysis and wait for approval before implementing
-- **Always** present the commit plan and wait for approval before committing
-- **Never** publish anything (push, reply, resolve) by default — always get explicit, separate consent for the publishing action itself before Step 3a/3b/5a; verdict or commit-plan approval does not count as publish consent
+- **Never** publish anything (push, reply, resolve) without the explicit consent described in Step 7
 - **Never** use `git add -A` or `git add .`
 - **Never** amend existing commits unless explicitly asked
 - **Never** skip hooks (no `--no-verify`)
