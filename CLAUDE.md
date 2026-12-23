@@ -20,15 +20,16 @@ plugins/circle/.codex-plugin/plugin.json       # Codex manifest
 plugins/circle/commands/circle.md              # Claude-only status alias
 plugins/circle/resources/                      # Shared resources and templates
 plugins/circle/skills/*/SKILL.md               # Shared Agent Skills
-plugin-ios/                            # Claude-only iOS companion
+plugin-ios/                            # iOS companion (Claude and Codex)
 plugin-factory/                        # Claude-only parallel factory companion
+plugin-token-observer/                 # Claude-only token usage observer
 ```
 
 ## Rules
 
 **Agent Skills standard**: Every core `SKILL.md` uses only `name` and `description` frontmatter. Instructions, resource paths, invocation language, and delegation must remain host-neutral.
 
-**Single source**: Never recreate `plugins/circle/`. Both marketplaces point to `plugins/circle/`.
+**Single source**: Never create a second or provider-specific copy of `plugins/circle/`. Both marketplaces point to `plugins/circle/`.
 
 **Zero footprint**: All outputs go to `~/.circle/projects/<project>/`. Never write Circle artifacts to the user's repository.
 
