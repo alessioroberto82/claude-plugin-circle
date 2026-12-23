@@ -247,9 +247,12 @@ Flag: an automatic or host-specific install instruction = P1
 
 When the change is code, read `../../resources/test-evidence.md` first and settle whether visual checks run, so that no question comes up midway.
 
-1. **Run existing tests**: Execute the test suite and capture results. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
+1. **Run existing tests**: Run the full suite once yourself and capture results, even when impl reports a green run on the same commit: your proof is independent. Later steps reuse this run. If the suite cannot run (missing device, credentials, build), say so with the exact command and error — do not report the tests as passing.
 
-2. **Verify against requirements**: Turn each acceptance criterion into a scenario (`test-evidence.md`) and check it, reusing the results of step 1
+2. **Verify against requirements**: Fill one table, requirement → code → test. It is the `## Traceability` section of the report, and steps 6A and 7 use it instead of walking the list again.
+   - One row per acceptance criterion, and one per Must Have work item that has none. With no PRD, the work items are the scope's functional requirements.
+   - Turn each criterion into a scenario (`test-evidence.md`) and check it, reusing the results of step 1. A criterion that does not hold is a finding.
+   - Then scan the implemented code for routes, endpoints, services, modules and configurations. Trace each one to a row, or to the design spec for what only concerns its look. One that traces to neither gets its own row, marked UNTRACED.
 
    **2b. Lean Review (optional)**: Before the verdict is written, check whether the host lists the `ponytail` skill.
    - Listed: run its review skill on the implementation diff. Each "Must fix" finding enters the QA findings with the severity qa assigns by its own rules. "Should fix", "Nice to have" and the "Lean: -N lines" line go into the report as information; they never block or reject.
@@ -266,6 +269,15 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
    - Coverage: {percentage}
 
    ## Verdict: {PASS / CONDITIONAL PASS / REJECT}
+
+   ## Traceability
+   | Requirement | Code | Test and outcome | Status |
+   |---|---|---|---|
+   | WI-1: User registration | /api/users | `test_register`: passed | ✅ |
+   | WI-2: Password reset | /api/reset | none | ⚠️ |
+   | — | /api/analytics | — | UNTRACED |
+
+   Status: ✅ code and a passing check; ⚠️ partial, or not checked; ❌ no code, or the check fails.
 
    ## Details
    {Per-test results}
@@ -286,7 +298,9 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
    Read `~/.circle/projects/{project}/config.yaml` for `tdd` settings.
    TDD is enabled by default — only skip this check if `tdd.enabled: false`.
 
-   When TDD is enabled:
+   If the implementation notes of this work hold the line `**TDD**: disabled by the user for this work ({date})`, the units those notes cover are not judged on their commits: write the line, its file and the units without TDD commits under `## TDD Compliance` as a note, with no FAIL. It waives the commit pattern only; missing or failing tests are still findings. Any other wording, or an explanation of why TDD was skipped, waives nothing.
+
+   When TDD is enabled, for every other unit:
    1. Inspect commit history on current branch:
       ```bash
       git log --oneline <base>..HEAD
@@ -311,22 +325,9 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
 
 6. **Coherence & Scope Drift Check**:
 
-   Read the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md` / `refine/PRD.md`, otherwise `scope/requirements.md`) and architecture (`arch/architecture.md`), then verify against the implemented code. Below, work items include scope requirements when no PRD exists:
+   Read the architecture (`arch/architecture.md`) and verify the implemented code against it and the table of step 2:
 
-   **A) Scope Drift Detection:**
-   - Map all Must Have work items from the requirements source (when using scope, cover its functional requirements and acceptance criteria)
-   - Scan implemented code for routes, endpoints, services, modules, and configurations
-   - For each implemented component, trace it back to a requirements work item, or to the design spec for what only concerns its look
-   - Produce a traceability table in the test report:
-     ```markdown
-     ## Scope Drift Analysis
-
-     | Implemented Component | Requirements Work Item | Status |
-     |---|---|---|
-     | /api/users endpoint | WI-1: User registration | Traced |
-     | /api/analytics endpoint | — | UNTRACED |
-     ```
-   - Components marked UNTRACED = scope drift → P1
+   **A) Scope Drift Detection:** each UNTRACED row of the table is scope drift → P1.
 
    **B) Big Picture Coherence:**
    - Take the checks from the architecture: each pattern it declares (for example error handling, authentication, data flow, naming) and each integration point. Skip what the architecture does not declare.
@@ -357,7 +358,7 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
    - **Design spec present**: always compare the changed code with it. A missing component or state, or wrong visible text, is P1; any other difference in look is P2. Where a design conflict has a decision, check against the decision. Code that settles a conflict nobody decided is P1. Do not open the design link.
    - **Visual checks on for this run**: do them as `test-evidence.md` describes, unless a P0 is already open: the code will change, so mark them `Not run: open P0`. A real defect they show is a finding like any other. A check that was not done is not a finding and does not change the verdict.
 
-7. **Self-Verification**: Read and follow the self-verification protocol in `../../resources/guardrails.md`. Upstream artifact: `scope/requirements.md` or `refine/PRD.md`.
+7. **Self-Verification**: Unless `guardrails.self_check` is `false`, follow the self-verification protocol in `../../resources/guardrails.md` with the `## Traceability` table of step 2 as its table: confirm that every acceptance criterion of the requirements has a row, do not write a second table, and add the protocol's handoff notes for ⚠️ and ❌ rows.
 
 8. **Save** to `~/.circle/projects/$PROJECT_NAME/output/qa/{report-filename}-{date}.md` where `{report-filename}` is `test-report` (software), `validation-report` (business), or `progress-report` (personal). All three use the format of step 3. Its `## Verdict:` line holds exactly one of the three values: the final verdict after steps 4 to 6b, where any P0 means REJECT.
 
