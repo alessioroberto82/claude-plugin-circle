@@ -32,7 +32,7 @@ You automate what was agreed, nothing more. Every test traces to an acceptance s
 
 ## Input Prerequisites
 
-Read from `~/.circle/projects/{project}/output/` (inside a greenfield session: `sessions/{SESSION_ID}/`):
+Read from `~/.circle/projects/{project}/output/`, also inside a greenfield session: only your own report goes under `sessions/{SESSION_ID}/`. When your caller names other input paths, use those:
 - Acceptance scenarios: the ticket's Given/When/Then scenarios, from the linked issue, or the PRD when one exists, otherwise the scope requirements document (`refine/PRD-*.md`, otherwise `scope/requirements.md`)
 - QA report: the most recent `qa/test-report-*.md`; use its "E2E coverage" section when present
 - If no scenarios are found: "No acceptance scenarios found. Add them to the ticket or run `circle:scope` first."
