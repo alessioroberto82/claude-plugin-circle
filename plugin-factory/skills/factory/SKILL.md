@@ -69,6 +69,7 @@ Each work item is one entry in the `sessions` map of `$STATE` (version 2, the sa
   "design_links_unread": [],
   "branch": null,
   "worktree": null,
+  "setup_done": false,
   "visual_check": null,
   "qa_attempts": 0,
   "reject_count": 0,
@@ -284,11 +285,11 @@ When `test_evidence.visual` is `suggest` (the default) and the arch digest's `##
 
 ## 6. Stage B — build
 
-On each build slot, until setup has succeeded once for the item:
+On each build slot, run these steps in order. Step 3 is skipped once the item has `setup_done: true`; a missing field means `false`.
 
-1. Branch: the item's `branch` when set, otherwise the Linear branch name when known, otherwise the generated name `feature/<id lowercase>-<title slug>`. The slug is the title in lowercase, with each run of characters outside `a-z0-9` replaced by one `-`, no `-` at either end, at most 50 characters; when it is empty, the name is `feature/<id lowercase>`. Base: the parent's branch when `after` is set, otherwise the default branch. Check both (see **Branch names**). A Linear name that fails → use the generated name and print `⚠ {ID}: branch name from Linear not allowed, using <generated name>`. An item `branch` or a base that fails → `blocked`, `blocked_from: building`, and no command runs. Blocker for the item: "branch name not allowed: correct this item's `branch` in session-state.json, then `resume <id>`". Blocker for the base: "base branch name missing or not allowed: correct the `branch` of <parent ID> in session-state.json, or rename the default branch, then `resume <id>`". Save the checked name in the item's `branch`.
-2. `git worktree add '<WT>' -b '<branch>' '<base>'` (`WT` from **Worktree path and project hooks**). Branch already present → reuse it (resume). Path already present → reuse it only when the branch checked out there is the checked name; otherwise `blocked`, `blocked_from: building`, with a blocker that names both branches.
-3. If `worktree_setup` is set, check its approval (see **Command approval**): not approved → `blocked`, no agent is launched; approved → run it as described in **Running a hook**. Failure → `blocked` with the tail of the command output; no agent is launched.
+1. Branch: the item's `branch` when set, otherwise the Linear branch name when known, otherwise the generated name `feature/<id lowercase>-<title slug>`. The slug is the title in lowercase, with each run of characters outside `a-z0-9` replaced by one `-`, no `-` at either end, at most 50 characters; when it is empty, the name is `feature/<id lowercase>`. Base: the parent's branch when `after` is set, otherwise the default branch. Check both (see **Branch names**); the base only when the worktree does not exist yet. A Linear name that fails → use the generated name and print `⚠ {ID}: branch name from Linear not allowed, using <generated name>`. An item `branch` or a base that fails → `blocked`, `blocked_from: building`, and no command runs. Blocker for the item: "branch name not allowed: correct this item's `branch` in session-state.json, then `resume <id>`". Blocker for the base: "base branch name missing or not allowed: correct the `branch` of <parent ID> in session-state.json, or rename the default branch, then `resume <id>`". Save the checked name in the item's `branch`.
+2. `git worktree add '<WT>' -b '<branch>' '<base>'` (`WT` from **Worktree path and project hooks**). Branch already present → reuse it (resume). Path already present → reuse it only when the branch checked out there is the checked name; otherwise `blocked`, `blocked_from: building`, with blocker "worktree on another branch: <found>, expected <branch>; correct this item's `branch` or check out the right branch there, then `resume <id>`".
+3. If `worktree_setup` is set, check its approval (see **Command approval**): not approved → `blocked`, no agent is launched; approved → run it as described in **Running a hook**. Success, or no `worktree_setup` → `setup_done: true`. Failure → `blocked` with the tail of the command output; no agent is launched.
 4. `factory_state: building`, then run the build roles (`impl`, `qa`, `e2e` if present) through **Role run**.
 
 When the last build role returns `DONE`: `factory_state: awaiting_review`.
@@ -334,7 +335,7 @@ Read the evidence lines from the item's `report.md`. If it is missing, say so. I
 
 - `answer <id> "<text>"`: allowed only from `blocked` with a `blocked.md`, and never for a QA-rejection block, even if an older `blocked.md` exists. Append `Answer: <text>` to `blocked.md`, clear `blocker`, set `resumed: true`, return to `queued` (when `blocked_from` was `planning`) or `approved` (when it was `building`), Dispatch. The role that asked reruns and reads the answer.
 - `resume`: items in `planning`/`building` with no running subagent (a previous session ended) → `resumed: true`, back to `queued`/`approved` with `current_step` unchanged, Dispatch.
-- `resume <id>` on a `blocked` item without a question (token budget, `worktree_setup`, command not approved, branch name not allowed, resource failure, tool denied, reject cap, QA rejections): only after the user says the cause is fixed (budget raised, setup repaired, ticket rewritten, QA cause resolved). The command alone does not say so: show the blocker, ask "Is the cause fixed?", and without a yes leave the item `blocked` and unchanged. On a yes, clear `blocker`, reset `reject_count` for a reject-cap block, then set `resumed: true` and return the item to its queue as for `answer`. For a QA-rejection block, also reset `qa_attempts` to `0` and restart at `current_step: impl` with the last QA digest as input.
+- `resume <id>` on a `blocked` item without a question (token budget, `worktree_setup`, command not approved, branch name not allowed, worktree on another branch, resource failure, tool denied, reject cap, QA rejections): only after the user says the cause is fixed (budget raised, setup repaired, ticket rewritten, QA cause resolved). The command alone does not say so: show the blocker, ask "Is the cause fixed?", and without a yes leave the item `blocked` and unchanged. On a yes, clear `blocker`, reset `reject_count` for a reject-cap block, then set `resumed: true` and return the item to its queue as for `answer`. For a QA-rejection block, also reset `qa_attempts` to `0` and restart at `current_step: impl` with the last QA digest as input.
 
 ## Line board (`factory status`)
 
