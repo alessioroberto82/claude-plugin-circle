@@ -221,7 +221,7 @@ Persist the accepted phases in `optional_phases` and `step_sequence`. Phases add
 - Architecture: the approach, the main decisions with their trade-offs, `Unverified` entries.
 - Security: the verdict, every P1, the report path.
 - Tasks: from the shards, the cycle plan or the architecture; with parallel implementation, the waves.
-- `## Design conflicts` of `ux/ux-design.md`: each needs the user's decision.
+- `## Design conflicts` of `ux/ux-design.md`: each needs the user's decision; write it on the conflict's `Decision:` line.
 - Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If no test runner is found or the domain is general, ask impl's TDD question (step 5) here too.
 - Visual check: only when the change touches UI and `test_evidence.visual` is `suggest` (default). List the screens and ask whether to capture them; no answer counts as no. Store `visual_check` and pass it to qa. For a change without UI, pass `no` without asking. With `on` or `off`, qa follows the setting.
 - Local commits: the branch name (a new branch when the current one is the default branch), and that impl commits on it (TDD steps, task merges). Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says; ask what to change.
