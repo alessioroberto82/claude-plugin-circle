@@ -31,7 +31,7 @@ claude plugin install circle-factory@circle
 | `/circle-factory:factory reject ENG-42 "reason"` | Send the plan back (third reject blocks the item) |
 | `/circle-factory:factory answer ENG-42 "text"` | Answer the question in `blocked.md` and restart the item |
 | `/circle-factory:factory done ENG-42` | Mark as handed off: after one confirmation, run `worktree_teardown` (if set) and remove the worktree; the branch is kept |
-| `/circle-factory:factory resume [ID]` | Restart interrupted items; with an ID, restart a blocked item after you fixed the cause |
+| `/circle-factory:factory resume [ID]` | Restart interrupted items; with an ID, restart a blocked item once you confirm that the cause is fixed |
 
 `queue.yaml`:
 
@@ -58,7 +58,7 @@ factory:
   worktree_setup: ""           # command run in each new worktree before the build
   worktree_teardown: ""        # command run in the worktree at `done`, before it is removed
   worktree_root: ""            # default ~/.circle/projects/<project>/worktrees
-  token_budget_per_item: null  # set after a first calibration batch
+  token_budget_per_item: null  # set after a first calibration batch; warns once per item when a role reports no usage
 ```
 
 `global_rules` are passed to every subagent.
@@ -70,9 +70,11 @@ agents:
   scope:    { model: sonnet, effort: medium }
   arch:     { model: opus,   effort: high }
   security: { model: opus,   effort: high }
-  impl:     { model: sonnet, effort: medium }
+  impl:     { model: opus,   effort: medium }
   qa:       { model: sonnet, effort: medium }
 ```
+
+The heavier models go where judgement matters most: design, security and code. These are starting points to compare with `runs` and `tokens` on your own items, not measured results.
 
 Both keys are optional. `model` picks the model of the role's subagent; when unset, the role uses the session's model. `effort` is `low`, `medium`, `high`, `xhigh` or `max`, and needs Claude Code 2.1.292 or later. An invalid value, or an older Claude Code, gives one warning line per role and the role runs without the setting.
 
@@ -150,7 +152,7 @@ global_rules:
 - Worktrees live in `~/.circle/projects/<project>/worktrees/`, not in your repository folder.
 - `done` asks once before it cleans up, never force-removes a worktree with uncommitted changes, and never deletes the branch.
 - Security P0 and unanswerable questions park the item in `blocked` with a `blocked.md`; other items keep moving.
-- QA rejection returns to impl at most 2 times, then the item is blocked.
+- QA rejection returns to impl at most 2 times, then the item is blocked. After you fix the cause, `resume <ID>` restarts it at impl with the last QA findings and a new count of attempts.
 - Order of work: builds take a free slot first, then plans; inside each queue: restarted items, Linear priority, intake time.
 - One subagent per role, handoff digests between roles, token usage per item on the board.
 
