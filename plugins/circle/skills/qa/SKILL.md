@@ -303,9 +303,9 @@ When the change is code, read `../../resources/test-evidence.md` first and settl
    When TDD is enabled, for every other unit:
    1. Inspect commit history on current branch:
       ```bash
-      git log --oneline <base>..HEAD
+      git log --oneline '<base>..HEAD'
       ```
-      `<base>` is the PR's base branch, otherwise the repository's default branch.
+      `<base>` is the PR's base branch, otherwise the repository's default branch. Read the name before you run the command: if it has characters outside `A-Za-z0-9._/-`, starts with `-` or contains `..`, do not run it and report the check as not done, with the name.
    2. For each implementation unit, verify the commit pattern:
       - `test(red):` commit exists (required). For a fix whose red is a test that already existed and failed, the `feat(green):` commit names that test instead; check that an earlier commit holds it
       - `feat(green):` commit follows (required)

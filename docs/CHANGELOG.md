@@ -1,5 +1,22 @@
 # Changelog
 
+## v3.9.1 — Ask before copying a repository config
+
+### Security
+
+- **`init`**: shows the full config template found in a repository and copies it only after an explicit yes. Before, it copied the template without asking, so a repository could supply commands that later skills run. `greenfield` asks too when it runs init for you.
+- **`qa`**: checks the base branch name before it uses it in a git command.
+
+**If `init` copied a config from a repository before this version**, read `~/.circle/projects/<project>/config.yaml` once: commands and instructions in it (`global_rules`, `extra_instructions`) are still used.
+
+## circle-factory v0.6.1 — Approved commands, checked branch names
+
+### Security
+
+- **`factory`**: runs `worktree_setup` and `exclusive_reset` only after the user has approved their exact text, and asks again when the text changes. Existing projects are asked once.
+- **`factory`**: checks branch and base names before they reach a shell command. A Linear branch name with other characters is replaced by a generated one.
+- **`factory`**: reuses an existing worktree only when it is on the item's branch.
+
 ## v3.9.0 — Three stops, clear gates, shareable test evidence
 
 ### Changed defaults
