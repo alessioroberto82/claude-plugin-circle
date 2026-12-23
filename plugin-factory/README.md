@@ -9,7 +9,9 @@ intake ─▶ scope → [refine] → [validate-prd] → (ux) → arch → securi
 
 The default plan is `scope → arch → security`. Scope adds refine only when needed (or its decision is missing/unreadable); validation is opt-in. `include: [refine]` forces refine; `include: [validate-prd]` forces both. `skip: [refine]` forbids refine. Conflicting include/skip requests are rejected at intake. Legacy `skip: [validate-prd]` is accepted with no effect.
 
-`ux` is mandatory when the item has a Figma link, whether provided at intake or found by scope. A design link on another site is never opened: it is shown at plan approval as `⚠ design link not read`. Scope records links without opening them; ux reads the design and writes a spec. Figma is read once and never written. Plan approval also shows scope's open decisions.
+`ux` is mandatory when the item has a Figma link, whether provided at intake or found by scope. A design link on another site is never opened: it is shown at plan approval as `⚠ design link not read`. Scope records links without opening them; ux reads the design and writes a spec. Figma is read once and never written. Plan approval also shows scope's open decisions and any conflict between the design and the requirements, which you decide there.
+
+When an item changes the interface, plan approval lists the screens and asks once whether to include visual checks. They are optional: `approve <ID>` leaves them out, `approve <ID> visual` includes them. `test_evidence.visual: on` or `off` in `config.yaml` skips the question. Output review shows each item's test evidence, with text ready to paste into the PR or the issue.
 
 Claude Code only (it needs subagents and worktrees). Requires the core `circle` plugin and `/circle:init`.
 
@@ -27,7 +29,7 @@ claude plugin install circle-factory@circle
 | `/circle-factory:factory ENG-42 ENG-43` | Intake from Linear IDs (read through the Linear MCP if connected) |
 | `/circle-factory:factory` | Intake from `~/.circle/projects/<project>/factory/queue.yaml` |
 | `/circle-factory:factory status` | Line board |
-| `/circle-factory:factory approve ENG-42` | Approve the plan, start the build |
+| `/circle-factory:factory approve ENG-42 [visual]` | Approve the plan, start the build; `visual` includes the visual checks |
 | `/circle-factory:factory reject ENG-42 "reason"` | Send the plan back (third reject blocks the item) |
 | `/circle-factory:factory answer ENG-42 "text"` | Answer the question in `blocked.md` and restart the item |
 | `/circle-factory:factory done ENG-42` | Mark as handed off: after one confirmation, run `worktree_teardown` (if set) and remove the worktree; the branch is kept |
