@@ -4,7 +4,6 @@
 
 ### Fixed
 
-- **`greenfield`**: a yes to the push alone no longer opens a PR through `no-mistakes`. That gate is used only when both push and PR are accepted.
 - **`greenfield`**: approved texts and images are compared by hash before they are published, also after a pause.
 - **`greenfield`**: when scope runs again and no longer needs refine, the old PRD is set aside.
 - **`greenfield`**: accepts reports with a `-2` style name, and project names with `.` or `_` in session IDs and retro keys.
@@ -16,6 +15,15 @@
 - **`security`**: uses the software template for general projects.
 - **Test evidence**: a rejected run removes the older texts to paste; a tested file that was deleted makes the package stale.
 - **Upgrade from 2.x**: a project with a custom name is found through its old config. When two old copies differ, Circle stops and asks instead of starting empty.
+- **Upgrade from 2.x**: old data is copied to a temporary folder first. If the copy fails, Circle stops and tries again next time; before, it went on with incomplete data.
+- **Upgrade from 2.x**: `greenfield` resumes an open 2.x session from its own folder, not from the shared one.
+- **Project lookup**: the whole `repo:` value of a config must match. A value such as `owner/repo backup` no longer matches `owner/repo`, and a `repo:` outside the top level or `project:` is ignored.
+- **`greenfield`**: when the plan changes, the tasks and notes of the old plan are set aside. Before, a changed task could be skipped.
+- **`greenfield`** and **`triage`**: a push never adds tags, and goes only to the address shown for approval.
+- **`greenfield`**: `no-mistakes` only runs its checks. The PR is opened with the approved title and body from the start.
+- **Test evidence**: a second run on the same ticket keeps its own package.
+- **`impl`**: the Lean Check counts the changes that TDD already committed.
+- **`arch`**: says that the security audit is recommended before `impl`, and required only by `greenfield` and the factory.
 - **`init`**: the config preview cannot be cut short by backticks in the file.
 
 ## circle-factory v0.6.2
@@ -27,6 +35,10 @@
 - **`factory`**: `resume` works after a failed setup and after three rejected plans.
 - **`factory`**: refuses dependency cycles, starts adopted greenfield sessions, and gives `e2e` the right worktree.
 - **`factory`**: `done` checks the worktree's branch before it removes anything.
+- **`factory`**: reads the verdict in the security and QA reports before an item goes on.
+- **`factory`**: a command approval counts only for the repository where it was given. You approve saved commands once more after the update.
+- **`factory`**: `exclusive_reset` runs only while no other item is building, so that it cannot stop another item's tests.
+- **`factory`**: refuses the same ID twice in `queue.yaml`, and no longer mistakes an answered question for an open one.
 
 ## circle-ios v1.5.1
 
