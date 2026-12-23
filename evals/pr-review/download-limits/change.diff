@@ -1,0 +1,211 @@
+diff --git a/files/handler.go b/files/handler.go
+index 7274ca8..bc553be 100644
+--- a/files/handler.go
++++ b/files/handler.go
+@@ -2,10 +2,17 @@ package files
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"fmt"
+ 	"io"
++	"log"
+ 	"net/http"
+ 	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++
++	"example.invalid/depot/limit"
+ )
+ 
+ type Handler struct {
+@@ -43,3 +50,59 @@ func copyWithContext(ctx context.Context, dst io.Writer, src io.Reader) error {
+ 		}
+ 	}
+ }
++
++func (h *Handler) Download(w http.ResponseWriter, r *http.Request) {
++	name := r.URL.Query().Get("name")
++	if name == "" {
++		http.Error(w, "name required", http.StatusBadRequest)
++		return
++	}
++
++	path := filepath.Join(h.Root, name)
++	if !strings.HasPrefix(path, filepath.Clean(h.Root)) {
++		http.Error(w, "not found", http.StatusNotFound)
++		return
++	}
++
++	file, err := os.Open(path)
++	if err != nil {
++		http.Error(w, "not found", http.StatusNotFound)
++		return
++	}
++	defer file.Close()
++
++	info, err := file.Stat()
++	if err != nil || info.IsDir() {
++		http.Error(w, "not found", http.StatusNotFound)
++		return
++	}
++
++	w.Header().Set("Content-Type", "application/octet-stream")
++	w.Header().Set("Content-Length", strconv.FormatInt(info.Size(), 10))
++	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", info.Name()))
++	if err := copyWithContext(r.Context(), w, file); err != nil {
++		log.Printf("download %q: %v", info.Name(), err)
++	}
++}
++
++// LoadQuotas reads per-client burst sizes from a JSON file.
++func LoadQuotas(path string) (map[string]int, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, fmt.Errorf("read quotas: %v", err)
++	}
++	quotas := map[string]int{}
++	if err := json.Unmarshal(data, &quotas); err != nil {
++		return nil, fmt.Errorf("parse quotas: %v", err)
++	}
++	return quotas, nil
++}
++
++// Routes wires the handlers behind the limiter.
++func (h *Handler) Routes(limiter *limit.Limiter) http.Handler {
++	mux := http.NewServeMux()
++	mux.HandleFunc("/healthz", h.Health)
++	mux.Handle("/files", limiter.Wrap(http.HandlerFunc(h.Index)))
++	mux.Handle("/files/download", limiter.Wrap(http.HandlerFunc(h.Download)))
++	return mux
++}
+diff --git a/limit/limiter.go b/limit/limiter.go
+new file mode 100644
+index 0000000..60d2bd3
+--- /dev/null
++++ b/limit/limiter.go
+@@ -0,0 +1,123 @@
++package limit
++
++import (
++	"context"
++	"math/rand"
++	"net/http"
++	"sync"
++	"time"
++)
++
++const idleAfter = 10 * time.Minute
++
++type bucket struct {
++	tokens int
++	burst  int
++	last   time.Time
++}
++
++// Limiter is a token bucket per client.
++type Limiter struct {
++	mu      sync.RWMutex
++	buckets map[string]*bucket
++	rate    int
++	burst   int
++	quotas  map[string]int
++	now     func() time.Time
++}
++
++func New(rate, burst int, quotas map[string]int) *Limiter {
++	return &Limiter{
++		buckets: map[string]*bucket{},
++		rate:    rate,
++		burst:   burst,
++		quotas:  quotas,
++		now:     time.Now,
++	}
++}
++
++func (l *Limiter) lookup(client string) *bucket {
++	l.mu.RLock()
++	b, ok := l.buckets[client]
++	l.mu.RUnlock()
++	if ok {
++		return b
++	}
++
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	if b, ok = l.buckets[client]; ok {
++		return b
++	}
++	burst := l.burst
++	if quota, found := l.quotas[client]; found {
++		burst = quota
++	}
++	b = &bucket{tokens: burst, burst: burst, last: l.now()}
++	l.buckets[client] = b
++	return b
++}
++
++// Allow takes one token for the client and reports whether one was available.
++func (l *Limiter) Allow(client string) bool {
++	b := l.lookup(client)
++
++	l.mu.RLock()
++	defer l.mu.RUnlock()
++
++	now := l.now()
++	refill := int(now.Sub(b.last).Seconds()) * l.rate
++	b.tokens = min(b.burst, b.tokens+refill)
++	b.last = now
++
++	if b.tokens <= 0 {
++		return false
++	}
++	b.tokens--
++	return true
++}
++
++func clientKey(r *http.Request) string {
++	if id := r.Header.Get("X-Client-Id"); id != "" {
++		return id
++	}
++	return r.RemoteAddr
++}
++
++// Wrap rejects requests from clients that have no tokens left.
++func (l *Limiter) Wrap(next http.Handler) http.Handler {
++	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if !l.Allow(clientKey(r)) {
++			w.Header().Set("Retry-After", "1")
++			http.Error(w, "too many requests", http.StatusTooManyRequests)
++			return
++		}
++		next.ServeHTTP(w, r)
++	})
++}
++
++func (l *Limiter) evict() {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	cutoff := l.now().Add(-idleAfter)
++	for client, b := range l.buckets {
++		if b.last.Before(cutoff) {
++			delete(l.buckets, client)
++		}
++	}
++}
++
++// Sweep evicts idle buckets until ctx is done.
++func (l *Limiter) Sweep(ctx context.Context) {
++	jitter := time.Duration(rand.Intn(5000)) * time.Millisecond
++	ticker := time.NewTicker(time.Minute + jitter)
++	defer ticker.Stop()
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-ticker.C:
++			l.evict()
++		}
++	}
++}
