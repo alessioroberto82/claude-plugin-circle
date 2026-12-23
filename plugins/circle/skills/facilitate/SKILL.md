@@ -86,7 +86,7 @@ Run key: {run_key} · Date: {now} · Steps: {step_sequence}
 - {observation} — evidence: {row or gate event}
 ```
 
-Every observation cites an evidence row or gate event. Draw nothing from unavailable or unread sources. Gate decisions are what greenfield recorded; the shared reports behind them stay unverified.
+Every observation cites an evidence row or gate event. Draw nothing from unavailable or unread sources. Gate decisions are what greenfield recorded; a report not marked `owned` stays unverified.
 
 **Proposals** (returned to greenfield, not written to the report):
 - At most 5, each tied to one "What to improve" observation.

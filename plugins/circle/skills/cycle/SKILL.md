@@ -27,7 +27,7 @@ shaping_review → appetite_sizing → cycle_commitment → quality_notes
 ## Prerequisites
 
 Read from `~/.circle/projects/{project}/output/`:
-- Requirements: the PRD when one exists, otherwise the scope requirements document. Lookup order: `sessions/*/refine/PRD-*.md` (session PRD), `refine/PRD-*.md` (legacy PRD), `sessions/*/scope/requirements*.md` (matching session scope requirements), then `scope/requirements*.md` (legacy scope requirements).
+- Requirements: the PRD when one exists, otherwise the scope requirements document. Look in the output folder of each session (`sessions/<ID>/refine/PRD-*.md`, otherwise `sessions/<ID>/scope/requirements*.md`) and in the shared folders (`refine/PRD-*.md`, otherwise `scope/requirements*.md`). Use the source the user names; with one candidate, use it; with more, list them with their date and session (open or completed) and ask which ones to plan from.
 - Previous cycle: `facilitate/cycle-plan-*.md`, the one with the latest date, then the highest number (`cycle-plan-{date}-2.md` is newer than `cycle-plan-{date}.md`)
 
 If no requirements or pitch found: "No requirements or pitch found. Run `circle:scope` first, or describe your ideas directly."
@@ -49,7 +49,7 @@ Link a Linear issue? (paste ID like ENG-42, or press Enter to auto-generate)
 **Session ID validation** (same rules as greenfield):
 - Linear IDs: `/^[A-Z]{1,10}-\d{1,5}$/`. Reject any ID containing `/`, `\`, or `..`.
 - Auto-generated: `{project}-{NNN}` using the validated `project` field from `session-state.json`.
-- Duplicate check: if ID already exists in `sessions`, warn and suggest resume or auto-generate.
+- Duplicate check: if the ID already exists in `sessions`, warn and suggest resume or auto-generate; if that entry has `status: "completed"`, add `-2`, then `-3` and so on instead.
 
 **Create session artifact directory**:
 ```bash

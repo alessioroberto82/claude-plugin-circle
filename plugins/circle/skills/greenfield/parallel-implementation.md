@@ -25,13 +25,13 @@ When either condition fails, fall back to sequential impl (current behavior, no 
 
 ### Execution Protocol
 
-1. Run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) once with the user, then display the wave plan:
+1. Show the waves at the plan stop, before asking for approval:
    ```
    Parallel implementation plan:
    Wave 1 (parallel, max {max_agents}): TASK-001, TASK-002, TASK-003
    Wave 2 (after wave 1): TASK-004
-   Proceed? [y/n]
    ```
+   The user's approval there covers the waves and their merges. Do not ask again.
 
 2. For each wave:
    a. Launch `min(wave_size, parallel.max_agents)` delegates in one wave:
@@ -42,11 +42,13 @@ When either condition fails, fall back to sequential impl (current behavior, no 
         circle:impl TASK-xxx
         BASE: {BASE}
         Session: {SESSION_ID}
+        Output folder: {OUT}   (leave this line out for a session without `output_dir`)
         Task shard: {exact path of the TASK-xxx file in BASE/shards/sessions/{SESSION_ID}/tasks/}
-        Architecture: {BASE}/output/arch/architecture.md
-        Security report: {BASE}/output/security/{filename from Gate 1}
-        Write the notes to: {BASE}/output/impl/implementation-notes-TASK-xxx-{date}.md
+        Architecture: {OUT}/arch/architecture.md
+        Security report: {OUT}/{file from Gate 1}
+        Write the notes to: {OUT}/impl/implementation-notes-TASK-xxx-{date}.md
         Simplicity Assessment, already answered by the user: {answer, or "no findings"}
+        Other decisions of the plan stop that concern this task: {decisions, or "none"}
 
         Work only in your worktree and commit there. Do not push, open a PR or write to
         external services. No user is present: when you would ask something, do not guess;
@@ -69,12 +71,12 @@ When either condition fails, fall back to sequential impl (current behavior, no 
         - {file1}
         - {file2}
 
-      Resolve conflicts manually, then type 'next' to continue merging.
+      Resolve them, or tell me how to, then type 'next' to continue merging.
       ```
    f. If a task was not merged (`BLOCKED`, tests failed or not run, or no readable `RESULT:` line): stop and show the user, per task, the question or failure and the worktree. Relaunch the task with the user's answer added to its prompt, in the same worktree when the host allows it, and continue from step b; or the user finishes and merges it by hand.
    g. Start the next wave only when every task in this one is merged
 
-3. After all waves complete: advance to QA step
+3. After all waves complete: impl is complete; go on with step 4 of Running the steps
 
 ### Parallel Configuration
 

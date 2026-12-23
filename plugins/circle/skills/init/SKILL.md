@@ -37,7 +37,7 @@ Zero footprint — all in home directory:
 ```bash
 # BASE and PROJECT_NAME come from the Runtime preflight in soul.md (the shared resolver); do not derive them here.
 
-mkdir -p $BASE/output/{scope,arch,impl,qa,e2e,security,ux,refine,facilitate,docs,pr-review,triage}
+mkdir -p $BASE/output/{scope,arch,impl,qa,e2e,security,ux,refine,facilitate,docs,pr-review,triage,evidence}
 mkdir -p $BASE/output/sessions
 mkdir -p $BASE/shards/{requirements,architecture,tasks}
 mkdir -p $BASE/shards/sessions
