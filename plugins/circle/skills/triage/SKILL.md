@@ -253,13 +253,13 @@ What should I publish: all, some (which: push, replies, resolves, or comment num
 **Publish** the approved actions in this order:
 
 1. **Push**: the approved commit to the approved place, nothing else: `git push '<remote>' '<full hash>:refs/heads/<branch>'`. First check that `git rev-parse HEAD` is still the hash shown; if not, show the summary again and ask. Never use a bare `git push`: its configuration can publish other branches. If it fails, report the error, publish nothing else and go to Step 8. Never force-push.
-2. **Reply**, then **resolve** (only when fetched from PR), using GraphQL aliases: one call for all approved replies, one for all approved resolves.
+2. **Reply**, then **resolve** (only when fetched from PR), using GraphQL aliases, at most 5 threads per call: all reply calls first, then the resolve calls. GitHub can reject a larger call after running part of it.
    - Post the text shown in the summary, with any correction from the user.
    - Post a "Fixed in `<hash>`" reply, and resolve that thread, only if the commit is on the remote. Otherwise hold both and say why.
    - Resolve only accepted and rejected threads whose reply was posted. **Do NOT resolve** unclear threads: they stay open, and reappear with their new replies when `circle:triage` is run again.
 
 ```bash
-# 1. Reply to the approved threads
+# 1. Reply to the approved threads, at most 5 per call
 #    Write each approved text, unchanged, to its own file with the file-writing tool: $DIR/reply-0.md, …
 QUERY=$(cat <<'GQL'
 mutation($b0: String!, $b1: String!) {
@@ -270,7 +270,7 @@ GQL
 )
 gh api graphql -f query="$QUERY" -F b0=@"$DIR/reply-0.md" -F b1=@"$DIR/reply-1.md"
 
-# 2. Resolve the approved threads
+# 2. Resolve the approved threads, at most 5 per call
 QUERY=$(cat <<'GQL'
 mutation {
   t0: resolveReviewThread(input: {threadId: "THREAD_ID_0"}) { thread { id } }
@@ -281,7 +281,7 @@ GQL
 gh api graphql -f query="$QUERY"
 ```
 
-`$DIR` is a new temporary folder outside the repository. Never put a reply's text into the query or the command line: escaping can change it. Use `thread_id` (not comment IDs). Fallback to individual calls if batch fails.
+`$DIR` is a new temporary folder outside the repository. Never put a reply's text into the query or the command line: escaping can change it. Use `thread_id` (not comment IDs). If a call returns any error, part of it may have succeeded: before any retry, read the threads again (Step 0 query) and send only the replies that are not there yet, or resolve only the threads still unresolved. The same applies when falling back to individual calls.
 
 ### Step 8: Summary
 
@@ -343,7 +343,7 @@ Start another review or triage round only if the user says so.
 - **Never** dismiss a comment without a concrete technical justification
 - **Always** use `-F` flags for GraphQL variables — never inline shell variables in the query string
 - **Always** use heredoc for multi-line GraphQL queries to avoid Unicode curly quote corruption
-- **Always** batch multiple thread operations using GraphQL aliases to minimize API calls
+- **Always** batch thread operations using GraphQL aliases, at most 5 threads per call, and re-read the threads before retrying a failed call
 
 ## Circle Principles
 

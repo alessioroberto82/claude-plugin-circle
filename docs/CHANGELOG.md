@@ -11,6 +11,7 @@
 - **Parallel implementation**: a wave with more tasks than `max_agents` runs in batches; the extra tasks were never started.
 - **`e2e`**: commits its tests locally once local commits are approved, so that the pushed branch holds them.
 - **`triage`**: pushes only the approved commit to the approved branch, and posts replies exactly as approved.
+- **`triage`**: sends replies and resolves in groups of five, and reads the threads again before a retry, so a partly failed call does not post a reply twice.
 - **`pr-review`**: a folder next to the project with a similar name no longer counts as inside it.
 - **`security`**: uses the software template for general projects.
 - **Test evidence**: a rejected run removes the older texts to paste; a tested file that was deleted makes the package stale.
