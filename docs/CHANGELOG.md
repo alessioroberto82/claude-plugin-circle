@@ -22,6 +22,10 @@
 - **`greenfield`** and **`triage`**: a push never adds tags, and goes only to the address shown for approval.
 - **`greenfield`**: `no-mistakes` only runs its checks. The PR is opened with the approved title and body from the start.
 - **Test evidence**: a second run on the same ticket keeps its own package.
+- **`triage`**: stops when the checkout is not on the PR's branch or lacks its latest commit, and asks about commits that are not on the PR yet.
+- **`greenfield`**: an answer at the plan stop that changes the design brings back the architecture and the security review.
+- **`greenfield`** and **`cycle`**: a new session no longer takes the ID of a finished one, so its summary is not overwritten.
+- **`e2e`**: reports a pass only for a build with the changes of this work, and records which commit it tested.
 - **`impl`**: the Lean Check counts the changes that TDD already committed.
 - **`arch`**: says that the security audit is recommended before `impl`, and required only by `greenfield` and the factory.
 - **`init`**: the config preview cannot be cut short by backticks in the file.
@@ -35,7 +39,7 @@
 - **`factory`**: `resume` works after a failed setup and after three rejected plans.
 - **`factory`**: refuses dependency cycles, starts adopted greenfield sessions, and gives `e2e` the right worktree.
 - **`factory`**: `done` checks the worktree's branch before it removes anything.
-- **`factory`**: reads the verdict in the security and QA reports before an item goes on.
+- **`factory`**: reads the verdict in the PRD, security and QA reports of the current run before an item goes on.
 - **`factory`**: a command approval counts only for the repository where it was given. You approve saved commands once more after the update.
 - **`factory`**: `exclusive_reset` runs only while no other item is building, so that it cannot stop another item's tests.
 - **`factory`**: refuses the same ID twice in `queue.yaml`, and no longer mistakes an answered question for an open one.
