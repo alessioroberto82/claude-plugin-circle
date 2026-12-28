@@ -119,6 +119,7 @@ Detect the project domain by analyzing files in the current directory:
 - `checkpoints`: append-only. A completed step adds `{step, timestamp, status: "completed"}`. An approved stop adds `{step: "requirements" | "plan" | "result", timestamp, status: "approved", decisions}`, where `decisions` lists what the user decided there.
 - `gate_events`: append-only list written by Gate 1 and Gate 2, one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. A missing or unclear verdict is not a decision and adds no entry. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
 - `design_link`: the `https` design link found by scope that the user confirmed. When present, `ux` cannot be skipped.
+- `work_branch`: the branch the work is done on. Absent outside a git repository.
 - `visual_check`: `"yes"` or `"no"`, the answer given at the plan stop.
 - `publication`: one entry per action accepted at the result stop: `{action, target, status: pending|started|done|failed|unknown, url}`. For a push, `target` holds the push address without credentials, the branch and the hash.
 - `approved_files`: `{path: SHA-256}` of the texts and images approved at the result stop.
@@ -230,7 +231,7 @@ Persist the accepted phases in `optional_phases` and `step_sequence`. Phases add
 - `## Design conflicts` of `ux/ux-design.md`: each needs the user's decision; write it on the conflict's `Decision:` line.
 - Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If the project documents no test command and no runner is found, ask impl's TDD question (step 5) here too. If the user turns TDD off for this work, pass that answer to impl, which records it for qa.
 - Visual check: only when the change touches UI and `test_evidence.visual` is `suggest` (default). List the screens and ask whether to capture them; no answer counts as no. Store `visual_check` and pass it to qa. For a change without UI, pass `no` without asking. With `on` or `off`, qa follows the setting.
-- Local commits: the branch name (a new branch when the current one is the default branch; create it before impl starts), and that impl commits on it (TDD steps, task merges). When e2e is included, also that e2e commits its tests on a new branch of the suite repository. Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
+- Local commits: the branch name (`work_branch` when it is already set; otherwise a new branch when the current one is the default branch or no branch is checked out), and that impl commits on it (TDD steps, task merges). When the plan is accepted, before impl starts: create the branch if it is new, and store it as `work_branch` together with the plan approval. When e2e is included, also that e2e commits its tests on a new branch of the suite repository. Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
 
 An answer here that changes what the architecture says (a design conflict, a simplification, a part left out) is a change request, also when the rest is accepted: first write it down (the scope document and the PRD when it changes the requirements; for a conflict, also its `Decision:` line), then run again from arch (**Running a step again**). The stop comes back with the revised plan. Do not ask again what the user already answered.
 
@@ -272,11 +273,14 @@ Accepted at any stop, and whenever the user writes them:
 
 1. List the open greenfield sessions. None: "No active greenfield sessions. Start with `circle:greenfield`". One: select it. More: show a numbered menu (ID, step, started).
 2. If `$BASE/output/sessions/{id}/` is missing, warn: "Session {id} artifact directory is missing. Remove orphaned entry? [y/n]"
-3. Show the completed steps with their files, then continue at `current_step`:
+3. In a git repository, when `work_branch` is set or `checkpoints` holds a plan approval, compare `git branch --show-current` with `work_branch` before anything else. No branch checked out counts as different and is never stored: when the user wants to go on there, offer to create a branch at that commit, and store that one.
+   - Different: name both and stop. When `git worktree list` shows `work_branch` in another folder, say to resume there. Go on only when the user has switched back, or says to continue on the current branch (then store it).
+   - No `work_branch` (an older session): show the current branch and ask whether the work is there. Yes: store it. No: stop and ask for the right branch.
+4. Show the completed steps with their files, then continue at `current_step`:
    - a stop is due: hold it.
    - the result stop is answered but `publication` is unfinished: check each `started` action against the real state (commit, remote branch, PR, comment) and mark it `done`, `pending` when it clearly did not happen, or `unknown`. Never repeat an `unknown` one without asking. Then do the `pending` ones, if the code is unchanged and `publication.md` and the images match `approved_files`. Otherwise, or without `approved_files`, show the stop again for them.
    - the step's gate last failed, and its output was not rewritten since: show that failure again (Failed gate).
-   - its role was started and the output passes the check of step 4: go on from there. Otherwise run the role.
+   - its role was started and the output passes the check in step 4 of **Running the steps**: go on from there. Otherwise run the role.
 
 ### Status
 
