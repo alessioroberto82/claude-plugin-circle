@@ -58,7 +58,7 @@ Detect the project domain by analyzing files in the current directory:
 
 ## Setup
 
-`BASE` and `PROJECT_NAME` come from the Runtime preflight in soul.md; do not derive them here. If `$BASE/output/session-state.json` is missing, run steps 1 to 5 of `../init/SKILL.md` first, without asking.
+`BASE` and `PROJECT_NAME` come from the Runtime preflight in soul.md; do not derive them here. If `$BASE/output/session-state.json` is missing, run steps 1 to 5 of `../init/SKILL.md` first, without asking whether to run them. The question of step 5 about a config from the repository still needs the user's explicit yes.
 
 1. **Defensive v1 migration**: Read `$BASE/output/session-state.json` if it exists. If the `version` field is absent or `1`, run the v1 → v2 migration algorithm (see `../init/SKILL.md` step 4).
 

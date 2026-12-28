@@ -121,9 +121,9 @@ agents:
 
 ### Step 3: Activate
 
-Run `/circle:init`. It detects the config template at `docs/circle/config.yaml` and copies it to `~/.circle/projects/<project>/config.yaml`. Each mapped role now loads its project knowledge automatically. Scope, Refiner, Experience Designer, Architecture Owner, Security Guardian, Implementer, Quality Guardian, E2E Author and PR Review read `context_files`; the other roles ignore it.
+Run `/circle:init`. It finds the config template at `docs/circle/config.yaml`, shows it to you and, after your yes, copies it to `~/.circle/projects/<project>/config.yaml`. Each mapped role now loads its project knowledge automatically. Scope, Refiner, Experience Designer, Architecture Owner, Security Guardian, Implementer, Quality Guardian, E2E Author and PR Review read `context_files`; the other roles ignore it.
 
-New team members: clone the repo → `/circle:init` → done.
+New team members: clone the repo → `/circle:init` → accept the config → done.
 
 ### Design principles
 

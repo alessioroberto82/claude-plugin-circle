@@ -65,6 +65,10 @@ factory:
 
 `global_rules` are passed to every subagent.
 
+The factory shows you the full text of `worktree_setup` and `exclusive_reset` and runs them only after you approve it. It asks again when the text changes. `worktree_teardown` is shown every time in the `done` confirmation. Approved texts are saved in `~/.circle/projects/<project>/factory/approved-commands.json`.
+
+A branch name from Linear is used only when it has plain characters (letters, digits, `.`, `_`, `/`, `-`). Otherwise the factory makes its own name, `feature/<id>-<title>`, and tells you.
+
 ### Model and effort per role
 
 ```yaml

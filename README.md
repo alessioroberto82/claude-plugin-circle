@@ -215,9 +215,9 @@ your-repo/
 
 1. **Knowledge files live in your repo** — committed, versioned, available to the whole team
 2. **`config.yaml` maps files to roles** — each role loads only the slices relevant to its accountability
-3. **`/circle:init` auto-detects the config template** and copies it to `~/.circle/projects/<project>/`
+3. **`/circle:init` finds the config template**, shows it to you and, after your yes, copies it to `~/.circle/projects/<project>/`
 
-A new team member clones the repo, runs `/circle:init`, and Circle immediately knows the project. No manual setup.
+A new team member clones the repo, runs `/circle:init`, accepts the config, and Circle knows the project.
 
 ### Role-aware injection
 
@@ -236,7 +236,7 @@ Not every role needs every file. The config maps knowledge by concern:
 
 1. Create `docs/circle/` in your repo with the 5 knowledge files
 2. Add a `config.yaml` template with `agents.<role>.context_files` mappings
-3. Run `/circle:init` — it detects and activates the config
+3. Run `/circle:init` — it shows the config and activates it after your yes
 4. Scope, Refiner, Experience Designer, Architecture Owner, Security Guardian, Implementer, Quality Guardian, E2E Author and PR Review now read the files mapped to them
 
 > **Using `docs/bmad/`?** Earlier versions of this guide named that folder, but `/circle:init` does not look there. Rename it to `docs/circle/` and update the paths in `config.yaml`, including any copy in `~/.circle/projects/<project>/`, because init does not overwrite an existing copy.
