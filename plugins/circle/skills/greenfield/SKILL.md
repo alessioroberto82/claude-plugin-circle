@@ -66,8 +66,8 @@ Detect the project domain by analyzing files in the current directory:
 
 3. **Session ID**: a tracker ID from the user's request, matching `/^[A-Z]{1,10}-\d{1,5}$/`; otherwise `{project}-{NNN}`.
    - Reject any ID containing `/`, `\`, or `..`.
-   - `{project}` is the validated `project` field of `session-state.json` (not re-derived from `$PWD`), so it only contains `[a-z0-9._-]`; write any `..` in it as `.`. `{NNN}` is the highest existing number + 1, three digits, from `001`.
-   - An ID already in `sessions`: if open, say its type and step, and offer to resume it (greenfield only) or to use a generated ID. If completed, add `-2`, then `-3` and so on: the earlier session keeps its files.
+   - `{project}` is the validated `project` field of `session-state.json` (not re-derived from `$PWD`), so it only contains `[a-z0-9._-]`; write any `..` in it as `.`. `{NNN}` is the highest existing number + 1, three digits, from `001`. Count the numbers in `sessions` and in the saved `$BASE/output/workflow-summary-{project}-*.md`.
+   - An ID already used: if open, say its type and step, and offer to resume it (greenfield only) or to use a generated ID. If completed, or not in `sessions` but with a saved `$BASE/output/workflow-summary-{ID}.md`, add `-2`, then `-3` and so on, until neither exists: the earlier session keeps its files.
 
 4. **Show the setup in one message** and take corrections in one reply:
    ```
@@ -231,6 +231,8 @@ Persist the accepted phases in `optional_phases` and `step_sequence`. Phases add
 - Simplicity: run impl's Simplicity Assessment (`../impl/SKILL.md` step 3) now and ask its question here. If the project documents no test command and no runner is found, ask impl's TDD question (step 5) here too. If the user turns TDD off for this work, pass that answer to impl, which records it for qa.
 - Visual check: only when the change touches UI and `test_evidence.visual` is `suggest` (default). List the screens and ask whether to capture them; no answer counts as no. Store `visual_check` and pass it to qa. For a change without UI, pass `no` without asking. With `on` or `off`, qa follows the setting.
 - Local commits: the branch name (a new branch when the current one is the default branch; create it before impl starts), and that impl commits on it (TDD steps, task merges). When e2e is included, also that e2e commits its tests on a new branch of the suite repository. Accepting the plan approves these local commits only. If the user refuses them, say that TDD and parallel tasks need them and that qa rejects missing TDD commits as `tdd` in `config.yaml` says, unless the user turns TDD off for this work; ask what to change.
+
+An answer here that changes what the architecture says (a design conflict, a simplification, a part left out) is a change request, also when the rest is accepted: first write it down (the scope document and the PRD when it changes the requirements; for a conflict, also its `Decision:` line), then run again from arch (**Running a step again**). The stop comes back with the revised plan. Do not ask again what the user already answered.
 
 ### Result stop
 

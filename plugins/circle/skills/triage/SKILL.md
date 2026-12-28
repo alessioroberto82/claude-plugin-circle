@@ -61,6 +61,15 @@ Read one of these targets from the user's request:
    If it doesn't match the target: still fetch and display the comments as read-only, provide a summary (count, authors, themes), then stop:
    > "PR #N belongs to `OWNER/REPO`, but your current directory is linked to `LOCAL_OWNER/LOCAL_REPO`. I've listed the review comments above, but cannot read code or implement fixes from this directory."
 
+   **Then check the branch**, with `gh pr view <number> -R OWNER/REPO --json headRefName,headRefOid`. Both must hold:
+   - the current branch (`git branch --show-current`) is named `headRefName`, or it tracks that branch or this PR: `git config 'branch.<current>.merge'` prints `refs/heads/<headRefName>` or `refs/pull/<number>/head`;
+   - `git merge-base --is-ancestor <headRefOid> HEAD` succeeds: the checkout holds the PR's latest commit.
+
+   Otherwise list the comments read-only in the same way, then stop:
+   > "PR #N is on `HEAD_BRANCH`, but this checkout is on `LOCAL_BRANCH` or lacks the PR's latest commit. Switch to it (`gh pr checkout N`) or update it, then run `circle:triage` again."
+
+   When `git log --oneline <headRefOid>..HEAD` lists commits, show them: a push would publish them too, and they can belong to other work that starts from this branch. Ask whether they belong to this PR; without a yes, stop.
+
 3. **Fetch review threads via GraphQL**:
    ```bash
    QUERY=$(cat <<'GQL'

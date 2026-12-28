@@ -48,8 +48,8 @@ Link a Linear issue? (paste ID like ENG-42, or press Enter to auto-generate)
 
 **Session ID validation** (same rules as greenfield):
 - Linear IDs: `/^[A-Z]{1,10}-\d{1,5}$/`. Reject any ID containing `/`, `\`, or `..`.
-- Auto-generated: `{project}-{NNN}` using the validated `project` field from `session-state.json`, with any `..` in it written as `.`.
-- Duplicate check: if the ID already exists in `sessions`, warn and suggest resume or auto-generate; if that entry has `status: "completed"`, add `-2`, then `-3` and so on instead.
+- Auto-generated: `{project}-{NNN}` using the validated `project` field from `session-state.json`, with any `..` in it written as `.`. `{NNN}` is the highest number in `sessions` and in the saved `$BASE/output/workflow-summary-{project}-*.md`, + 1, three digits, from `001`.
+- Duplicate check: if the ID already exists in `sessions`, warn and suggest resume or auto-generate; if that entry has `status: "completed"`, or only a saved `$BASE/output/workflow-summary-{ID}.md` exists (a finished cycle leaves no entry), add `-2`, then `-3` and so on instead, until neither exists.
 
 **Create session artifact directory**:
 ```bash
