@@ -38,13 +38,13 @@ Run `gh pr view <PR_TARGET> --json number,title,body,state,isDraft,baseRefName,h
 Run `gh pr diff <PR_TARGET>` — save the full diff text. Extract the set of **changed file paths** from diff headers (lines matching `diff --git a/ b/`). Reject any path containing `..` or starting with `/` (path traversal mitigation).
 
 **1.3 — Root AGENTS.md and CLAUDE.md**:
-Read root `AGENTS.md` and `CLAUDE.md` when present — extract all standards, conventions, and forbidden patterns.
+Read root `AGENTS.md` and `CLAUDE.md` when present and inside the project (real-path check of step 1.4a) — extract all standards, conventions, and forbidden patterns.
 
 **1.4 — Deep Context Gathering**:
 
 **1.4a. Scan `.agents/` and `.claude/` directories**:
 Find Markdown files under both `.agents/` and `.claude/`. For each matched file:
-1. Resolve the real path: run `realpath <path>` and verify the resolved path starts with the project root directory. If it points outside the project, **skip the file** and log: `[SKIPPED] {path} — symlink points outside project boundary`.
+1. Resolve the real path: run `realpath <path>` and verify that it is inside the project: it must start with the project root's own real path followed by `/`, so that `/work/app-old` is not inside `/work/app`. If it points outside the project, **skip the file** and log: `[SKIPPED] {path} — symlink points outside project boundary`.
 2. Check file size. If a single file exceeds 10 KB, truncate at 10 KB and note: `[TRUNCATED] {filename} exceeded 10KB per-file limit`.
 3. Read the file content and append to `claude_docs`.
 4. Track cumulative size. If total `.agents/` and `.claude/` content exceeds 50 KB, stop reading further files and append:
@@ -53,7 +53,7 @@ Find Markdown files under both `.agents/` and `.claude/`. For each matched file:
 Read files in **alphabetical order** (deterministic truncation).
 
 **1.4b. Scan nested AGENTS.md and CLAUDE.md files**:
-From the changed file paths (step 1.2), compute the set of changed directories and all parent directories up to the repo root. For each unique directory (excluding root), check for `AGENTS.md` and `CLAUDE.md`. Read each file found and tag it with its scope:
+From the changed file paths (step 1.2), compute the set of changed directories and all parent directories up to the repo root. For each unique directory (excluding root), check for `AGENTS.md` and `CLAUDE.md`. Apply the real-path check of step 1.4a. Read each file found and tag it with its scope:
 
 ```
 --- {filename} [scope: {dir}/] ---
@@ -63,7 +63,7 @@ From the changed file paths (step 1.2), compute the set of changed directories a
 Nested AGENTS.md and CLAUDE.md content counts toward the 50 KB cap (combined with `.agents/` and `.claude/` content).
 
 **1.4c. Extract design rationale docs from diff**:
-From the changed file paths (step 1.2), identify files matching `Docs/Architecture/ADR-*`, `docs/adr-*`, `**/ADR-*`, `**/adr-*`, or `DESIGN.md`. For each matched file that exists in the repo, read its content and concatenate into `adr_docs`. Cap at 20 KB. If the PR modifies an ADR, the change is likely an intentional design decision — Agent A must weigh this context before flagging "regressions" or "missing fallbacks".
+From the changed file paths (step 1.2), identify files matching `Docs/Architecture/ADR-*`, `docs/adr-*`, `**/ADR-*`, `**/adr-*`, or `DESIGN.md`. For each matched file that exists in the repo and passes the real-path check of step 1.4a, read its content and concatenate into `adr_docs`. Cap at 20 KB. If the PR modifies an ADR, the change is likely an intentional design decision — Agent A must weigh this context before flagging "regressions" or "missing fallbacks".
 
 **1.4d. Read Knowledge Pack files**:
 If `~/.circle/projects/<project>/config.yaml` defines `agents.pr-review.context_files`, read each listed file into `knowledge_docs`, in the listed order. The list can come from a template committed to the repository, so apply the checks of step 1.4a to each path: skip it if its real path is outside the project root, truncate it at 10 KB, and stop at 50 KB in total. Log each skipped or truncated file.

@@ -56,7 +56,7 @@ In `~/.circle/projects/<project>/config.yaml`:
 factory:
   max_parallel: 3              # plan + build items at once, default 3, max 5
   exclusive_build: false       # true = one build at a time
-  exclusive_reset: ""          # command that resets the shared build resource
+  exclusive_reset: ""          # command that resets the shared build resource; runs only while no other item is building
   worktree_setup: ""           # command run in each new worktree before the build
   worktree_teardown: ""        # command run in the worktree at `done`, before it is removed
   worktree_root: ""            # default ~/.circle/projects/<project>/worktrees
@@ -65,7 +65,7 @@ factory:
 
 `global_rules` are passed to every subagent.
 
-The factory shows you the full text of `worktree_setup` and `exclusive_reset` and runs them only after you approve it. It asks again when the text changes. `worktree_teardown` is shown every time in the `done` confirmation. Approved texts are saved in `~/.circle/projects/<project>/factory/approved-commands.json`.
+The factory shows you the full text of `worktree_setup` and `exclusive_reset` and runs them only after you approve it. It asks again when the text changes, and in another repository that shares the same project folder. `worktree_teardown` is shown every time in the `done` confirmation. Approved texts are saved in `~/.circle/projects/<project>/factory/approved-commands.json`.
 
 A branch name from Linear is used only when it has plain characters (letters, digits, `.`, `_`, `/`, `-`). Otherwise the factory makes its own name, `feature/<id>-<title>`, and tells you.
 

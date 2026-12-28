@@ -267,7 +267,7 @@ Circle keeps its own files out of your project repository. All outputs are store
 │   ├── facilitate/   # Cycle plans
 │   ├── docs/         # Generated docs
 │   ├── sessions/     # Per-session outputs of orchestrated workflows (greenfield keeps them after completion)
-│   ├── evidence/     # Test evidence ready to share, per ticket
+│   ├── evidence/     # Test evidence ready to share, per session or ticket
 │   ├── council/      # Decision council verdicts (when saved)
 │   └── session-state.json
 ├── shards/           # Context shards

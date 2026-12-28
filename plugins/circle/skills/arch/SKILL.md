@@ -147,7 +147,7 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    > **Architecture Owner — Complete.**
    > Output saved to: `~/.circle/projects/{project}/output/arch/{filename}`
    > ADRs documented: {count}
-   > Next suggested role: `circle:security` for security audit (required before implementation).
+   > Next suggested role: `circle:security` for security audit (recommended before implementation; `circle:greenfield` and the factory require it).
 
 ## Circle Principles
 - Document trade-offs: every choice has pros/cons, be honest about both

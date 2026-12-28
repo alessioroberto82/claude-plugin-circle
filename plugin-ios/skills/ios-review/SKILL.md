@@ -285,7 +285,7 @@ Produce the findings as one JSON array, the shape Circle's PR review reads. No f
 Read `../../resources/project-resolver.md` relative to this skill and run its block from the reviewed repository. It sets `BASE` and `PROJECT_NAME`; do not derive them another way. Shell variables may not survive between commands, so run the `mkdir` in the same command as the block:
 
 ```bash
-mkdir -p "$BASE/output/ios-review" && printf '%s\n' "$BASE"
+[ "$CONFLICT" = 0 ] && mkdir -p "$BASE/output/ios-review" && printf '%s\n' "$BASE"
 ```
 
 Save to `{BASE}/output/ios-review/pr-{number}-{date}.md`, where `{BASE}` is the printed absolute path. If the host blocks the write (e.g. a sandbox) and approval to write there is not given, return the review in full, say that it was not saved, and give no posting command.

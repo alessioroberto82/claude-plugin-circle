@@ -67,18 +67,22 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
 
 7. **Write tests**: One test per scenario, following the suite's structure and naming. If an element the scenario needs has no stable test identifier in the app, do not invent a fragile locator: mark the scenario **Not covered** with the missing identifier and screen.
 
-8. **Run locally**: Run the new tests with the suite's own command. Report what passed, what failed, and the exact command. If the run cannot happen locally (missing device, credentials, build), say so — do not report the tests as passing.
+8. **Run locally**: Run the new tests with the suite's own command, against a build of the app code of this work: the worktree or commit the caller gives, otherwise the current app checkout. When that checkout does not contain the `**Commit**` of the evidence report, or the report has an `**Uncommitted**` line, or there is no report, confirm with the user that it holds the work. The suite's default target can be an installed app or a shared environment, so point it at that build. If you cannot, the result is `Not run: <reason>`, never a pass. Record the app commit, and any uncommitted changes, that were tested. Report what passed, what failed, and the exact command. If the run cannot happen locally (missing device, credentials, build), say so — do not report the tests as passing.
 
-9. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md`:
+9. **Commit locally**: Commit the files you wrote or changed, by name, on the suite branch, with a message in the suite's own style. This needs the user's approval of local commits: use the one your caller passes, otherwise show the files and the message and ask once. Failing tests do not stop the commit; the report shows them. Not approved, or the commit fails → leave the files and say so in the report. Never push.
+
+10. **Save report** to `~/.circle/projects/$PROJECT_NAME/output/e2e/e2e-report-{date}.md`:
    ```markdown
    # E2E Report: {ticket}
 
    **Suite branch**: {branch} ({worktree path})
+   **Suite commit**: {hash, or "not committed: " and the files}
+   **App tested**: {commit, plus uncommitted changes if any, and how it was built or served; or "not run" and the reason}
 
    ## Scenario Coverage
    | Scenario | Test | Status | Notes |
    |---|---|---|---|
-   | {ID and title} | {file::test} | Covered / Not covered / Failing | {reason} |
+   | {ID and title} | {file::test} | Covered / Not covered / Failing / Not run | {reason} |
 
    ## Reuse Survey
    {REUSE / EXTEND / NEW per unit}
@@ -99,13 +103,13 @@ Also check for project config: `~/.circle/projects/{project}/config.yaml`
    {app PR} — merge the app PR first.
    ```
 
-10. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. If the template file is not found, skip this step silently.
+11. **Work Summary**: Before the handoff message, read `../../resources/work-summary-template.md` and output a Work Summary block filled with the specifics of this session's work. If the template file is not found, skip this step silently.
 
-11. **Handoff**:
+12. **Handoff**:
    > **E2E Author — Complete.**
-   > Coverage: {covered}/{total} scenarios ({not covered} not covered)
+   > Coverage: {covered}/{total} scenarios ({not covered} not covered, {failing} failing, {not run} not run)
    > Output saved to: `~/.circle/projects/{project}/output/e2e/`
-   > Suite branch `{branch}` is ready locally. Push it and open the PR with the drafted body, then run `circle:pr-review <PR>`.
+   > Suite branch `{branch}` is ready locally, commit {hash, or "not made: commit the listed files first"}. Push it and open the PR with the drafted body, then run `circle:pr-review <PR>`.
 
 ## Circle Principles
 - Traceability: every test maps to an agreed scenario
