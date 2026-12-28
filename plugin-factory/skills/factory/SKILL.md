@@ -228,7 +228,7 @@ only for a section a digest points you to.
 Read that digest and fix its findings.}
 {After an answer: read the Answer in {BASE}/output/sessions/{ID}/blocked.md.}
 {impl and qa: work ONLY inside the worktree {WORKTREE} on branch {BRANCH}.}
-{e2e: the app under test is in {WORKTREE} on branch {BRANCH}; do not change it. Write tests ONLY
+{e2e: the app under test is in {WORKTREE} on branch {BRANCH}; do not change its source; you may build it there. Write tests ONLY
 in your own worktree of the suite repository named in config.yaml; local commits there are
 approved. No suite named: ask for it in blocked.md and report BLOCKED.}
 {refine, after a PRD that needs revision: fix the blockers in {BASE}/output/sessions/{ID}/qa/prd-validation-report.md.}
@@ -276,7 +276,7 @@ Role-specific additions:
   - security, `**Verdict**:` of `security/security-audit.md` (`compliance-report.md` for `business`, `privacy-audit.md` for `personal`): `SECURITY PASS` or `SECURITY PASS with warnings` → advance. `SECURITY BLOCK` → `blocked`, with the P0 findings as blocker.
   - qa, `## Verdict:` of the newest `qa/test-report-*.md` (`validation-report-*.md` for `business`, `progress-report-*.md` for `personal`): `PASS` or `CONDITIONAL PASS` → advance. `REJECT` → handle it as `QA_REJECTED`.
   - Report missing, older or unreadable, or any other value → `blocked`, `current_step` unchanged, blocker "no <role> verdict: <report path>".
-- **validate-prd**: on `DONE`, read the `**Verdict**:` line of `$BASE/output/sessions/<id>/qa/prd-validation-report.md` before advancing. `PASS` or `PASS with notes` → advance. `NEEDS REVISION` → `blocked`, `current_step: refine`, blocker "PRD needs revision: <report path>". Missing, unreadable or any other value → `blocked`, `current_step` unchanged, blocker "no PRD verdict: <report path>".
+- **validate-prd**: on `DONE`, read the `**Verdict**:` line of `$BASE/output/sessions/<id>/qa/prd-validation-report.md` before advancing. The report must be newer than `runs.validate-prd.started`. `PASS` or `PASS with notes` → advance. `NEEDS REVISION` → `blocked`, `current_step: refine`, blocker "PRD needs revision: <report path>". Missing, older, unreadable or any other value → `blocked`, `current_step` unchanged, blocker "no PRD verdict: <report path>".
 
 Result handling: after scope returns `DONE`, apply **Scope routing** below before advancing or dispatching another role. `DONE` → `completed_steps += [role]`, add the digest to `artifacts`, advance `current_step`. `BLOCKED` → `blocked`, `blocker`, `blocked_from` = current state. `RESOURCE_FAILURE` → if `exclusive_reset` is set and no other item is `building`, check its approval (see **Command approval**): not approved → `blocked`, no rerun; approved → run it once. While another item is `building`, do not run it, because it could stop that item's work: print `⚠ {ID}: exclusive_reset not run, {other ID} is building`. Then rerun the same role once; a second failure → `blocked`. `TOOL_DENIED` → `blocked` with blocker "tool denied: <tool and command>" and no `blocked.md`; tell the user which permission to grant, then `resume <id>`. No parseable `RESULT:` line (crash, cut-off reply), or a `digest=` path that is missing or unreadable → `BLOCKED` with blocker "no readable result from <role>".
 
@@ -320,7 +320,7 @@ For each item in `awaiting_review`:
 ENG-42 is ready for review in {worktree} on {branch}.
 Evidence: {passed}/{total} scenarios passed; not run: {IDs with reason, or none}. {Visual check line}.
   Report: {BASE}/output/evidence/ENG-42/report.md   Text to paste: pr.md, comment.md
-E2E tests: {suite branch, worktree and commit from the e2e report; line omitted without e2e}
+E2E tests: {passed, failing, not covered and not run counts, suite branch, worktree and commit from the e2e report; line omitted without e2e}
 Check the commits (git -C {worktree} log --oneline) and the diff, then continue with the
 normal flow: push → PR → circle:pr-review. Run `factory done ENG-42` afterwards.
 ```
