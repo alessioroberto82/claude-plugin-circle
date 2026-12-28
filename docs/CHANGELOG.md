@@ -24,6 +24,8 @@
 - **Test evidence**: a second run on the same ticket keeps its own package.
 - **`triage`**: stops when the checkout is not on the PR's branch or lacks its latest commit, and asks about commits that are not on the PR yet.
 - **`greenfield`**: an answer at the plan stop that changes the design brings back the architecture and the security review.
+- **`greenfield`**: parallel tasks start from the latest commit of the work branch. Claude Code creates their worktrees from the default branch, so a task could miss the work of earlier ones.
+- **`greenfield`**: saves the branch of the approved plan, and `resume` stops when another one is checked out.
 - **`greenfield`** and **`cycle`**: a new session no longer takes the ID of a finished one, so its summary is not overwritten.
 - **`e2e`**: reports a pass only for a build with the changes of this work, and records which commit it tested.
 - **`impl`**: the Lean Check counts the changes that TDD already committed.
