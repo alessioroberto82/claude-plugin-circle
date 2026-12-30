@@ -31,7 +31,7 @@ This file holds the order of the steps, the gates and the consent rules. The det
 
 ## Quality Gates
 
-A gate reads only the report of this run in `OUT`, and only its verdict line.
+A gate reads only the report of this run in `OUT`, and only its verdict line. Read that line from the saved file in a step of its own, after the role has finished. Only when you have seen its value, record the decision and advance, in a later command. Never write a report and its gate decision in the same command, and never record a decision you expect instead of the one you read.
 
 **Record of the decisions**: `gate_events`: append-only list written by Gate 1 and Gate 2, one entry per decision: `{gate: "security"|"qa", attempt, decision, at}`. `decision` is `p0_block` or `pass` for security, `reject` or `accept` for qa. A missing or unclear verdict is not a decision and adds no entry. `attempt` = number of earlier entries for the same gate + 1. `at` is ISO-8601.
 
