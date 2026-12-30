@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.9.3 — Shorter greenfield skill
+
+### Changed
+
+- **`greenfield`**: the security and QA gates now come first in `SKILL.md`, and the file is about half as long. After a long conversation is compacted, Claude Code keeps only the start of a skill, and the gates were beyond that limit. Setup, session fields, stops, resume and completion moved to files in the same folder, read when they are needed. The workflow and its rules are the same.
+- **`greenfield`**: after a compaction, it reads its instructions and the session state again before going on.
+
 ## v3.9.2 — Fixes from a review of the published copy
 
 ### Fixed
