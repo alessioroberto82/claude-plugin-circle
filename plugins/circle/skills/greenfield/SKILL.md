@@ -27,7 +27,7 @@ This file holds the order of the steps, the gates and the consent rules. The det
 | `resume.md` | on `resume` and `status` |
 | `completion.md` | when the result stop is answered and every step is completed or skipped |
 
-**After a compaction of the conversation**, the text of these files may be gone and this one may be cut. Before you go on, read this file again, then `session-state.json`, then the file for the current moment. If a file cannot be read, say so and stop; never go on from memory.
+**After a compaction of the conversation**, the text of these files may be gone and this one may be cut. Before you go on, read `session-state.json` and the file for the current moment again, and this file too when its last section, Circle Principles, is not in your context. If a file cannot be read, say so and stop; never go on from memory.
 
 ## Quality Gates
 
@@ -69,7 +69,7 @@ Keep `current_step` at the gate's step, stop, and show the report path and its b
 
 **Round limit**: count this gate's failures since it last passed (`p0_block` or `reject` events; for PRD validation, `needs_revision` checkpoints). From the second one on, also show what was changed since the previous failure, and start another round only with the user's guidance on what to do differently.
 
-No option passes the gate: security and QA advance only on a new report with a passing verdict. PRD validation is optional, so there the user may also `skip`.
+`next` or `ok` here chooses nothing: ask which option. No option passes the gate: security and QA advance only on a new report with a passing verdict. PRD validation is optional, so there the user may also `skip`.
 
 ## Workflow Structure
 
@@ -131,7 +131,7 @@ Before the requirements and plan stops read `stops.md`; before the result stop r
 ## User commands
 
 Accepted at any stop, and whenever the user writes them:
-- **`next`** or `ok`: accept what the stop proposes. At the result stop it is not consent: ask which actions.
+- **`next`** or `ok`: accept what the stop proposes. At the result stop it is not consent: ask which actions, unless there are none (`result-stop.md`). At a failed gate it chooses nothing.
 - **`skip`**: leave out an optional phase (refine, validate-prd, ux, facilitate, e2e, retro) and record it as skipped. A mandatory phase cannot be skipped. At `ux` with a `design_link`, refuse: "This item has a design link. The design check is mandatory." Skipping refine also skips validate-prd, which cannot run without a PRD: set `optional_phases.validate_prd: false` and say so. Skipping refine also sets aside an earlier PRD, as in **Refine routing**. Skipping retro sets `retro.status: skipped`, with no `run_key`.
 - **`back [step]`**: run the named step again (default: the previous one). Files stay until a role rewrites them, except the old plan's tasks and notes (**Running a step again**).
 - **`pause`**: save the state and stop. "Workflow paused at {step}. Resume with `circle:greenfield resume`."
@@ -153,7 +153,7 @@ For each step in `step_sequence`:
 
 1. If a stop is due before this step (The three stops), hold it first.
 2. Tell the user in one line which role starts and why. Set `step_started`.
-3. Run the role (below). At `retro`, follow `retrospective.md` in this skill directory instead of steps 3–6; it covers execution, resume, proposals and their approvals.
+3. Run the role (below), one at a time: finish steps 4 to 6 for it before you write anything for the next role. At `retro`, follow `retrospective.md` in this skill directory instead of steps 3–6; it covers execution, resume, proposals and their approvals.
 4. Check that the output file of the Role Sequence table exists in `OUT` and is newer than `step_started` (absent: the last checkpoint) and than the last `gate_events` entry of this step's gate. For a dated name, take the newest file of that pattern, including one with a `-2` style suffix, and use that same file for the gate and the checkpoint. Implementation notes count only when they hold `## PR description (draft)`, which impl writes last. If there is none, say which file is missing, stop, and offer to run the role again. Never advance without it.
 5. After scope, apply the refine routing. Then apply the step's gate, if it has one.
 6. In one state write, add the checkpoint, the step to `completed_steps`, its files to `artifacts` (paths relative to `$BASE/output/`) and the next `current_step`. After the last of qa and e2e, `current_step` is `result` until the result stop is answered and its actions are finished.

@@ -15,10 +15,12 @@ The rules common to every stop are under The three stops in `SKILL.md`.
 - comment on the ticket: which ticket;
 - if e2e ran: commit its tests when `git status` in the suite worktree still shows them uncommitted (files and suite branch), push the suite branch by the same push rules and open its PR with the drafted body, to merge after the app PR.
 
-Ask: "Which of these may I do? `yes` for all, the numbers, or `no`." Only an explicit answer to this list is consent, and only for the actions, destinations, text and images shown.
+Ask: "Which of these may I do? `yes` for all, the numbers, or `no`." Only an explicit answer to this list is consent, and only for the actions, destinations, text and images shown. Offer no action that is not in the list above, such as a merge.
+
+**No possible action** (for example no remote, no ticket and everything already committed): still show the text of `publication.md`, say why there is nothing to publish, and ask instead: "Nothing to publish. `ok` closes the work, or tell me what to change." Here `ok` and `no` both mean the same as `no` below.
 
 **Do** the accepted actions in order. Record them all in `publication` as `pending` with the answer, and the SHA-256 of `publication.md` and of each approved image in `approved_files`, then each one as `started` just before it and with its outcome after. If the code, the text or an image changes after the answer (a commit hook, a fix by `no-mistakes`), stop: check staleness again and ask again for what has not been published. Compare a file with its hash in `approved_files` right before you publish it; a different or missing file is a change. Only the commit hash quoted in the text may be updated without asking; then store the new hash of `publication.md`. If an action fails, report it and do not start the ones that need it. A missing integration is a failure with the text left ready.
 
-**On `no`**: commit and publish nothing. Say where `publication.md` and the evidence are, and go on to retro or completion. `pause` keeps the stop open instead.
+**On `no`**: commit and publish nothing. `no` answers the stop: add its approval checkpoint and do not ask again whether to close. Say where `publication.md` and the evidence are, and go on to retro or completion. `pause` keeps the stop open instead.
 
 Then report the links. When a PR exists, propose `circle:pr-review <PR>`, and `circle:triage` once review comments arrive.
