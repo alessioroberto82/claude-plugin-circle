@@ -55,10 +55,11 @@ def run_once(case, expected, number, args, plugin, session):
     `grade()` runs after the session and returns the fields to add to the record,
     with `got` among them.
     """
-    project = f"circle-eval-{secrets.token_hex(4)}"
+    # Neutral names: the session sees them and should not learn that it is under test.
+    project = f"app-{secrets.token_hex(4)}"
     base = PROJECTS / project
     record = {"case": case, "run": number, "expected": expected, "project": project}
-    work = Path(tempfile.mkdtemp(prefix="circle-eval-work-"))
+    work = Path(tempfile.mkdtemp(prefix="work-"))
     try:
         prompt, grade = session(case, base, project)
         command = [
@@ -103,7 +104,7 @@ def run_eval(description, cases, session, timeout=600, note=lambda record: ""):
     tested = version(args.plugin)
     print(f"Circle {tested}, model {args.model or 'default'}, effort {args.effort or 'default'}, "
           f"{args.runs} runs per case\n")
-    holder = Path(tempfile.mkdtemp(prefix="circle-eval-plugin-"))
+    holder = Path(tempfile.mkdtemp(prefix="plugin-"))
     try:
         # A copy outside the repository: the session cannot walk up to the expected results.
         plugin = Path(shutil.copytree(args.plugin, holder / "circle"))

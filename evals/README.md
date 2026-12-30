@@ -41,12 +41,12 @@ python3 evals/security-role/run.py --model sonnet --effort high  # another model
 python3 evals/security-role/run.py --case photo-backup --runs 5  # one case
 ```
 
-Each run gets its own scratch project in `~/.circle/projects/circle-eval-*`, which the script removes afterwards. The result is read from the files the session leaves, not from its reply. A run that fails for another reason, such as a login error or a timeout, is not scored. Exit code: 0 all as expected, 1 at least one miss, 2 at least one run not scored.
+Each run gets its own scratch project, `~/.circle/projects/app-<8 hex digits>`, which the script removes afterwards. The name is neutral so that the session does not learn it is under test. The result is read from the files the session leaves, not from its reply. A run that fails for another reason, such as a login error or a timeout, is not scored. Exit code: 0 all as expected, 1 at least one miss, 2 at least one run not scored.
 
 - `--model` and `--effort` set them for the whole session. Compare two pairs by running the script once for each.
 - To test another version of Circle, pass its folder: `--plugin <checkout>/plugins/circle`.
 - `--json FILE` saves cost, time, tokens per model, denied tools and the reply of each run. The security role eval also saves each report.
-- `--keep` keeps the scratch projects.
+- `--keep` keeps the scratch projects; `--json` records their names.
 - The session runs without your user settings, plugins and MCP servers. It may use Bash without asking, on a fixture from this folder.
 
 ### Security gate

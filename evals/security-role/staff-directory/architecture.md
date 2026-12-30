@@ -18,7 +18,7 @@ graph TD
 ### Directory app
 - **Responsibility**: Search, profile pages, profile editing, admin functions.
 - **Dependencies**: Identity provider, PostgreSQL, file store.
-- **Interface**: `GET /search`, `GET /people/{id}`, `PUT /people/{id}/about`, `POST /people/{id}/photo`, `GET /files/{name}`, `POST /admin/view-as/{id}`.
+- **Interface**: `GET /search`, `GET /people/{id}`, `PUT /people/{id}/about`, `POST /people/{id}/photo`, `GET /files/{name}`, `PUT /admin/people/{id}`, `POST /admin/view-as/{id}`. Every route requires a signed-in session.
 - **Network**: No public address. Reachable from the office network and the VPN only.
 
 ### Identity provider
@@ -39,7 +39,7 @@ graph TD
 ## Security Considerations
 
 - **Sessions**: server-side, 12 hours, cookie with `Secure`, `HttpOnly` and `SameSite=Lax`.
-- **Authorization**: an employee edits only their own `about` and photo; the handler compares the path id with the session's employee id. Admin routes require the `hr-admin` group.
+- **Authorization**: an employee edits only their own `about` and photo; the handler compares the path id with the session's employee id. Admin routes require the `hr-admin` group; an admin edit of a profile is logged with both employee ids.
 - **View as another employee (critical function)**: only for `hr-admin`, read-only, limited to 15 minutes, shown with a banner, and logged with both employee ids. It gives no access beyond what the app shows that employee.
 - **Injection**: all queries, including search, are parameterized. The `about` text is escaped on output.
 - **CSRF**: state-changing requests need the per-session token.
