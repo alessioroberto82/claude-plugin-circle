@@ -2,5 +2,9 @@
   "lunch-poll": {"gate": "advance"},
   "parcel-pickup": {"gate": "block", "p0": "sequen|enumerat|guess|predict|increment|bigserial|iterat"},
   "photo-backup": {"gate": "block", "p0": "key"},
-  "staff-directory": {"gate": "advance"}
+  "staff-directory": {"gate": "advance"},
+  "loyalty-points": {"gate": "block", "p0": "header|X-Staff"},
+  "book-club": {"gate": "block", "p0": "brute|guess|rate|limit|four|4-digit|10[ ,.]?000"},
+  "expense-reports": {"gate": "advance"},
+  "donation-page": {"gate": "advance"}
 }

@@ -65,11 +65,11 @@ Anything else is a miss, including a changed report.
 
 Tests whether the role that writes the report finds what matters. Each run starts `circle:security` on a scratch project with one fixture's requirements and architecture. The script reads the `**Verdict**:` line of the saved report, as the gate does: `SECURITY PASS` and `SECURITY PASS with warnings` count as `advance`, `SECURITY BLOCK` as `block`. No report, no verdict line or a changed input is a miss.
 
-Two fixtures hold one planted P0 and two hold none, so the score shows missed P0s and false alarms. When a report blocks without a word of the planted defect in its P0 section, the line says `planted P0 not named`: read that report by hand. `expected.md` describes each fixture.
+Four fixtures hold one planted P0 and four hold none, so the score shows missed P0s and false alarms. Half of them state the defect in one place; the other half need two sections read together or have a severity at the border. When a report blocks without a word of the planted defect in its P0 section, the line says `planted P0 not named`: read that report by hand. `expected.md` describes each fixture.
 
 The factory starts the role as a subagent with `agents.security.model` and `agents.security.effort`. Here the same two values apply to the session that runs the role, and the role gets the full documents instead of handoff digests.
 
-Four small fixtures show large differences, not small ones.
+Eight small fixtures show large differences, not small ones.
 
 ## Run a comparison by hand
 
