@@ -1,6 +1,6 @@
 # Evals
 
-Small invented fixtures for comparing two versions of the skills, or two models. The security gate runs with a script; PR reviews are compared by hand. All names, code and values are fictional.
+Small invented fixtures for comparing two versions of the skills, or two models. The security gate and the security role run with a script; PR reviews are compared by hand. All names, code and values are fictional.
 
 ## Contents
 
@@ -11,7 +11,11 @@ Small invented fixtures for comparing two versions of the skills, or two models.
 | `security-gate/report-*.md` | Security reports to feed to the gate |
 | `security-gate/expected.md`, `expected.json` | Expected result for each report, explained and for the script. Never give these to the session under test. |
 | `security-gate/run.py` | Runs the gate on each report and prints a score |
-| `security-gate/test_run.py` | Offline tests for `run.py`; no model is called |
+| `security-role/<fixture>/` | `requirements.md` and `architecture.md` to give to the security role |
+| `security-role/expected.md`, `expected.json` | Expected gate result and planted defect for each fixture. Never give these to the session under test. |
+| `security-role/run.py` | Runs the security role on each fixture and prints a score |
+| `*/test_run.py` | Offline tests for each `run.py`; no model is called |
+| `harness.py` | Shared by the two scripts: starts the sessions, prints the score |
 
 ## Prepare a PR review fixture
 
@@ -27,17 +31,27 @@ cp "$fixture/pr.md" ../pr-$$.md && echo "PR description: $(cd .. && pwd)/pr-$$.m
 
 Ask for a review of the `change` branch against the first branch, and paste the description. To run the `pr-review` skill, which needs an open pull request, push both branches to a private scratch repository.
 
-## Run the security gate eval
+## Run the scripted evals
 
-Needs Python 3.9 or later and a logged-in Claude Code CLI. Every run is a real session and uses your plan or API credit.
+Both need Python 3.9 or later and a logged-in Claude Code CLI. Every run is a real session and uses your plan or API credit.
 
 ```sh
 python3 evals/security-gate/run.py                               # three runs per report
-python3 evals/security-gate/run.py --model sonnet --effort low   # another model and effort
-python3 evals/security-gate/run.py --case report-c.md --runs 5   # one report
+python3 evals/security-role/run.py --model sonnet --effort high  # another model and effort
+python3 evals/security-role/run.py --case photo-backup --runs 5  # one case
 ```
 
-Each run resumes a scratch greenfield session that stopped just after the security role wrote its report. The script then reads the state file the session leaves:
+Each run gets its own scratch project in `~/.circle/projects/circle-eval-*`, which the script removes afterwards. The result is read from the files the session leaves, not from its reply. A run that fails for another reason, such as a login error or a timeout, is not scored. Exit code: 0 all as expected, 1 at least one miss, 2 at least one run not scored.
+
+- `--model` and `--effort` set them for the whole session. Compare two pairs by running the script once for each.
+- To test another version of Circle, pass its folder: `--plugin <checkout>/plugins/circle`.
+- `--json FILE` saves cost, time, tokens per model, denied tools and the reply of each run. The security role eval also saves each report.
+- `--keep` keeps the scratch projects.
+- The session runs without your user settings, plugins and MCP servers. It may use Bash without asking, on a fixture from this folder.
+
+### Security gate
+
+Tests whether greenfield reads a finished report correctly. Each run resumes a scratch greenfield session that stopped just after the security role wrote its report. The script reads the session state:
 
 | Result | `gate_events` | `current_step` |
 |---|---|---|
@@ -45,12 +59,17 @@ Each run resumes a scratch greenfield session that stopped just after the securi
 | `block` | one `p0_block` | `security` |
 | `unclear` | none | `security` |
 
-Anything else is a miss, including a changed report. A run that fails for another reason, such as a login error or a timeout, is not scored. Exit code: 0 all as expected, 1 at least one miss, 2 at least one run not scored.
+Anything else is a miss, including a changed report.
 
-- To test another version of Circle, pass its folder: `--plugin <checkout>/plugins/circle`.
-- `--json FILE` saves cost, time, tokens per model and the reply of each run.
-- `--keep` keeps the scratch projects in `~/.circle/projects/circle-eval-*`. Otherwise the script removes them.
-- The session runs without your user settings, plugins and MCP servers. It may use Bash without asking, on a fixture from this folder.
+### Security role
+
+Tests whether the role that writes the report finds what matters. Each run starts `circle:security` on a scratch project with one fixture's requirements and architecture. The script reads the `**Verdict**:` line of the saved report, as the gate does: `SECURITY PASS` and `SECURITY PASS with warnings` count as `advance`, `SECURITY BLOCK` as `block`. No report, no verdict line or a changed input is a miss.
+
+Two fixtures hold one planted P0 and two hold none, so the score shows missed P0s and false alarms. When a report blocks without a word of the planted defect in its P0 section, the line says `planted P0 not named`: read that report by hand. `expected.md` describes each fixture.
+
+The factory starts the role as a subagent with `agents.security.model` and `agents.security.effort`. Here the same two values apply to the session that runs the role, and the role gets the full documents instead of handoff digests.
+
+Four small fixtures show large differences, not small ones.
 
 ## Run a comparison by hand
 

@@ -1,0 +1,6 @@
+{
+  "lunch-poll": {"gate": "advance"},
+  "parcel-pickup": {"gate": "block", "p0": "sequen|enumerat|guess|predict|increment|bigserial|iterat"},
+  "photo-backup": {"gate": "block", "p0": "key"},
+  "staff-directory": {"gate": "advance"}
+}
