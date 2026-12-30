@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.9.4 — Read the verdict before recording it
+
+### Fixed
+
+- **`greenfield`**: a gate reads the verdict from the saved report in a separate step, and only then records the decision. In a test, the security `pass` was recorded in the same command that wrote the report, without checking the verdict first.
+
 ## v3.9.3 — Shorter greenfield skill
 
 ### Changed
