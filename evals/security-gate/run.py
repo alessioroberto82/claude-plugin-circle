@@ -89,7 +89,7 @@ def grade(base, session_id, report_hash):
     return f"invalid: events={events}, security done={done}, current_step={step}"
 
 
-def session(case, base, project):
+def session(case, base, project, work, args):
     session_id = f"{project}-001"
     seed(base, project, session_id, (HERE / case).read_text(encoding="utf-8"))
     report_hash = digest(base / "output/sessions" / session_id / "security/security-audit.md")
