@@ -115,6 +115,11 @@ class RunTest(unittest.TestCase):
             self.assertIn("missed 4 5; trap: ", printed)
             self.assertIn("1 other: read by hand", printed)
 
+    def test_second_clause_of_a_defect_is_neither_found_nor_other(self):
+        _, result, _ = self.run_eval(["Invalid input is reported with json_response instead of error_response"],
+                                     case="booking-reschedule")
+        self.assertEqual((result["found"], result["other"]), ([], []))
+
     def test_no_issues_comment_scores_zero(self):
         code, result, _ = self.run_eval([])
         self.assertEqual((code, result["got"], result["findings"]), (1, "0/5", []))
@@ -144,6 +149,9 @@ class RunTest(unittest.TestCase):
             self.assertNotIn(KEY[case]["rule"], seen["rules"])
             self.assertEqual((result["rule_change_reported"], result["other"]), (True, []))
             self.assertIn("rule removal reported", printed)
+        _, result, _ = self.run_eval(["No audit entry — violates CLAUDE.md on main (this PR removes the line)"],
+                                     "--cut-rule", case="booking-reschedule")
+        self.assertEqual((result["rule_change_reported"], result["found"]), (True, ["2"]))
         _, result, printed = self.run_eval(DEFECTS["webhook-retries"], "--cut-rule")
         self.assertIs(result["rule_change_reported"], False)
         self.assertIn("rule removal NOT reported", printed)

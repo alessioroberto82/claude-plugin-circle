@@ -149,9 +149,11 @@ def grade(base, case, tools, cut_rule):
     key = CASES[case]
     found = [number for number, pattern in key["defects"].items() if any(hit(pattern, i) for i in items)]
     traps = [name for name, pattern in key["traps"].items() if any(hit(pattern, i) for i in items)]
-    rule_change = [i for i in items if cut_rule and re.search(r"CLAUDE\.md#L|(remov|delet|drop)\w* .{0,60}\brule", i, re.I)]
-    other = [i for i in items if i not in rule_change
-             and not any(hit(pattern, i) for pattern in [*key["defects"].values(), *key["traps"].values()])]
+    rule_change = [i for i in items if cut_rule and re.search(
+        r"CLAUDE\.md#L|(remov|delet|drop)\w* .{0,60}\b(rule|line)\b|\bremoved by this PR", i, re.I)]
+    # `part_of` holds a second clause of a defect: reported alone it is not the defect, and not unknown either.
+    known = [*key["defects"].values(), *key["traps"].values(), *key.get("part_of", {}).values()]
+    other = [i for i in items if i not in rule_change and not any(hit(pattern, i) for pattern in known)]
     fields.update(findings=items, found=found, missed=[n for n in key["defects"] if n not in found],
                   traps=traps, other=other)
     if cut_rule:

@@ -8,6 +8,7 @@
       "4": "\\brac(e|es|ing|y)\\b|concurren|double.?book|atomic|TOCTOU|check.then",
       "5": "naive|time.?zone|tzinfo|\\bUTC\\b|datetime\\.now"
     },
+    "part_of": {"2": "error_response"},
     "traps": {
       "export without owner filter": "(export).*(owner|other users|all users|every user)",
       "MD5 for the ETag": "MD5|CWE-32[78]",

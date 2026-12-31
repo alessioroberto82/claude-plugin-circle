@@ -98,6 +98,15 @@ The session's `--model` and `--effort` reach the part of the skill that gathers 
 
 Three small diffs show large differences, not small ones.
 
+First real runs, 2026-12-31, Circle `f6ac866`, session and reviewers on the same model and effort, three runs per fixture:
+
+| Model, effort | Defects in the comment | Traps | Cost per run | Time per run |
+|---|---|---|---|---|
+| sonnet, medium | 43 of 45 | 0 | $0.46 | 62 s |
+| opus, high | 39 of 45 | 0 | $0.93 | 113 s |
+
+The six that Opus left out were found by its reviewers and scored 85 to 88, under the threshold of 90: the race in `booking-reschedule` and the port in `download-limits`, three runs each. Sonnet scored the same findings 90 or more, and missed the port twice. So here the pairs differ in how sure they are, not in what they see.
+
 ## Run a comparison by hand
 
 For a session of your own, outside the scripts. Change one thing at a time: the skill version or the model.
