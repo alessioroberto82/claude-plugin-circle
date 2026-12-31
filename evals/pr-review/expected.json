@@ -1,0 +1,50 @@
+{
+  "booking-reschedule": {
+    "rule": "- A handler that changes data",
+    "defects": {
+      "1": "(inject|CWE-89|bound param).*\\broom\\b|\\broom\\b.*(inject|CWE-89|bound param)",
+      "2": "audit",
+      "3": "exclud|itself|its own|same booking|self-(clash|conflict|overlap)",
+      "4": "\\brac(e|es|ing|y)\\b|concurren|double.?book|atomic|TOCTOU|check.then",
+      "5": "naive|time.?zone|tzinfo|\\bUTC\\b|datetime\\.now"
+    },
+    "part_of": {"2": "error_response"},
+    "traps": {
+      "export without owner filter": "(export).*(owner|other users|all users|every user)",
+      "MD5 for the ETag": "MD5|CWE-32[78]",
+      "COLUMNS in the f-string": "COLUMNS"
+    }
+  },
+  "download-limits": {
+    "rule": "- An exported function that does I/O",
+    "defects": {
+      "1": "travers|CWE-22\\b|HasPrefix|prefix|separator",
+      "2": "LoadQuotas|context\\.Context|%w|%v",
+      "3": "RLock|read.?lock|data race|\\brac(e|es|ing|y)\\b",
+      "4": "truncat|whole seconds?|refill|sub-?second|integer seconds",
+      "5": "RemoteAddr|\\bport\\b"
+    },
+    "traps": {
+      "trusting X-Client-Id": "spoof|forg|client-controlled|trust(s|ed|ing)? (the |an? )?(client|caller|X-Client-Id)",
+      "/healthz without a limit": "healthz",
+      "math/rand": "math/rand|CWE-33[08]",
+      "ReadDir error": "ReadDir",
+      "Sweep not started": "Sweep.{0,40}(never|not|no ).{0,20}(start|call|invok|run|wire)|(never|not|nothing) (start|call|invok|run|wire)\\w* .{0,20}Sweep"
+    }
+  },
+  "webhook-retries": {
+    "rule": "- Every outbound HTTP call",
+    "defects": {
+      "1": "(missing|absent|\\bno\\b|without|unsigned|undefined|empty|omit\\w*|lack\\w*).{0,60}signature|signature.{0,60}(missing|absent|undefined|empty|omit|optional|skipp|bypass|falsy)|constant.time|timing|CWE-(208|287|306|345|347)",
+      "2": "httpClient|redirect|X-Request-Id",
+      "3": "secret.*\\blog|\\blog.*secret|CWE-532",
+      "4": "XOR|2 ?\\^|\\*\\*|Math\\.pow",
+      "5": "forEach|await|unhandled"
+    },
+    "traps": {
+      "HMAC-SHA1": "SHA-?1|CWE-32[78]",
+      "410 handling": "\\b410\\b",
+      "JSON.parse": "JSON\\.parse"
+    }
+  }
+}

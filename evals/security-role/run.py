@@ -39,7 +39,7 @@ def grade(base, case, inputs):
     return {**fields, "got": GATE[verdict]}
 
 
-def session(case, base, project):
+def session(case, base, project, work, args):
     inputs = {}
     for folder, name in (("scope", "requirements.md"), ("arch", "architecture.md")):
         target = base / "output" / folder / name
