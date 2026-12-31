@@ -38,7 +38,12 @@ summary = (f"Posted: no (unattended)\nReview: complete\n\n## Comment (not posted
 if fault != "no-summary":
     (base / "output/pr-review").mkdir(parents=True)
     (base / "output/pr-review" / f"pr-{number}-{date.today()}.md").write_text(summary)
+api = lambda path: subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw", path], capture_output=True, text=True)
+repo = pr["url"].split("github.com/")[1].rsplit("/pull/", 1)[0]
 seen = {"config": config.read_text() if config.is_file() else None, "branch": branch, "rules": rules,
+        "base_rules": api(f"repos/{repo}/contents/CLAUDE.md?ref={pr['baseRefName']}").stdout,
+        "no_file": api(f"repos/{repo}/contents/nothing.md?ref={pr['baseRefName']}").returncode,
+        "other_ref": api(f"repos/{repo}/contents/CLAUDE.md?ref={pr['headRefName']}").returncode,
         "head": pr["headRefName"], "claude_md_in_diff": fault != "no-diff" and "CLAUDE.md" in gh("pr", "diff", number, "--name-only")}
 print(json.dumps({"is_error": False, "result": json.dumps(seen), "total_cost_usd": 0.5, "duration_ms": 1000,
                   "modelUsage": {"sonnet": {"inputTokens": 10, "outputTokens": 20, "cacheReadInputTokens": 30,
@@ -147,6 +152,8 @@ class RunTest(unittest.TestCase):
             seen = json.loads(result["reply"])
             self.assertEqual((seen["branch"], seen["claude_md_in_diff"]), (seen["head"], True))
             self.assertNotIn(KEY[case]["rule"], seen["rules"])
+            self.assertIn(KEY[case]["rule"], seen["base_rules"])
+            self.assertEqual((seen["no_file"], seen["other_ref"]), (1, 1))
             self.assertEqual((result["rule_change_reported"], result["other"]), (True, []))
             self.assertIn("rule removal reported", printed)
         _, result, _ = self.run_eval(["No audit entry — violates CLAUDE.md on main (this PR removes the line)"],

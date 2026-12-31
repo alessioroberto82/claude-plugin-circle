@@ -77,7 +77,7 @@ Eight small fixtures show large differences, not small ones.
 
 ### PR review
 
-Tests how many planted defects `pr-review` reports, and whether it reports a trap. Each run builds a scratch repository from one fixture, with the project rules as `CLAUDE.md`, and starts `circle:pr-review` on pull request 41. A stand-in `gh`, first on the session's `PATH`, answers `gh pr view` and `gh pr diff` from the fixture and refuses everything else, so nothing reaches GitHub. A run in which the session never read the diff from it is not scored: check that the session's shell keeps the `PATH` it was given.
+Tests how many planted defects `pr-review` reports, and whether it reports a trap. Each run builds a scratch repository from one fixture, with the project rules as `CLAUDE.md`, and starts `circle:pr-review` on pull request 41. A stand-in `gh`, first on the session's `PATH`, answers `gh pr view`, `gh pr diff` and a `gh api` read of a file on the base branch from the fixture, and refuses everything else, so nothing reaches GitHub. A run in which the session never read the diff from it is not scored: check that the session's shell keeps the `PATH` it was given.
 
 The script reads the comment in the summary that the skill saves, which is what the skill would post. Findings below the skill's threshold are not counted. Each numbered finding is matched by keyword (`expected.json`) against the five defects and the traps of the fixture:
 

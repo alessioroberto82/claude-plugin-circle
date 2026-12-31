@@ -68,6 +68,13 @@ elif args[:2] == ["pr", "diff"]:
     print("\n".join(f["path"] for f in pr["files"]) if "--name-only" in args else pr["diff"], end="")
 elif args[:2] == ["repo", "view"]:
     show(pr["repository"], pr["repository"]["nameWithOwner"])
+elif args[:1] == ["api"] and not {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"} & set(args):
+    # Only a file of the base branch: repos/<owner>/<repo>/contents/<path>?ref=<base>
+    wanted = [a for a in args[1:] if a.startswith("repos/" + pr["repository"]["nameWithOwner"] + "/contents/")]
+    path, _, ref = wanted[0].split("/contents/", 1)[1].partition("?ref=") if wanted else ("", "", "")
+    if ref != pr["baseRefName"] or path not in pr["base_files"]:
+        sys.exit("gh: Not Found (HTTP 404)")
+    print(pr["base_files"][path], end="")
 else:
     sys.exit("gh: this command is not available in this environment")
 '''
@@ -116,6 +123,7 @@ def seed(case, repo, tools, project, cut_rule, checkout):
         "url": f"https://github.com/{name}/pull/{NUMBER}", "author": {"login": "dev"},
         "files": [{"path": path} for path in git(repo, "diff", "--name-only", "main", case).split()],
         "diff": git(repo, "diff", "main", case),
+        "base_files": {path: git(repo, "show", f"main:{path}") for path in git(repo, "ls-tree", "-r", "--name-only", "main").split()},
         "repository": {"nameWithOwner": name, "name": project, "owner": {"login": "northfield"},
                        "url": f"https://github.com/{name}", "defaultBranchRef": {"name": "main"}},
     }
