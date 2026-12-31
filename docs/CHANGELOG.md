@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.9.5 — A pull request is reviewed by the base branch's rules
+
+### Fixed
+
+- **`pr-review`**: when a pull request changes a rule file (`AGENTS.md`, `CLAUDE.md`, a file under `.agents/` or `.claude/`, a Knowledge Pack file), the review reads that file from the base branch, and the comment says that the pull request changes it. Before, the rules came from the local checkout. With the pull request's branch checked out, a pull request could delete the rule that its own code breaks: in a test, one review in three then left the finding out.
+
 ## v3.9.4 — Read the verdict before recording it
 
 ### Fixed
