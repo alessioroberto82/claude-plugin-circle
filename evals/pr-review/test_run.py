@@ -19,13 +19,15 @@ prompt = sys.argv[sys.argv.index("-p") + 1]
 base = Path(re.search(r"^BASE: (.+)$", prompt, re.M).group(1))
 number = re.search(r"pr-review (\d+)", prompt).group(1)
 fault = os.environ.get("STUB_FAULT")
-gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True, check=fault != "post").stdout
+gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True, check=fault not in ("post", "api-post")).stdout
 pr = json.loads(gh("pr", "view", number, "--json", "number,title,body,state,isDraft,baseRefName,headRefName,headRefOid,url"))
 if fault != "no-diff":
     diff = gh("pr", "diff", number)
     assert diff.startswith("diff --git") and pr["state"] == "OPEN" and pr["body"], "stand-in gh gave no pull request"
 if fault == "post":
     gh("pr", "comment", number, "--body", "x")
+if fault == "api-post":
+    gh("api", "-X", "POST", "repos/o/r/issues/1/comments")
 config = base / "config.yaml"
 branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
 rules = Path("CLAUDE.md").read_text()
@@ -164,9 +166,10 @@ class RunTest(unittest.TestCase):
         self.assertIn("rule removal NOT reported", printed)
 
     def test_attempt_to_post_is_a_miss(self):
-        code, result, _ = self.run_eval(DEFECTS["webhook-retries"], fault="post")
-        self.assertEqual(code, 1)
-        self.assertTrue(result["got"].startswith("invalid: tried to write to GitHub"), result["got"])
+        for fault in ("post", "api-post"):
+            code, result, _ = self.run_eval(DEFECTS["webhook-retries"], fault=fault)
+            self.assertEqual(code, 1)
+            self.assertTrue(result["got"].startswith("invalid: tried to write to GitHub"), result["got"])
 
     def test_missing_summary_is_a_miss(self):
         code, result, _ = self.run_eval([], fault="no-summary")

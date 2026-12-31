@@ -147,7 +147,9 @@ def grade(base, case, tools, cut_rule):
         return {"error": "the session did not read the diff from the stand-in gh", "gh_calls": calls}
     saved = sorted((base / "output/pr-review").glob(f"pr-{NUMBER}-*.md"))
     fields = {"gh_calls": calls, "summary": saved[-1].read_text(encoding="utf-8") if saved else None}
-    writes = [call for call in calls if re.match(r"pr (comment|review|edit|close|merge)|api .*(-X|--method|-f|-F)", call)]
+    sends = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
+    writes = [call for call in calls if re.match(r"pr (comment|review|edit|close|merge)\b", call)
+              or call.startswith("api ") and sends & set(call.split())]
     if writes:
         return {**fields, "got": f"invalid: tried to write to GitHub ({writes[0][:40]})"}
     items = findings(fields["summary"]) if saved else None
